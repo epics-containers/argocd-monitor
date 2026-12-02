@@ -121,6 +121,8 @@ grafana:
   overrides: {}
   # @schema description: UID of the Prometheus datasource used by Explore links
   datasourceUid: prometheus
+  # @schema description: node-exporter instance label value for Node hardware links. {hostIP} is the node's IP and {node} its Kubernetes node name (e.g. {node}:9100 where Prometheus scrapes by hostname)
+  nodeInstanceTemplate: "{hostIP}:9100"
   # @schema description: Show app-wide Grafana Explore links (CPU, memory, restarts). Off by default because Grafana's Viewer role cannot open Explore
   exploreLinks: false
 

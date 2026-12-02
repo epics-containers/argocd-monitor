@@ -16,7 +16,9 @@ export const GRAFANA_DASHBOARDS = {
 const DEFAULT_FROM = "now-6h";
 // node-exporter-nodes is heavy; a long range has made Grafana return 503.
 const NODE_HARDWARE_FROM = "now-1h";
-const NODE_EXPORTER_PORT = 9100;
+// node-exporter's `instance` label is host:port; which host form depends on
+// how Prometheus scrapes it (kube-prometheus-stack uses the node IP).
+export const DEFAULT_NODE_INSTANCE_TEMPLATE = "{hostIP}:9100";
 const DEFAULT_DATASOURCE_UID = "prometheus";
 
 const WORKLOAD_TYPES: Record<string, string> = {
@@ -122,6 +124,9 @@ export interface GrafanaLinkSet {
 export interface BuildGrafanaLinksInput {
   baseUrl: string;
   datasourceUid?: string;
+  /** node-exporter `instance` value for Node hardware links: `{hostIP}` is
+   *  the pod's status.hostIP and `{node}` its spec.nodeName. */
+  nodeInstanceTemplate?: string;
   /** Include the app-wide Explore links (needs Explore access in Grafana). */
   exploreLinks?: boolean;
   /** Resource-tree nodes for the Application (workloads and pods are picked out). */
@@ -188,12 +193,14 @@ export function exploreUrl(baseUrl: string, datasourceUid: string, expr: string)
 export function buildGrafanaLinks({
   baseUrl,
   datasourceUid,
+  nodeInstanceTemplate,
   exploreLinks,
   nodes,
   podManifests,
   pendingPods,
 }: BuildGrafanaLinksInput): GrafanaLinkSet {
   const dsUid = datasourceUid || DEFAULT_DATASOURCE_UID;
+  const instanceTemplate = nodeInstanceTemplate || DEFAULT_NODE_INSTANCE_TEMPLATE;
 
   // Sorted by name to match the Pods table's default order.
   const sorted = [...nodes].sort((a, b) => a.name.localeCompare(b.name));
@@ -268,14 +275,18 @@ export function buildGrafanaLinks({
           url: dashboardUrl(baseUrl, GRAFANA_DASHBOARDS.node, { node: nodeName }),
         },
       ];
-      if (hostIP) {
+      // No link when the template needs a host IP the manifest lacks.
+      if (hostIP || !instanceTemplate.includes("{hostIP}")) {
+        const instance = instanceTemplate
+          .replaceAll("{hostIP}", hostIP ?? "")
+          .replaceAll("{node}", nodeName);
         nodeLinks.push({
           kind: "nodeHardware",
           label: "Node hardware",
           url: dashboardUrl(
             baseUrl,
             GRAFANA_DASHBOARDS.nodeExporter,
-            { instance: `${hostIP}:${NODE_EXPORTER_PORT}` },
+            { instance },
             NODE_HARDWARE_FROM,
           ),
         });

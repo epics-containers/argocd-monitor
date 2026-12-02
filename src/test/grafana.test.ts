@@ -172,6 +172,17 @@ describe("buildGrafanaLinks (i15-1-blueapi)", () => {
     expect(hw.searchParams.get("from")).toBe("now-1h");
   });
 
+  it("fills nodeInstanceTemplate with the node name", () => {
+    const fqdn = buildGrafanaLinks({
+      baseUrl: I15_GRAFANA,
+      nodeInstanceTemplate: "{node}:9100",
+      nodes: I15_NODES,
+      podManifests: I15_MANIFESTS,
+    });
+    const hw = parsed(fqdn.nodes[0].links[1].url);
+    expect(hw.searchParams.get("var-instance")).toBe(`${I15_NODE}:9100`);
+  });
+
   it("builds Explore links scoped to exactly this app's pods", () => {
     expect(links.app.map((l) => l.label)).toEqual(["CPU", "Memory", "Restarts"]);
     const u = parsed(links.app[0].url);
