@@ -26,19 +26,17 @@ pods.
 Each destination cluster needs a Grafana deployed with
 [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack).
 The links target the dashboards that chart bundles (from kubernetes-mixin and
-node-exporter-mixin), whose UIDs are stable across releases. The workload CPU
-and Memory buttons open single panels with `viewPanel=panel-N`, the form used
-by Grafana 11 and later; they were checked against Grafana 13.
+node-exporter-mixin), whose UIDs are stable across releases. They were checked
+against Grafana 13.
 
 | Link | Dashboard |
 |---|---|
-| Workload CPU, Memory | The CPU Usage and Memory Usage panels of Kubernetes / Compute Resources / Workload, opened full-screen |
 | Workload resources | Kubernetes / Compute Resources / Workload |
 | Pod resources | Kubernetes / Compute Resources / Pod |
 | Pod network | Kubernetes / Networking / Pod (not shown for `hostNetwork` pods, where it would show the whole host) |
 | Volume | Kubernetes / Persistent Volumes (one link per PVC the pod mounts) |
 | Node pods | Kubernetes / Compute Resources / Node (Pods) |
-| Node hardware | Node Exporter / Nodes (assumes node-exporter on port 9100; opens with a 1 hour range because the dashboard is heavy) |
+| Node hardware | Node Exporter / Nodes, for the `instance` set by `nodeInstanceTemplate` (opens with a 1 hour range because the dashboard is heavy) |
 
 With `exploreLinks: true`, the pod table gains CPU, memory and restart
 links that open Grafana Explore against a Prometheus datasource, with one
@@ -84,7 +82,15 @@ grafana:
   exploreLinks: false
   # UID of the Prometheus datasource that Explore links use.
   datasourceUid: prometheus
+  # node-exporter `instance` label for Node hardware links.
+  nodeInstanceTemplate: "{hostIP}:9100"
 ```
+
+`nodeInstanceTemplate` must match the `instance` label Prometheus gives
+node-exporter targets. `{hostIP}` is replaced with the node's IP address and
+`{node}` with its Kubernetes node name. kube-prometheus-stack scrapes by IP,
+so the default is `{hostIP}:9100`. Where Prometheus scrapes nodes by hostname,
+use `{node}:9100`.
 
 For Applications that identify their cluster only by API server URL, set
 `clusterPattern` to extract the name. For example, this pattern maps
@@ -176,6 +182,7 @@ nginx ConfigMap, and nginx serves the file at `GET /api/observability-config`:
     "urlTemplate": "https://k8s-{cluster}-grafana.example.com",
     "overrides": {},
     "datasourceUid": "prometheus",
+    "nodeInstanceTemplate": "{hostIP}:9100",
     "exploreLinks": false
   },
   "graylog": {
