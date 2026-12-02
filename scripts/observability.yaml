@@ -11,7 +11,7 @@ grafana:
     argus: https://argus-grafana.diamond.ac.uk
     pollux: https://pollux-grafana.diamond.ac.uk
   # DLS Prometheus labels node-exporter targets by node FQDN, not IP.
-  nodeInstanceTemplate: "{node}:9100"
+  nodeInstanceTemplate: "{node}"
 
 # Graylog historical-log links: one "Graylog" button per workload. A single global
 # Graylog serves every cluster. The search id is the DLS saved search/stream
