@@ -132,7 +132,6 @@ describe("PodTable", () => {
       I15_GRAFANA,
     );
     const sts = workloadGroup("i15-1-blueapi");
-    expect(within(sts).getByRole("link", { name: /^CPU: CPU usage panel/ })).toBeInTheDocument();
     expect(within(sts).getByRole("link", { name: /^Workload resources/ })).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", { name: /Grafana in a new tab/ })) {
       expect(link).toHaveAttribute("target", "_blank");
@@ -176,8 +175,8 @@ describe("PodTable", () => {
 
     const section = await screen.findByRole("region", { name: "Pods" });
     await waitFor(() => expect(section).toHaveAttribute("aria-busy", "false"));
-    // Workload CPU / Memory panels come from the tree alone.
-    expect(screen.getAllByRole("link", { name: /^CPU: CPU usage panel/ })).toHaveLength(2);
+    // Workload dashboards come from the tree alone.
+    expect(screen.getAllByRole("link", { name: /^Workload resources/ })).toHaveLength(2);
     const menu = await openPodMenu("i15-1-blueapi-0");
     expect(within(menu).getByRole("menuitem", { name: /^Pod resources/ })).toBeInTheDocument();
     // Unknown hostNetwork and node: no network link, no node group.

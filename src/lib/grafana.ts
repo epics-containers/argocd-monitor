@@ -16,13 +16,10 @@ export const GRAFANA_DASHBOARDS = {
 const DEFAULT_FROM = "now-6h";
 // node-exporter-nodes is heavy; a long range has made Grafana return 503.
 const NODE_HARDWARE_FROM = "now-1h";
-const NODE_EXPORTER_PORT = 9100;
+// node-exporter's `instance` label is host:port; which host form depends on
+// how Prometheus scrapes it (kube-prometheus-stack uses the node IP).
+export const DEFAULT_NODE_INSTANCE_TEMPLATE = "{hostIP}:9100";
 const DEFAULT_DATASOURCE_UID = "prometheus";
-
-// Single panels of the Workload dashboard, opened full-screen with viewPanel.
-// Unlike Explore, a dashboard panel works for Grafana's Viewer role.
-const WORKLOAD_CPU_PANEL = "panel-1";
-const WORKLOAD_MEMORY_PANEL = "panel-3";
 
 const WORKLOAD_TYPES: Record<string, string> = {
   StatefulSet: "statefulset",
@@ -90,8 +87,6 @@ export type GrafanaLinkKind =
   | "pod"
   | "podNetwork"
   | "volume"
-  | "workloadCpu"
-  | "workloadMemory"
   | "node"
   | "nodeHardware"
   | "cpu"
@@ -129,6 +124,9 @@ export interface GrafanaLinkSet {
 export interface BuildGrafanaLinksInput {
   baseUrl: string;
   datasourceUid?: string;
+  /** node-exporter `instance` value for Node hardware links: `{hostIP}` is
+   *  the pod's status.hostIP and `{node}` its spec.nodeName. */
+  nodeInstanceTemplate?: string;
   /** Include the app-wide Explore links (needs Explore access in Grafana). */
   exploreLinks?: boolean;
   /** Resource-tree nodes for the Application (workloads and pods are picked out). */
@@ -150,13 +148,11 @@ function dashboardUrl(
   dashboard: { uid: string; slug: string },
   vars: Record<string, string>,
   from = DEFAULT_FROM,
-  viewPanel?: string,
 ): string {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(vars)) params.set(`var-${k}`, v);
   params.set("from", from);
   params.set("to", "now");
-  if (viewPanel) params.set("viewPanel", viewPanel);
   return `${baseUrl}/d/${dashboard.uid}/${dashboard.slug}?${params}`;
 }
 
@@ -197,12 +193,14 @@ export function exploreUrl(baseUrl: string, datasourceUid: string, expr: string)
 export function buildGrafanaLinks({
   baseUrl,
   datasourceUid,
+  nodeInstanceTemplate,
   exploreLinks,
   nodes,
   podManifests,
   pendingPods,
 }: BuildGrafanaLinksInput): GrafanaLinkSet {
   const dsUid = datasourceUid || DEFAULT_DATASOURCE_UID;
+  const instanceTemplate = nodeInstanceTemplate || DEFAULT_NODE_INSTANCE_TEMPLATE;
 
   // Sorted by name to match the Pods table's default order.
   const sorted = [...nodes].sort((a, b) => a.name.localeCompare(b.name));
@@ -211,15 +209,11 @@ export function buildGrafanaLinks({
     .filter((n) => n.kind in WORKLOAD_TYPES)
     .map((n) => {
       const vars = { namespace: n.namespace, workload: n.name, type: WORKLOAD_TYPES[n.kind] };
-      const panel = (id: string) =>
-        dashboardUrl(baseUrl, GRAFANA_DASHBOARDS.workload, vars, DEFAULT_FROM, id);
       return {
         name: n.name,
         detail: n.kind,
         namespace: n.namespace,
         links: [
-          { kind: "workloadCpu", label: "CPU", url: panel(WORKLOAD_CPU_PANEL) },
-          { kind: "workloadMemory", label: "Memory", url: panel(WORKLOAD_MEMORY_PANEL) },
           {
             kind: "workload",
             label: "Workload resources",
@@ -281,14 +275,18 @@ export function buildGrafanaLinks({
           url: dashboardUrl(baseUrl, GRAFANA_DASHBOARDS.node, { node: nodeName }),
         },
       ];
-      if (hostIP) {
+      // No link when the template needs a host IP the manifest lacks.
+      if (hostIP || !instanceTemplate.includes("{hostIP}")) {
+        const instance = instanceTemplate
+          .replaceAll("{hostIP}", hostIP ?? "")
+          .replaceAll("{node}", nodeName);
         nodeLinks.push({
           kind: "nodeHardware",
           label: "Node hardware",
           url: dashboardUrl(
             baseUrl,
             GRAFANA_DASHBOARDS.nodeExporter,
-            { instance: `${hostIP}:${NODE_EXPORTER_PORT}` },
+            { instance },
             NODE_HARDWARE_FROM,
           ),
         });

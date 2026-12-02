@@ -19,6 +19,9 @@ export interface GrafanaConfig {
   overrides?: Record<string, string>;
   /** Prometheus datasource UID used by Explore links. */
   datasourceUid?: string;
+  /** node-exporter `instance` for Node hardware links; `{hostIP}` and `{node}`
+   *  are replaced. Empty = `{hostIP}:9100`. */
+  nodeInstanceTemplate?: string;
   /** Show the app-wide Explore links. Off by default: Grafana's Viewer role
    *  cannot open Explore, and is redirected to the home page. */
   exploreLinks?: boolean;
@@ -56,6 +59,7 @@ function parseGrafana(v: unknown): GrafanaConfig {
     urlTemplate: str(data.urlTemplate),
     overrides,
     datasourceUid: str(data.datasourceUid),
+    nodeInstanceTemplate: str(data.nodeInstanceTemplate),
     exploreLinks: data.exploreLinks === true,
   };
 }

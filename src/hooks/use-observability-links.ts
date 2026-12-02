@@ -50,6 +50,7 @@ export function useObservabilityLinks(
   const graylogPodField = config?.graylog.podField;
   const datasourceUid = config?.grafana.datasourceUid;
   const exploreLinks = config?.grafana.exploreLinks;
+  const nodeInstanceTemplate = config?.grafana.nodeInstanceTemplate;
   const pods = useMemo(() => nodes.filter((n) => n.kind === "Pod"), [nodes]);
   // Pod manifests only feed Grafana links (network, volumes, nodes).
   const { manifests, pending, isLoading } = usePodManifests(appName, pods, appNamespace, !!baseUrl);
@@ -59,6 +60,7 @@ export function useObservabilityLinks(
       ? buildGrafanaLinks({
           baseUrl,
           datasourceUid,
+          nodeInstanceTemplate,
           exploreLinks,
           nodes,
           podManifests: manifests,
@@ -105,6 +107,7 @@ export function useObservabilityLinks(
     graylogTemplate,
     graylogPodField,
     datasourceUid,
+    nodeInstanceTemplate,
     exploreLinks,
     nodes,
     manifests,

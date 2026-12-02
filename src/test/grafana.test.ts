@@ -172,6 +172,17 @@ describe("buildGrafanaLinks (i15-1-blueapi)", () => {
     expect(hw.searchParams.get("from")).toBe("now-1h");
   });
 
+  it("fills nodeInstanceTemplate with the node name", () => {
+    const fqdn = buildGrafanaLinks({
+      baseUrl: I15_GRAFANA,
+      nodeInstanceTemplate: "{node}:9100",
+      nodes: I15_NODES,
+      podManifests: I15_MANIFESTS,
+    });
+    const hw = parsed(fqdn.nodes[0].links[1].url);
+    expect(hw.searchParams.get("var-instance")).toBe(`${I15_NODE}:9100`);
+  });
+
   it("builds Explore links scoped to exactly this app's pods", () => {
     expect(links.app.map((l) => l.label)).toEqual(["CPU", "Memory", "Restarts"]);
     const u = parsed(links.app[0].url);
@@ -228,17 +239,14 @@ describe("buildGrafanaLinks (i15-1-blueapi)", () => {
     expect(partial.pods.map((p) => p.pending)).toEqual([true, false]);
   });
 
-  it("links CPU and Memory panels of the Workload dashboard per workload", () => {
+  it("links each workload to the Workload dashboard only", () => {
     const links = buildGrafanaLinks({ baseUrl: I15_GRAFANA, nodes: I15_NODES, podManifests: {} });
     const sts = links.workloads.find((g) => g.name === "i15-1-blueapi")!;
-    expect(sts.links.map((l) => l.kind)).toEqual(["workloadCpu", "workloadMemory", "workload"]);
-    const cpu = new URL(sts.links[0].url);
-    expect(cpu.pathname).toBe("/d/a164a7f0339f99e89cea5cb47e9be617/k8s-resources-workload");
-    expect(cpu.searchParams.get("viewPanel")).toBe("panel-1");
-    expect(cpu.searchParams.get("var-workload")).toBe("i15-1-blueapi");
-    expect(cpu.searchParams.get("var-type")).toBe("statefulset");
-    expect(new URL(sts.links[1].url).searchParams.get("viewPanel")).toBe("panel-3");
-    expect(new URL(sts.links[2].url).searchParams.has("viewPanel")).toBe(false);
+    expect(sts.links.map((l) => l.kind)).toEqual(["workload"]);
+    const u = new URL(sts.links[0].url);
+    expect(u.pathname).toBe("/d/a164a7f0339f99e89cea5cb47e9be617/k8s-resources-workload");
+    expect(u.searchParams.get("var-workload")).toBe("i15-1-blueapi");
+    expect(u.searchParams.get("var-type")).toBe("statefulset");
   });
 
   it("leaves out Explore links unless asked: Viewers cannot open Explore", () => {

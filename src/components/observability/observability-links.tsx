@@ -51,18 +51,6 @@ const LINK_STYLES: Record<LinkKind, LinkStyle> = {
     short: "Resources",
     target: "Kubernetes / Compute Resources / Workload",
   },
-  workloadCpu: {
-    ...GRAFANA,
-    icon: Cpu,
-    short: "CPU",
-    target: "CPU usage panel of Kubernetes / Compute Resources / Workload",
-  },
-  workloadMemory: {
-    ...GRAFANA,
-    icon: MemoryStick,
-    short: "Memory",
-    target: "Memory usage panel of Kubernetes / Compute Resources / Workload",
-  },
   pod: { ...GRAFANA, icon: Gauge, short: "Resources", target: "Kubernetes / Compute Resources / Pod" },
   podNetwork: {
     ...GRAFANA,

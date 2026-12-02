@@ -134,7 +134,8 @@ export default defineConfig(({ mode }) => {
   //   DEV_GRAFANA_URL_TEMPLATE='https://k8s-{cluster}-grafana.diamond.ac.uk' \
   //   DEV_GRAYLOG_URL_TEMPLATE='https://graylog.example.com/search?q={query}&rangetype=relative&from=7200' \
   //   just dev
-  // DEV_GRAFANA_CLUSTER_PATTERN optionally sets clusterPattern and
+  // DEV_GRAFANA_CLUSTER_PATTERN optionally sets clusterPattern,
+  // DEV_GRAFANA_NODE_INSTANCE_TEMPLATE nodeInstanceTemplate (e.g. '{node}:9100') and
   // DEV_GRAYLOG_POD_FIELD the Graylog pod-name field (default pod_name).
   const devObservabilityConfigPlugin = {
     name: 'dev-observability-config',
@@ -150,6 +151,7 @@ export default defineConfig(({ mode }) => {
                 urlTemplate: grafanaUrl,
                 overrides: {},
                 datasourceUid: 'prometheus',
+                nodeInstanceTemplate: env.DEV_GRAFANA_NODE_INSTANCE_TEMPLATE ?? '',
                 exploreLinks: env.DEV_GRAFANA_EXPLORE === '1',
               }
             : { enabled: false },
