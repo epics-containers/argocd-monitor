@@ -26,13 +26,11 @@ pods.
 Each destination cluster needs a Grafana deployed with
 [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack).
 The links target the dashboards that chart bundles (from kubernetes-mixin and
-node-exporter-mixin), whose UIDs are stable across releases. The workload CPU
-and Memory buttons open single panels with `viewPanel=panel-N`, the form used
-by Grafana 11 and later; they were checked against Grafana 13.
+node-exporter-mixin), whose UIDs are stable across releases. They were checked
+against Grafana 13.
 
 | Link | Dashboard |
 |---|---|
-| Workload CPU, Memory | The CPU Usage and Memory Usage panels of Kubernetes / Compute Resources / Workload, opened full-screen |
 | Workload resources | Kubernetes / Compute Resources / Workload |
 | Pod resources | Kubernetes / Compute Resources / Pod |
 | Pod network | Kubernetes / Networking / Pod (not shown for `hostNetwork` pods, where it would show the whole host) |

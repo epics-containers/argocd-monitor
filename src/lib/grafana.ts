@@ -19,11 +19,6 @@ const NODE_HARDWARE_FROM = "now-1h";
 const NODE_EXPORTER_PORT = 9100;
 const DEFAULT_DATASOURCE_UID = "prometheus";
 
-// Single panels of the Workload dashboard, opened full-screen with viewPanel.
-// Unlike Explore, a dashboard panel works for Grafana's Viewer role.
-const WORKLOAD_CPU_PANEL = "panel-1";
-const WORKLOAD_MEMORY_PANEL = "panel-3";
-
 const WORKLOAD_TYPES: Record<string, string> = {
   StatefulSet: "statefulset",
   Deployment: "deployment",
@@ -90,8 +85,6 @@ export type GrafanaLinkKind =
   | "pod"
   | "podNetwork"
   | "volume"
-  | "workloadCpu"
-  | "workloadMemory"
   | "node"
   | "nodeHardware"
   | "cpu"
@@ -150,13 +143,11 @@ function dashboardUrl(
   dashboard: { uid: string; slug: string },
   vars: Record<string, string>,
   from = DEFAULT_FROM,
-  viewPanel?: string,
 ): string {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(vars)) params.set(`var-${k}`, v);
   params.set("from", from);
   params.set("to", "now");
-  if (viewPanel) params.set("viewPanel", viewPanel);
   return `${baseUrl}/d/${dashboard.uid}/${dashboard.slug}?${params}`;
 }
 
@@ -211,15 +202,11 @@ export function buildGrafanaLinks({
     .filter((n) => n.kind in WORKLOAD_TYPES)
     .map((n) => {
       const vars = { namespace: n.namespace, workload: n.name, type: WORKLOAD_TYPES[n.kind] };
-      const panel = (id: string) =>
-        dashboardUrl(baseUrl, GRAFANA_DASHBOARDS.workload, vars, DEFAULT_FROM, id);
       return {
         name: n.name,
         detail: n.kind,
         namespace: n.namespace,
         links: [
-          { kind: "workloadCpu", label: "CPU", url: panel(WORKLOAD_CPU_PANEL) },
-          { kind: "workloadMemory", label: "Memory", url: panel(WORKLOAD_MEMORY_PANEL) },
           {
             kind: "workload",
             label: "Workload resources",
