@@ -72,6 +72,8 @@ if not switcher_exists:
 html_theme_options = {
     "logo": {
         "text": project,
+        "image_light": "_static/logo-light.svg",
+        "image_dark": "_static/logo-dark.svg",
     },
     "use_edit_page_button": True,
     "github_url": f"https://github.com/{github_user}/{github_repo}",
@@ -97,3 +99,4 @@ html_show_copyright = False
 # Wider article column on pages without the secondary sidebar (see custom.css).
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_favicon = "_static/favicon.svg"
