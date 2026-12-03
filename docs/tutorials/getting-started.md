@@ -5,8 +5,8 @@ html_theme.sidebar_secondary.remove: true
 # Getting started with ArgoCD Monitor
 
 ArgoCD Monitor shows the ArgoCD applications that your signed-in account may
-see in ArgoCD, with their health and sync state. You can open any application to see its pods and logs, and
-restart, stop or start it. This page walks you through the applications list.
+see in ArgoCD, with their health and sync state. You can open any application
+to see its pods and logs, and restart, stop or start it. This page walks you through the applications list.
 {doc}`exploring-an-application` covers the page for a single application.
 
 ## Sign in

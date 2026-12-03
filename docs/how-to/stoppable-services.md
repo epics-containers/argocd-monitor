@@ -57,8 +57,11 @@ A service is stoppable when all of these hold.
 
 ## epics-containers services
 
-epics-containers deployments meet all of these already. This was checked
-against ec-helm-charts 5.17.0.
+epics-containers deployments usually meet all of these already. This was
+checked against ec-helm-charts 5.17.0. The exception is a service whose
+Application is put in a different namespace from its parent (with
+`appNamespace` or `destination.namespace`): argocd-monitor cannot find the
+parent, so Stop and Start fail for it.
 
 - The parent comes from
   [deployment-template-argocd](https://github.com/epics-containers/deployment-template-argocd).
