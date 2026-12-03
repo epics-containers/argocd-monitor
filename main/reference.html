@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Reference &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
+    <title>Reference &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=9a955a13"></script>
+    <script src="_static/documentation_options.js?v=e8879b50"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,9 +55,10 @@
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
+    <link rel="icon" href="_static/favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Environment Variables" href="reference/environment-variables.html" />
+    <link rel="next" title="Environment variables" href="reference/environment-variables.html" />
     <link rel="prev" title="CI/CD Pipeline" href="explanations/ci-cd-pipeline.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -121,6 +122,14 @@
   
   
   
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
     <p class="title logo__title">argocd-monitor</p>
@@ -364,7 +373,9 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="reference/environment-variables.html">Environment Variables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/environment-variables.html">Environment variables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/helm-values.html">Helm values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/http-endpoints.html">HTTP endpoints</a></li>
 </ul>
 </div>
 </nav></div>
@@ -426,9 +437,17 @@
 <h1>Reference<a class="headerlink" href="#reference" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="reference/environment-variables.html">Environment Variables</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="reference/environment-variables.html#development-variables">Development Variables</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reference/environment-variables.html#helm-chart-values">Helm Chart Values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/environment-variables.html">Environment variables</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/environment-variables.html#build-time-vite">Build time: <code class="docutils literal notranslate"><span class="pre">VITE_*</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/environment-variables.html#dev-server-only">Dev server only</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/environment-variables.html#container-start-up-argocd-url">Container start-up: <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/helm-values.html">Helm values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/http-endpoints.html">HTTP endpoints</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/http-endpoints.html#local-endpoints">Local endpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/http-endpoints.html#proxied-paths">Proxied paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/http-endpoints.html#argocd-api-calls">ArgoCD API calls</a></li>
 </ul>
 </li>
 </ul>
@@ -459,7 +478,7 @@
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Environment Variables</p>
+        <p class="prev-next-title">Environment variables</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

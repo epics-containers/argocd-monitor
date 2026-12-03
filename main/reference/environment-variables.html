@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Environment Variables &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
+    <title>Environment variables &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=9a955a13"></script>
+    <script src="../_static/documentation_options.js?v=e8879b50"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,8 +55,10 @@
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Helm values" href="helm-values.html" />
     <link rel="prev" title="Reference" href="../reference.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -120,6 +122,14 @@
   
   
   
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
     <p class="title logo__title">argocd-monitor</p>
@@ -363,7 +373,9 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Environment Variables</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Environment variables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="helm-values.html">Helm values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="http-endpoints.html">HTTP endpoints</a></li>
 </ul>
 </div>
 </nav></div>
@@ -407,7 +419,7 @@
     
     <li class="breadcrumb-item"><a href="../reference.html" class="nav-link">Reference</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Environment Variables</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Environment variables</span></li>
   </ul>
 </nav>
 </div>
@@ -425,10 +437,18 @@
                 <article class="bd-article">
                   
   <section id="environment-variables">
-<h1>Environment Variables<a class="headerlink" href="#environment-variables" title="Link to this heading">#</a></h1>
-<section id="development-variables">
-<h2>Development Variables<a class="headerlink" href="#development-variables" title="Link to this heading">#</a></h2>
-<p>These are used by the Vite dev server (set in <code class="docutils literal notranslate"><span class="pre">.env</span></code>):</p>
+<h1>Environment variables<a class="headerlink" href="#environment-variables" title="Link to this heading">#</a></h1>
+<p>argocd-monitor reads environment variables at three different times. Where a
+variable is read decides how you change it. Helm deployments are configured
+with chart values instead; see <a class="reference internal" href="helm-values.html"><span class="doc">Helm values</span></a>.</p>
+<section id="build-time-vite">
+<h2>Build time: <code class="docutils literal notranslate"><span class="pre">VITE_*</span></code><a class="headerlink" href="#build-time-vite" title="Link to this heading">#</a></h2>
+<p>Vite bakes these into the JavaScript bundle when the app is built (<code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">build</span></code>, or the <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">build</span></code> that runs it). They cannot be changed in a
+running container or through Helm values.</p>
+<p>The released container image is built with only <code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code> set, so it
+uses the defaults below. To change them, build your own image: put the values
+in a <code class="docutils literal notranslate"><span class="pre">.env.production.local</span></code> file at the repository root, then run
+<code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">build</span> <span class="pre">-f</span> <span class="pre">docker/Dockerfile</span> <span class="pre">.</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Variable</p></th>
@@ -437,108 +457,105 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ARGOCD_AUTH_TOKEN</span></code></p></td>
-<td><p>ArgoCD auth token cookie value for dev proxy (dev only)</p></td>
-<td><p>(required for dev)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_PROJECT</span></code></p></td>
+<td><p>Show only the Applications of this ArgoCD project (adds <code class="docutils literal notranslate"><span class="pre">?project=</span></code> to the list request).</p></td>
+<td><p>All projects</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_PROJECT</span></code></p></td>
-<td><p>Filter to a specific ArgoCD project</p></td>
-<td><p>(none)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_HOST</span></code></p></td>
-<td><p>ArgoCD hostname shown in login instructions</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_HOST</span></code></p></td>
+<td><p>ArgoCD hostname shown in the manual-token dialog’s example login command. Display only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">argocd.diamond.ac.uk</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_BASE_URL</span></code></p></td>
-<td><p>Base URL prefix for API requests</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> (same origin)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code></p></td>
-<td><p>Version shown in header (set by CI from git tag)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dev</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_BASE_URL</span></code></p></td>
+<td><p>Prefix for ArgoCD API requests. Leave empty to use the same origin, which the nginx proxy needs.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_REFRESH_INTERVAL</span></code></p></td>
-<td><p>Auto-refresh interval in milliseconds</p></td>
+<td><p>How often the applications list refreshes, in milliseconds.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">30000</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code></p></td>
+<td><p>Version shown in the header. CI sets it from the git tag.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dev</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>In development, set them in <code class="docutils literal notranslate"><span class="pre">.env</span></code>; the dev server picks them up on restart.</p>
 </section>
-<section id="helm-chart-values">
-<h2>Helm Chart Values<a class="headerlink" href="#helm-chart-values" title="Link to this heading">#</a></h2>
-<p>Key configuration values for production deployment:</p>
+<section id="dev-server-only">
+<h2>Dev server only<a class="headerlink" href="#dev-server-only" title="Link to this heading">#</a></h2>
+<p>These are read by the Vite dev server (<code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">dev</span></code>) from <code class="docutils literal notranslate"><span class="pre">.env</span></code> or the
+environment. They have no effect on a built image.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Value</p></th>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ARGOCD_AUTH_TOKEN</span></code></p></td>
+<td><p>ArgoCD auth token. The dev proxy sends it to ArgoCD as the <code class="docutils literal notranslate"><span class="pre">argocd.token</span></code> cookie when the browser has none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_CLIENT_IP</span></code></p></td>
+<td><p>Pretend the browser has this IP address on <code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code> and <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code>. <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">dev</span> <span class="pre">&lt;ip&gt;</span></code> sets it. See <a class="reference internal" href="../how-to/namespace-auto-filter.html"><span class="doc">Set up the namespace auto-filter</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_DEV_BEAMLINE</span></code></p></td>
+<td><p>Namespace returned by <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> when <code class="docutils literal notranslate"><span class="pre">DEV_CLIENT_IP</span></code> is not set. Empty by default (no auto-filter).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_URL_TEMPLATE</span></code></p></td>
+<td><p>Turns on Grafana links, with this <code class="docutils literal notranslate"><span class="pre">urlTemplate</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_CLUSTER_PATTERN</span></code></p></td>
+<td><p>Grafana <code class="docutils literal notranslate"><span class="pre">clusterPattern</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_NODE_INSTANCE_TEMPLATE</span></code></p></td>
+<td><p>Grafana <code class="docutils literal notranslate"><span class="pre">nodeInstanceTemplate</span></code>, for example <code class="docutils literal notranslate"><span class="pre">{node}:9100</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_EXPLORE</span></code></p></td>
+<td><p>Set to <code class="docutils literal notranslate"><span class="pre">1</span></code> to turn on the Grafana Explore links.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_URL_TEMPLATE</span></code></p></td>
+<td><p>Turns on Graylog links, with this <code class="docutils literal notranslate"><span class="pre">urlTemplate</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_POD_FIELD</span></code></p></td>
+<td><p>Graylog <code class="docutils literal notranslate"><span class="pre">podField</span></code>. Default <code class="docutils literal notranslate"><span class="pre">pod_name</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_*</span></code> and <code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_*</span></code> variables mirror the Helm values in
+<a class="reference internal" href="../how-to/observability-links.html"><span class="doc">Observability Links</span></a>.</p>
+<p>The ArgoCD server the dev server proxies to is not configurable: its host is
+hard-coded in <code class="docutils literal notranslate"><span class="pre">vite.config.ts</span></code>. To develop against another ArgoCD, edit the
+proxy <code class="docutils literal notranslate"><span class="pre">target</span></code> and <code class="docutils literal notranslate"><span class="pre">Host</span></code> header there.</p>
+</section>
+<section id="container-start-up-argocd-url">
+<h2>Container start-up: <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code><a class="headerlink" href="#container-start-up-argocd-url" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
 <th class="head"><p>Description</p></th>
 <th class="head"><p>Default</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">argocd.url</span></code></p></td>
-<td><p>ArgoCD instance URL</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code></p></td>
+<td><p>ArgoCD server that nginx proxies to.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">https://argocd.diamond.ac.uk</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">image.repository</span></code></p></td>
-<td><p>Container image repository</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ghcr.io/epics-containers/argocd-monitor</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image.tag</span></code></p></td>
-<td><p>Container image tag</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">appVersion</span></code> from Chart.yaml</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">replicaCount</span></code></p></td>
-<td><p>Number of pod replicas</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.type</span></code></p></td>
-<td><p>Kubernetes service type</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">LoadBalancer</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.port</span></code></p></td>
-<td><p>Service port</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">80</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.enabled</span></code></p></td>
-<td><p>Enable ingress</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.className</span></code></p></td>
-<td><p>Ingress class name</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.host</span></code></p></td>
-<td><p>Ingress hostname</p></td>
-<td><p>(none)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.annotations</span></code></p></td>
-<td><p>Ingress annotations</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.tls</span></code></p></td>
-<td><p>TLS configuration</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resources.limits.cpu</span></code></p></td>
-<td><p>CPU limit</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">100m</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resources.limits.memory</span></code></p></td>
-<td><p>Memory limit</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">128Mi</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resources.requests.cpu</span></code></p></td>
-<td><p>CPU request</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">50m</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resources.requests.memory</span></code></p></td>
-<td><p>Memory request</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">64Mi</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The image’s entrypoint writes it into the nginx config when the container
+starts, so it applies to <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:8080<span class="w"> </span>-e<span class="w"> </span><span class="nv">ARGOCD_URL</span><span class="o">=</span>https://argocd.example.com<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/epics-containers/argocd-monitor
+</pre></div>
+</div>
+<p>Under Helm the chart mounts its own nginx config and <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code> is ignored;
+set the <code class="docutils literal notranslate"><span class="pre">argocd.url</span></code> value instead. A container run this way always uses
+manual-token authentication and has no namespace auto-filter or
+observability links; see <a class="reference internal" href="http-endpoints.html"><span class="doc">HTTP endpoints</span></a>.</p>
 </section>
 </section>
 
@@ -561,6 +578,15 @@
         <p class="prev-next-title">Reference</p>
       </div>
     </a>
+    <a class="right-next"
+       href="helm-values.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Helm values</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
 </div>
                 </footer>
               
@@ -580,8 +606,9 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development-variables">Development Variables</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#helm-chart-values">Helm Chart Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-time-vite">Build time: <code class="docutils literal notranslate"><span class="pre">VITE_*</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dev-server-only">Dev server only</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#container-start-up-argocd-url">Container start-up: <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code></a></li>
 </ul>
   </nav></div>
 

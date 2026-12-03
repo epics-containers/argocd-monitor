@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Exploring an application &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
+    <title>Exploring an application &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=9a955a13"></script>
+    <script src="../_static/documentation_options.js?v=e8879b50"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,6 +55,7 @@
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Set up a Development Environment" href="dev-environment.html" />
@@ -121,6 +122,14 @@
   
   
   
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
     <p class="title logo__title">argocd-monitor</p>
@@ -582,6 +591,8 @@ pods may take a little longer to go: check the pods table to confirm.</p>
 </a>
 <p>To start it again, click <strong>Start</strong>. The page shows <strong>Starting…</strong> until
 ArgoCD has applied the change. Check the pods table to see the pods come back.</p>
+<p><strong>Stopping…</strong> and <strong>Starting…</strong> also clear if the request fails, or after
+2 minutes if ArgoCD has not applied the change by then.</p>
 <p>Stop and start change a setting on the parent application in ArgoCD, not in
 git. The setting wins over what git says, until someone changes it here or in
 ArgoCD. If the action fails, the page
@@ -595,7 +606,7 @@ tried to change.</p>
 <strong>Graylog</strong> button. It searches Graylog for the logs of all the workload’s
 pods, including pods that no longer exist. Use it to read logs from before a
 restart. Hover over the button to see the search, and the time range when
-your site’s Graylog link sets one. The search matches pod names, not
+the app can derive it from your site’s Graylog link. The search matches pod names, not
 namespaces, so it can also find a workload with the same name in another
 namespace.</p>
 <p>A pod with no owner has its <strong>Graylog</strong> link in its <strong>Dashboards</strong> menu
@@ -676,7 +687,8 @@ menu would be empty.</p>
 </table>
 </div>
 <p>Each item shows its time range on the right: 6h for most Grafana dashboards,
-1h for Hardware, and for Graylog the range your site’s link sets, if any.</p>
+1h for Hardware, and for Graylog the range when the app can derive it from
+your site’s Graylog link.</p>
 <p>The app reads each pod’s details from Kubernetes to build the Network, volume
 and Node items. Until that finishes, the menu shows “Loading network and
 volume links…” and has no Node section. If your account may not read the pod,

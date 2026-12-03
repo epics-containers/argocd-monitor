@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How-to Guides &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
+    <title>How-to Guides &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=9a955a13"></script>
+    <script src="_static/documentation_options.js?v=e8879b50"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,9 +55,10 @@
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
+    <link rel="icon" href="_static/favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Configure ArgoCD Connection" href="how-to/configure-argocd.html" />
+    <link rel="next" title="Deploy with Helm" href="how-to/helm-deployment.html" />
     <link rel="prev" title="Developer Workflow" href="tutorials/developer-workflow.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -121,6 +122,14 @@
   
   
   
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
     <p class="title logo__title">argocd-monitor</p>
@@ -364,10 +373,11 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="how-to/configure-argocd.html">Configure ArgoCD Connection</a></li>
-<li class="toctree-l1"><a class="reference internal" href="how-to/nginx-configuration.html">Nginx Configuration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="how-to/helm-deployment.html">Helm Deployment</a></li>
-<li class="toctree-l1"><a class="reference internal" href="how-to/keycloak-authentication.html">Keycloak Authentication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/helm-deployment.html">Deploy with Helm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/authentication-modes.html">Choose an authentication mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/keycloak-authentication.html">Single sign-on with oauth2-proxy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/argocd-rbac.html">Grant ArgoCD permissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/namespace-auto-filter.html">Set up the namespace auto-filter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how-to/observability-links.html">Observability Links</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how-to/stoppable-services.html">Make a service stoppable</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how-to/application-description.html">Add a description to an application</a></li>
@@ -432,36 +442,48 @@
 <h1>How-to Guides<a class="headerlink" href="#how-to-guides" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="how-to/configure-argocd.html">Configure ArgoCD Connection</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="how-to/configure-argocd.html#development">Development</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/configure-argocd.html#production">Production</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/helm-deployment.html">Deploy with Helm</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#what-the-chart-deploys">What the chart deploys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#install">Install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#point-it-at-argocd">Point it at ArgoCD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#choose-how-users-sign-in">Choose how users sign in</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#expose-it">Expose it</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#optional-features">Optional features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#configuration-changes-restart-the-pods">Configuration changes restart the pods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#run-without-kubernetes">Run without Kubernetes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="how-to/nginx-configuration.html">Nginx Configuration</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="how-to/nginx-configuration.html#how-nginx-serves-the-spa-and-proxies-api-requests">How nginx serves the SPA and proxies API requests</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/nginx-configuration.html#log-streaming-location-block-ordering">Log streaming location block ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/nginx-configuration.html#buffering-headers-for-event-streams">Buffering headers for event streams</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/nginx-configuration.html#dns-resolver-configuration">DNS resolver configuration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/nginx-configuration.html#the-envsubst-pattern-and-read-only-configmap-fallback">The envsubst pattern and read-only ConfigMap fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/authentication-modes.html">Choose an authentication mode</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="how-to/authentication-modes.html#how-the-app-picks-the-mode">How the app picks the mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/authentication-modes.html#manual-token">Manual token</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/authentication-modes.html#oauth2-proxy-single-sign-on">oauth2-proxy (single sign-on)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/authentication-modes.html#anonymous-read-only">Anonymous read-only</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="how-to/helm-deployment.html">Helm Deployment</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#chart-overview">Chart overview</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#key-values-and-customization">Key values and customization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#automatic-pod-restart-on-configmap-changes">Automatic pod restart on ConfigMap changes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#how-the-configmap-renders-the-nginx-config">How the ConfigMap renders the nginx config</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/helm-deployment.html#ingress-and-tls-configuration">Ingress and TLS configuration</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="how-to/keycloak-authentication.html">Keycloak Authentication</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="how-to/keycloak-authentication.html">Single sign-on with oauth2-proxy</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#how-it-works">How it works</a></li>
 <li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#dex-configuration-required">Dex configuration (required)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#step-1-create-the-sealed-secret">Step 1: Create the sealed secret</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#step-1-create-the-secret">Step 1: Create the secret</a></li>
 <li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#step-2-deploy-with-oauth2-proxy-enabled">Step 2: Deploy with oauth2-proxy enabled</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#oauth2-proxy-values-reference">OAuth2 proxy values reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#oauth2-proxy-values">OAuth2 proxy values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#passing-additional-oauth2-proxy-arguments">Passing additional oauth2-proxy arguments</a></li>
-<li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#deploying-without-keycloak">Deploying without Keycloak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/keycloak-authentication.html#deploying-without-single-sign-on">Deploying without single sign-on</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/argocd-rbac.html">Grant ArgoCD permissions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="how-to/argocd-rbac.html#whose-permissions-apply">Whose permissions apply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/argocd-rbac.html#what-each-feature-needs">What each feature needs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/argocd-rbac.html#example-policy">Example policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/argocd-rbac.html#anonymous-read-only-access">Anonymous read-only access</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/namespace-auto-filter.html">Set up the namespace auto-filter</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="how-to/namespace-auto-filter.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/namespace-auto-filter.html#configure-the-map">Configure the map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/namespace-auto-filter.html#recover-the-real-client-ip">Recover the real client IP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/namespace-auto-filter.html#check-it">Check it</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to/namespace-auto-filter.html#try-it-in-development">Try it in development</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="how-to/observability-links.html">Observability Links</a><ul>
@@ -513,11 +535,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="how-to/configure-argocd.html"
+       href="how-to/helm-deployment.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Configure ArgoCD Connection</p>
+        <p class="prev-next-title">Deploy with Helm</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

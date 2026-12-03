@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Helm Deployment &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
+    <title>Deploy with Helm &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=9a955a13"></script>
+    <script src="../_static/documentation_options.js?v=e8879b50"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,10 +55,11 @@
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Keycloak Authentication" href="keycloak-authentication.html" />
-    <link rel="prev" title="Nginx Configuration" href="nginx-configuration.html" />
+    <link rel="next" title="Choose an authentication mode" href="authentication-modes.html" />
+    <link rel="prev" title="How-to Guides" href="../how-to.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="main" />
@@ -121,6 +122,14 @@
   
   
   
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
     <p class="title logo__title">argocd-monitor</p>
@@ -364,10 +373,11 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="configure-argocd.html">Configure ArgoCD Connection</a></li>
-<li class="toctree-l1"><a class="reference internal" href="nginx-configuration.html">Nginx Configuration</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Helm Deployment</a></li>
-<li class="toctree-l1"><a class="reference internal" href="keycloak-authentication.html">Keycloak Authentication</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Deploy with Helm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authentication-modes.html">Choose an authentication mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="keycloak-authentication.html">Single sign-on with oauth2-proxy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="argocd-rbac.html">Grant ArgoCD permissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="namespace-auto-filter.html">Set up the namespace auto-filter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="observability-links.html">Observability Links</a></li>
 <li class="toctree-l1"><a class="reference internal" href="stoppable-services.html">Make a service stoppable</a></li>
 <li class="toctree-l1"><a class="reference internal" href="application-description.html">Add a description to an application</a></li>
@@ -414,7 +424,7 @@
     
     <li class="breadcrumb-item"><a href="../how-to.html" class="nav-link">How-to Guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Helm Deployment</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Deploy with Helm</span></li>
   </ul>
 </nav>
 </div>
@@ -431,107 +441,30 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="helm-deployment">
-<h1>Helm Deployment<a class="headerlink" href="#helm-deployment" title="Link to this heading">#</a></h1>
-<p>This guide covers deploying argocd-monitor to Kubernetes using the Helm
-chart published at <code class="docutils literal notranslate"><span class="pre">oci://ghcr.io/epics-containers/charts/argocd-monitor</span></code>.</p>
-<section id="chart-overview">
-<h2>Chart overview<a class="headerlink" href="#chart-overview" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">argocd-monitor</span></code> chart (type: <code class="docutils literal notranslate"><span class="pre">application</span></code>) deploys:</p>
+  <section id="deploy-with-helm">
+<h1>Deploy with Helm<a class="headerlink" href="#deploy-with-helm" title="Link to this heading">#</a></h1>
+<p>This guide deploys argocd-monitor to Kubernetes with the Helm chart published
+at <code class="docutils literal notranslate"><span class="pre">oci://ghcr.io/epics-containers/charts/argocd-monitor</span></code>.</p>
+<section id="what-the-chart-deploys">
+<h2>What the chart deploys<a class="headerlink" href="#what-the-chart-deploys" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>A <strong>Deployment</strong> running the nginx-based SPA container</p></li>
-<li><p>A <strong>ConfigMap</strong> containing the rendered nginx configuration</p></li>
-<li><p>A <strong>Service</strong> exposing the deployment</p></li>
-<li><p>An optional <strong>Ingress</strong> for external access</p></li>
+<li><p>A <strong>Deployment</strong> running the nginx container that serves the app and
+proxies API requests to ArgoCD, plus an optional oauth2-proxy sidecar.</p></li>
+<li><p>A <strong>ConfigMap</strong> holding the nginx config, rendered from the chart values.</p></li>
+<li><p>A <strong>Service</strong>, and an optional <strong>Ingress</strong>.</p></li>
 </ul>
-<p>Install the chart:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>helm<span class="w"> </span>install<span class="w"> </span>argocd-monitor<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>oci://ghcr.io/epics-containers/charts/argocd-monitor<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--set<span class="w"> </span>argocd.url<span class="o">=</span>https://argocd.example.com
-</pre></div>
-</div>
+<p><a class="reference internal" href="../reference/helm-values.html"><span class="doc">Helm values</span></a> lists every value.</p>
 </section>
-<section id="key-values-and-customization">
-<h2>Key values and customization<a class="headerlink" href="#key-values-and-customization" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Value</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image.repository</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ghcr.io/epics-containers/argocd-monitor</span></code></p></td>
-<td><p>Container image</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">image.tag</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> (uses <code class="docutils literal notranslate"><span class="pre">appVersion</span></code>)</p></td>
-<td><p>Image tag override</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">replicaCount</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
-<td><p>Number of pod replicas</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">argocd.url</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">https://argocd.diamond.ac.uk</span></code></p></td>
-<td><p>ArgoCD instance to proxy to</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.type</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">LoadBalancer</span></code></p></td>
-<td><p>Kubernetes service type</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.port</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">80</span></code></p></td>
-<td><p>Service port</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.enabled</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p>Enable Ingress resource</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resources.limits.cpu</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">100m</span></code></p></td>
-<td><p>CPU limit</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resources.limits.memory</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">128Mi</span></code></p></td>
-<td><p>Memory limit</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The most important value is <code class="docutils literal notranslate"><span class="pre">argocd.url</span></code> – this controls which ArgoCD
-server the nginx proxy forwards API requests to.</p>
-</section>
-<section id="automatic-pod-restart-on-configmap-changes">
-<h2>Automatic pod restart on ConfigMap changes<a class="headerlink" href="#automatic-pod-restart-on-configmap-changes" title="Link to this heading">#</a></h2>
-<p>The Deployment template includes an annotation that triggers a rolling
-restart whenever the nginx ConfigMap changes:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">metadata</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">annotations</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">checksum/nginx-config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{{</span><span class="w"> </span><span class="nv">include (print $.Template.BasePath &quot;/configmap.yaml&quot;) . | sha256sum</span><span class="w"> </span><span class="p p-Indicator">}}</span>
-</pre></div>
-</div>
-<p>Helm computes the SHA-256 hash of the rendered ConfigMap. When <code class="docutils literal notranslate"><span class="pre">argocd.url</span></code>
-or any other config value changes, the hash changes, causing the pod spec
-to differ from the running version. Kubernetes then performs a rolling
-update to pick up the new configuration.</p>
-<p>Without this annotation, updating a ConfigMap alone would not restart the
-pods – Kubernetes does not watch for ConfigMap content changes by default.</p>
-</section>
-<section id="how-the-configmap-renders-the-nginx-config">
-<h2>How the ConfigMap renders the nginx config<a class="headerlink" href="#how-the-configmap-renders-the-nginx-config" title="Link to this heading">#</a></h2>
-<p>The ConfigMap template renders the full nginx server block at deploy time,
-substituting Helm values directly into <code class="docutils literal notranslate"><span class="pre">proxy_pass</span></code> and <code class="docutils literal notranslate"><span class="pre">proxy_set_header</span></code>
-directives. This differs from the Docker entrypoint approach which uses
-<code class="docutils literal notranslate"><span class="pre">envsubst</span></code> at container startup — see <a class="reference internal" href="nginx-configuration.html"><span class="doc">Nginx Configuration</span></a>
-for details on both modes and the read-only fallback mechanism.</p>
-</section>
-<section id="ingress-and-tls-configuration">
-<h2>Ingress and TLS configuration<a class="headerlink" href="#ingress-and-tls-configuration" title="Link to this heading">#</a></h2>
-<p>Ingress is disabled by default. To expose the dashboard externally, enable
-it and set a hostname:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">ingress</span><span class="p">:</span>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
+<p>Write a values file, for example <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">argocd</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://argocd.example.com</span>
+
+<span class="nt">service</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterIP</span>
+
+<span class="nt">ingress</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">className</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span>
 <span class="w">  </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argocd-monitor.example.com</span>
@@ -543,18 +476,75 @@ it and set a hostname:</p>
 <span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argocd-monitor.example.com</span>
 </pre></div>
 </div>
-<p>The Ingress routes all traffic (<code class="docutils literal notranslate"><span class="pre">path:</span> <span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">pathType:</span> <span class="pre">Prefix</span></code>) to the
-service’s <code class="docutils literal notranslate"><span class="pre">http</span></code> port. The <code class="docutils literal notranslate"><span class="pre">className</span></code> field selects which Ingress
-controller handles the resource. TLS configuration accepts the standard
-Kubernetes <code class="docutils literal notranslate"><span class="pre">tls</span></code> array – pair it with cert-manager or a pre-provisioned
-Secret to terminate HTTPS at the ingress.</p>
-<p>The Service defaults to type <code class="docutils literal notranslate"><span class="pre">LoadBalancer</span></code>. If you enable Ingress, you
-will typically want to change the Service type to <code class="docutils literal notranslate"><span class="pre">ClusterIP</span></code> so the
-dashboard is only reachable through the Ingress:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">service</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterIP</span>
+<p>Then install or upgrade:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>helm<span class="w"> </span>upgrade<span class="w"> </span>--install<span class="w"> </span>argocd-monitor<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>oci://ghcr.io/epics-containers/charts/argocd-monitor<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--namespace<span class="w"> </span>argocd-monitor<span class="w"> </span>--create-namespace<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span>values.yaml
 </pre></div>
 </div>
+</section>
+<section id="point-it-at-argocd">
+<h2>Point it at ArgoCD<a class="headerlink" href="#point-it-at-argocd" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">argocd.url</span></code> is the ArgoCD server that nginx proxies <code class="docutils literal notranslate"><span class="pre">/api/</span></code>, <code class="docutils literal notranslate"><span class="pre">/auth/</span></code> and
+<code class="docutils literal notranslate"><span class="pre">/login</span></code> to. It defaults to the DLS ArgoCD, <code class="docutils literal notranslate"><span class="pre">https://argocd.diamond.ac.uk</span></code>.
+Set it explicitly in your values file, as in the example above, even when
+you use that default.</p>
+<p>nginx sends the browser’s cookies, and with oauth2-proxy its bearer token, so
+ArgoCD sees each user’s own identity. nginx does not verify ArgoCD’s TLS
+certificate. <a class="reference internal" href="../explanations/nginx-proxy.html"><span class="doc">The nginx Proxy</span></a> explains the proxy config.</p>
+</section>
+<section id="choose-how-users-sign-in">
+<h2>Choose how users sign in<a class="headerlink" href="#choose-how-users-sign-in" title="Link to this heading">#</a></h2>
+<p>By default users paste an ArgoCD token into a dialog. You can instead turn on
+single sign-on with oauth2-proxy, or anonymous read-only access. See
+<a class="reference internal" href="authentication-modes.html"><span class="doc">Choose an authentication mode</span></a>, then <a class="reference internal" href="argocd-rbac.html"><span class="doc">Grant ArgoCD permissions</span></a> for the ArgoCD
+permissions users need.</p>
+</section>
+<section id="expose-it">
+<h2>Expose it<a class="headerlink" href="#expose-it" title="Link to this heading">#</a></h2>
+<p>Use an Ingress with <code class="docutils literal notranslate"><span class="pre">service.type:</span> <span class="pre">ClusterIP</span></code>, as in the example above. The
+chart’s default <code class="docutils literal notranslate"><span class="pre">service.type</span></code> is <code class="docutils literal notranslate"><span class="pre">LoadBalancer</span></code>, which also exposes the
+Service directly, outside the Ingress and its TLS. <code class="docutils literal notranslate"><span class="pre">NodePort</span></code> is also
+accepted.</p>
+<p>The Ingress sends all paths (<code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">Prefix</span></code>) to the Service. <code class="docutils literal notranslate"><span class="pre">className</span></code> picks
+the ingress controller, and <code class="docutils literal notranslate"><span class="pre">tls</span></code> takes the standard Kubernetes list. Pair it
+with cert-manager or an existing TLS Secret. oauth2-proxy needs HTTPS, because
+its session cookie is <code class="docutils literal notranslate"><span class="pre">Secure</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.enabled</span></code>, the chart also adds the annotation
+<code class="docutils literal notranslate"><span class="pre">nginx.ingress.kubernetes.io/proxy-buffer-size:</span> <span class="pre">&quot;8k&quot;</span></code>, because ingress-nginx’s
+default buffer is too small for the proxy’s large cookie and auth headers.</p>
+</section>
+<section id="optional-features">
+<h2>Optional features<a class="headerlink" href="#optional-features" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="namespace-auto-filter.html"><span class="doc">Set up the namespace auto-filter</span></a>: open the list filtered to the user’s
+namespace, by IP address.</p></li>
+<li><p><a class="reference internal" href="observability-links.html"><span class="doc">Observability Links</span></a>: Grafana and Graylog links on the application
+page.</p></li>
+<li><p><a class="reference internal" href="stoppable-services.html"><span class="doc">Make a service stoppable</span></a>: Stop and Start buttons for services.</p></li>
+</ul>
+</section>
+<section id="configuration-changes-restart-the-pods">
+<h2>Configuration changes restart the pods<a class="headerlink" href="#configuration-changes-restart-the-pods" title="Link to this heading">#</a></h2>
+<p>The Deployment’s pod template carries a checksum of the rendered ConfigMap:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">checksum/nginx-config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{{</span><span class="w"> </span><span class="nv">include (print $.Template.BasePath &quot;/configmap.yaml&quot;) . | sha256sum</span><span class="w"> </span><span class="p p-Indicator">}}</span>
+</pre></div>
+</div>
+<p>When <code class="docutils literal notranslate"><span class="pre">argocd.url</span></code> or any other value in the nginx config changes, the
+checksum changes, and Kubernetes rolls the pods so nginx picks up the new
+config. Without it, changing only the ConfigMap would not restart nginx.</p>
+</section>
+<section id="run-without-kubernetes">
+<h2>Run without Kubernetes<a class="headerlink" href="#run-without-kubernetes" title="Link to this heading">#</a></h2>
+<p>The image also runs on its own, with the ArgoCD server in <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:8080<span class="w"> </span>-e<span class="w"> </span><span class="nv">ARGOCD_URL</span><span class="o">=</span>https://argocd.example.com<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/epics-containers/argocd-monitor
+</pre></div>
+</div>
+<p>It then supports only manual-token sign-in, without the namespace
+auto-filter or observability links. See
+<a class="reference internal" href="../reference/environment-variables.html"><span class="doc">Environment variables</span></a>.</p>
 </section>
 </section>
 
@@ -569,20 +559,20 @@ dashboard is only reachable through the Ingress:</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="nginx-configuration.html"
+       href="../how-to.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Nginx Configuration</p>
+        <p class="prev-next-title">How-to Guides</p>
       </div>
     </a>
     <a class="right-next"
-       href="keycloak-authentication.html"
+       href="authentication-modes.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Keycloak Authentication</p>
+        <p class="prev-next-title">Choose an authentication mode</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -605,11 +595,14 @@ dashboard is only reachable through the Ingress:</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chart-overview">Chart overview</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-values-and-customization">Key values and customization</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#automatic-pod-restart-on-configmap-changes">Automatic pod restart on ConfigMap changes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-configmap-renders-the-nginx-config">How the ConfigMap renders the nginx config</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ingress-and-tls-configuration">Ingress and TLS configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-chart-deploys">What the chart deploys</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#point-it-at-argocd">Point it at ArgoCD</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-how-users-sign-in">Choose how users sign in</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#expose-it">Expose it</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-features">Optional features</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration-changes-restart-the-pods">Configuration changes restart the pods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-without-kubernetes">Run without Kubernetes</a></li>
 </ul>
   </nav></div>
 

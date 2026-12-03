@@ -51,7 +51,9 @@ A service is stoppable when all of these hold.
    from the workload's `domain` label. If the workload has no `domain`
    label, it uses the service Application's namespace with `-beamline`
    removed from the end. The parent must be in the same namespace as the
-   service's Application.
+   service's Application. Outside epics-containers, treat the `domain` label
+   as required: Applications usually all live in the `argocd` namespace, so
+   the fallback would look for a parent called `argocd`.
 6. **ArgoCD permission.** The identity argocd-monitor uses must be allowed
    to update the parent Application. See [Permissions](#permissions).
 
@@ -138,22 +140,9 @@ applies the change without someone clicking **Sync**.
 
 ## Permissions
 
-Stop and Start set a Helm parameter override on the parent Application. In
-ArgoCD RBAC this is the `override` action on `applications`. Give the role
-that argocd-monitor's users bind to `get` and `override` on the parent
-Applications:
-
-```text
-p, role:argocd-monitor, applications, get, */*, allow
-p, role:argocd-monitor, applications, override, */*, allow
-```
-
-If your ArgoCD version still requires the broader `update` action for
-parameter-only changes, use `update` instead of `override`.
-
-Narrow the `*/*` glob to the projects and Applications you want people to
-stop and start. {doc}`/how-to/configure-argocd` covers the rest of the
-ArgoCD setup.
+Stop and Start need `applications, get` and `override` (or `update` on some
+ArgoCD versions) on the parent Applications. {doc}`argocd-rbac` has the
+details and an example policy.
 
 ## Check that it works
 

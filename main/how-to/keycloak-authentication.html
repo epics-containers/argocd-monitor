@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Keycloak Authentication &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
+    <title>Single sign-on with oauth2-proxy &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=9a955a13"></script>
+    <script src="../_static/documentation_options.js?v=e8879b50"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,10 +491,11 @@ window.runMermaid = runMermaid;</script>
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Observability Links" href="observability-links.html" />
-    <link rel="prev" title="Helm Deployment" href="helm-deployment.html" />
+    <link rel="next" title="Grant ArgoCD permissions" href="argocd-rbac.html" />
+    <link rel="prev" title="Choose an authentication mode" href="authentication-modes.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="main" />
@@ -557,6 +558,14 @@ window.runMermaid = runMermaid;</script>
   
   
   
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
     <p class="title logo__title">argocd-monitor</p>
@@ -800,10 +809,11 @@ window.runMermaid = runMermaid;</script>
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="configure-argocd.html">Configure ArgoCD Connection</a></li>
-<li class="toctree-l1"><a class="reference internal" href="nginx-configuration.html">Nginx Configuration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="helm-deployment.html">Helm Deployment</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Keycloak Authentication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="helm-deployment.html">Deploy with Helm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authentication-modes.html">Choose an authentication mode</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Single sign-on with oauth2-proxy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="argocd-rbac.html">Grant ArgoCD permissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="namespace-auto-filter.html">Set up the namespace auto-filter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="observability-links.html">Observability Links</a></li>
 <li class="toctree-l1"><a class="reference internal" href="stoppable-services.html">Make a service stoppable</a></li>
 <li class="toctree-l1"><a class="reference internal" href="application-description.html">Add a description to an application</a></li>
@@ -850,7 +860,7 @@ window.runMermaid = runMermaid;</script>
     
     <li class="breadcrumb-item"><a href="../how-to.html" class="nav-link">How-to Guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Keycloak Authentication</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Single sign-on with oauth2-proxy</span></li>
   </ul>
 </nav>
 </div>
@@ -867,20 +877,25 @@ window.runMermaid = runMermaid;</script>
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="keycloak-authentication">
-<h1>Keycloak Authentication<a class="headerlink" href="#keycloak-authentication" title="Link to this heading">#</a></h1>
-<p>This guide covers enabling optional Keycloak OIDC authentication using an
-<a class="reference external" href="https://oauth2-proxy.github.io/oauth2-proxy/">oauth2-proxy</a> sidecar. When
-enabled, users authenticate via Keycloak SSO instead of manually pasting
-ArgoCD tokens.</p>
+  <section id="single-sign-on-with-oauth2-proxy">
+<h1>Single sign-on with oauth2-proxy<a class="headerlink" href="#single-sign-on-with-oauth2-proxy" title="Link to this heading">#</a></h1>
+<p>This guide turns on single sign-on with an
+<a class="reference external" href="https://oauth2-proxy.github.io/oauth2-proxy/">oauth2-proxy</a> sidecar. Users
+sign in through your identity provider instead of pasting ArgoCD tokens.
+<a class="reference internal" href="authentication-modes.html"><span class="doc">Choose an authentication mode</span></a> compares this with the other modes.</p>
+<p>The example below uses ArgoCD’s bundled <a class="reference external" href="https://dexidp.io/">Dex</a> as the OIDC
+issuer, with Keycloak behind it as the upstream identity provider. Any setup
+works where oauth2-proxy can get an ID token that ArgoCD accepts.</p>
 <section id="prerequisites">
 <h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>ArgoCD configured with <a class="reference external" href="https://dexidp.io/">Dex</a> as its OIDC provider,
-with Dex connected to Keycloak as an upstream identity provider</p></li>
-<li><p>A Dex static client registered for argocd-monitor (see below)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">kubeseal</span></code> and <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> available locally</p></li>
-<li><p>Access to the target Kubernetes cluster</p></li>
+<li><p>ArgoCD configured with Dex as its OIDC provider (or another issuer whose
+tokens ArgoCD accepts)</p></li>
+<li><p>An OIDC client registered for argocd-monitor (see below)</p></li>
+<li><p>An Ingress with a real hostname and HTTPS: the OIDC callback needs a stable
+URL, and the chart sets <code class="docutils literal notranslate"><span class="pre">--cookie-secure=true</span></code>, so the session cookie is
+only sent over HTTPS</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kubectl</span></code> (and <code class="docutils literal notranslate"><span class="pre">kubeseal</span></code> if you use Sealed Secrets)</p></li>
 </ul>
 </section>
 <section id="how-it-works">
@@ -889,17 +904,18 @@ with Dex connected to Keycloak as an upstream identity provider</p></li>
 sidecar container alongside nginx. Traffic flows through the proxy first:</p>
 <pre  class="mermaid">
         flowchart LR
-    Browser --&gt;|&quot;:80&quot;| oauth2-proxy
-    oauth2-proxy --&gt;|&quot;:4180&quot;| nginx
-    nginx --&gt;|&quot;:8080&quot;| ArgoCD[ArgoCD API]
+    Browser --&gt;|&quot;Service :80&quot;| oauth2-proxy[&quot;oauth2-proxy :4180&quot;]
+    oauth2-proxy --&gt; nginx[&quot;nginx :8080&quot;]
+    nginx --&gt;|https| ArgoCD[ArgoCD API]
 
     subgraph &quot; &quot;
         direction TB
         oauth2-proxy &lt;--&gt;|OIDC| Dex
         Dex &lt;--&gt;|Upstream IdP| Keycloak
     end
-    </pre><p>The proxy handles the full OIDC login flow via ArgoCD’s Dex instance, which
-in turn authenticates against Keycloak. After authentication, oauth2-proxy
+    </pre><p>The Service sends traffic to oauth2-proxy instead of nginx. The proxy handles
+the OIDC login flow with ArgoCD’s Dex instance, which in turn authenticates
+against Keycloak. After authentication, oauth2-proxy
 passes the OIDC ID token to nginx via the <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span></code> header.
 Nginx forwards this header when proxying API requests to ArgoCD, which
 validates the token against Dex’s JWKS.</p>
@@ -908,6 +924,14 @@ endpoint and skips the manual token dialog.</p>
 </section>
 <section id="dex-configuration-required">
 <h2>Dex configuration (required)<a class="headerlink" href="#dex-configuration-required" title="Link to this heading">#</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>These Dex steps describe the DLS setup and may need adapting to yours.
+Stock ArgoCD names its own Dex client <code class="docutils literal notranslate"><span class="pre">argo-cd</span></code>, not <code class="docutils literal notranslate"><span class="pre">argocd</span></code>, and accepts
+tokens whose audience is <code class="docutils literal notranslate"><span class="pre">argo-cd</span></code> or <code class="docutils literal notranslate"><span class="pre">argo-cd-cli</span></code>. Check your <code class="docutils literal notranslate"><span class="pre">argocd-cm</span></code>
+and the ArgoCD and Dex documentation for how to make Dex issue argocd-monitor
+a token that ArgoCD accepts.</p>
+</div>
 <p>The ArgoCD team needs to configure two things in Dex:</p>
 <section id="register-a-static-client-for-argocd-monitor">
 <h3>1. Register a static client for argocd-monitor<a class="headerlink" href="#register-a-static-client-for-argocd-monitor" title="Link to this heading">#</a></h3>
@@ -939,21 +963,27 @@ client:</p>
 <p>Then set the cross-client audience scope when deploying (see step 2 below).</p>
 </section>
 </section>
-<section id="step-1-create-the-sealed-secret">
-<h2>Step 1: Create the sealed secret<a class="headerlink" href="#step-1-create-the-sealed-secret" title="Link to this heading">#</a></h2>
-<p>The oauth2-proxy needs a <strong>client secret</strong> (matching the Dex static client)
-and a <strong>cookie secret</strong> (for session encryption). Two just commands are
-available:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># If you have a PGP-encrypted client secret:</span>
-just<span class="w"> </span>seal-secret<span class="w"> </span>&lt;namespace&gt;
-
-<span class="c1"># If you have the client secret in plaintext:</span>
-just<span class="w"> </span>seal-secret-plain<span class="w"> </span>&lt;namespace&gt;
+<section id="step-1-create-the-secret">
+<h2>Step 1: Create the secret<a class="headerlink" href="#step-1-create-the-secret" title="Link to this heading">#</a></h2>
+<p>oauth2-proxy needs a <strong>client secret</strong> (matching the OIDC client) and a
+<strong>cookie secret</strong> (for session encryption). Put both in a Kubernetes Secret
+with the keys <code class="docutils literal notranslate"><span class="pre">client-secret</span></code> and <code class="docutils literal notranslate"><span class="pre">cookie-secret</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>argocd-monitor-oauth2<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--namespace<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from-literal<span class="o">=</span>client-secret<span class="o">=</span><span class="s1">&#39;&lt;client-secret&gt;&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from-literal<span class="o">=</span>cookie-secret<span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">16</span><span class="k">)</span><span class="s2">&quot;</span>
 </pre></div>
 </div>
-<p>Both will auto-generate a random cookie secret and apply a SealedSecret to
-the cluster. The resulting Kubernetes Secret is named <code class="docutils literal notranslate"><span class="pre">argocd-monitor-oauth2</span></code>
-with two keys: <code class="docutils literal notranslate"><span class="pre">client-secret</span></code> and <code class="docutils literal notranslate"><span class="pre">cookie-secret</span></code>.</p>
+<p>If you use Sealed Secrets, the repository has two <code class="docutils literal notranslate"><span class="pre">just</span></code> recipes that do the
+same through <code class="docutils literal notranslate"><span class="pre">kubeseal</span></code> and apply a SealedSecret. Both prompt for the client
+secret and generate the cookie secret:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Client secret in plaintext:</span>
+just<span class="w"> </span>seal-secret-plain<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>argocd-monitor-oauth2
+
+<span class="c1"># PGP-encrypted client secret (decrypted with gpg):</span>
+just<span class="w"> </span>seal-secret<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>argocd-monitor-oauth2
+</pre></div>
+</div>
 </section>
 <section id="step-2-deploy-with-oauth2-proxy-enabled">
 <h2>Step 2: Deploy with oauth2-proxy enabled<a class="headerlink" href="#step-2-deploy-with-oauth2-proxy-enabled" title="Link to this heading">#</a></h2>
@@ -969,16 +999,16 @@ with two keys: <code class="docutils literal notranslate"><span class="pre">clie
 <span class="w">  </span>--set<span class="w"> </span>oauth2Proxy.existingSecret<span class="o">=</span>argocd-monitor-oauth2<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>ingress.enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>ingress.host<span class="o">=</span>argocd-monitor.example.com<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--set<span class="w"> </span><span class="s1">&#39;oauth2Proxy.extraArgs[0]=--scope=openid profile email audience:server:client_id:argocd&#39;</span>
+<span class="w">  </span>--set<span class="w"> </span>service.type<span class="o">=</span>ClusterIP<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="s1">&#39;oauth2Proxy.extraArgs[0]=--scope=openid profile email audience:server:client_id:argocd&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="s1">&#39;oauth2Proxy.extraArgs[1]=--api-route=/api/&#39;</span>
 </pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">audience:server:client_id:argocd</span></code> scope tells Dex to include <code class="docutils literal notranslate"><span class="pre">argocd</span></code>
 in the token’s <code class="docutils literal notranslate"><span class="pre">aud</span></code> claim (requires the <code class="docutils literal notranslate"><span class="pre">trustedPeers</span></code> config above).</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Ingress with a real hostname is required for oauth2-proxy because the OIDC
-redirect flow needs a stable callback URL.</p>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">--api-route=/api/</span></code> makes oauth2-proxy answer an expired session on API
+requests with <code class="docutils literal notranslate"><span class="pre">401</span></code> instead of a redirect to the sign-in page. The app then
+sends the browser to sign in again.</p>
 </section>
 <section id="using-a-values-file">
 <h3>Using a values file<a class="headerlink" href="#using-a-values-file" title="Link to this heading">#</a></h3>
@@ -986,9 +1016,13 @@ redirect flow needs a stable callback URL.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">argocd</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://argocd.example.com</span>
 
+<span class="nt">service</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterIP</span>
+
 <span class="nt">ingress</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argocd-monitor.example.com</span>
+<span class="w">  </span><span class="c1"># Add tls: here; the session cookie needs HTTPS.</span>
 
 <span class="nt">oauth2Proxy</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -997,6 +1031,7 @@ redirect flow needs a stable callback URL.</p>
 <span class="w">  </span><span class="nt">existingSecret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argocd-monitor-oauth2</span>
 <span class="w">  </span><span class="nt">extraArgs</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;--scope=openid</span><span class="nv"> </span><span class="s">profile</span><span class="nv"> </span><span class="s">email</span><span class="nv"> </span><span class="s">audience:server:client_id:argocd&quot;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;--api-route=/api/&quot;</span>
 </pre></div>
 </div>
 <p>Then deploy:</p>
@@ -1008,68 +1043,28 @@ redirect flow needs a stable callback URL.</p>
 </div>
 </section>
 </section>
-<section id="oauth2-proxy-values-reference">
-<h2>OAuth2 proxy values reference<a class="headerlink" href="#oauth2-proxy-values-reference" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Value</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.enabled</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p>Enable the oauth2-proxy sidecar</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.image.repository</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">quay.io/oauth2-proxy/oauth2-proxy</span></code></p></td>
-<td><p>Proxy container image</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.image.tag</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">v7.7.1</span></code></p></td>
-<td><p>Proxy image tag</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.clientId</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
-<td><p>OIDC client ID registered in Dex</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.issuerUrl</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
-<td><p>Dex issuer URL (e.g. <code class="docutils literal notranslate"><span class="pre">https://argocd.example.com/api/dex</span></code>)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.existingSecret</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
-<td><p>Name of K8s Secret with <code class="docutils literal notranslate"><span class="pre">client-secret</span></code> and <code class="docutils literal notranslate"><span class="pre">cookie-secret</span></code> keys</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.extraArgs</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
-<td><p>Additional oauth2-proxy command-line arguments</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.resources.limits.cpu</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">50m</span></code></p></td>
-<td><p>CPU limit</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2Proxy.resources.limits.memory</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">64Mi</span></code></p></td>
-<td><p>Memory limit</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<section id="oauth2-proxy-values">
+<h2>OAuth2 proxy values<a class="headerlink" href="#oauth2-proxy-values" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../reference/helm-values.html"><span class="doc">Helm values</span></a> lists all <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.*</span></code> values. <code class="docutils literal notranslate"><span class="pre">issuerUrl</span></code>
+is the OIDC issuer; for ArgoCD’s Dex it is <code class="docutils literal notranslate"><span class="pre">&lt;argocd.url&gt;/api/dex</span></code>.</p>
 </section>
 <section id="passing-additional-oauth2-proxy-arguments">
 <h2>Passing additional oauth2-proxy arguments<a class="headerlink" href="#passing-additional-oauth2-proxy-arguments" title="Link to this heading">#</a></h2>
-<p>Use <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.extraArgs</span></code> for any extra flags:</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.extraArgs</span></code> for any extra flags. The chart lets anyone who
+signs in through the proxy (<code class="docutils literal notranslate"><span class="pre">--email-domain=*</span></code>); ArgoCD RBAC then decides
+what they can see. To let only some groups in, use <code class="docutils literal notranslate"><span class="pre">--allowed-group</span></code>, and
+request the <code class="docutils literal notranslate"><span class="pre">groups</span></code> scope so the token carries the user’s groups:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">oauth2Proxy</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extraArgs</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;--scope=openid</span><span class="nv"> </span><span class="s">profile</span><span class="nv"> </span><span class="s">email</span><span class="nv"> </span><span class="s">groups</span><span class="nv"> </span><span class="s">audience:server:client_id:argocd&quot;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;--api-route=/api/&quot;</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--allowed-group=my-team</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--cookie-expire=12h</span>
 </pre></div>
 </div>
 </section>
-<section id="deploying-without-keycloak">
-<h2>Deploying without Keycloak<a class="headerlink" href="#deploying-without-keycloak" title="Link to this heading">#</a></h2>
+<section id="deploying-without-single-sign-on">
+<h2>Deploying without single sign-on<a class="headerlink" href="#deploying-without-single-sign-on" title="Link to this heading">#</a></h2>
 <p>When <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.enabled</span></code> is <code class="docutils literal notranslate"><span class="pre">false</span></code> (the default), the chart deploys
 without the proxy sidecar. Users authenticate by pasting ArgoCD tokens
 into the login dialog as before. No secret or additional configuration is
@@ -1088,20 +1083,20 @@ needed.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="helm-deployment.html"
+       href="authentication-modes.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Helm Deployment</p>
+        <p class="prev-next-title">Choose an authentication mode</p>
       </div>
     </a>
     <a class="right-next"
-       href="observability-links.html"
+       href="argocd-rbac.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Observability Links</p>
+        <p class="prev-next-title">Grant ArgoCD permissions</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1131,15 +1126,15 @@ needed.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#enable-cross-client-trust-for-the-audience-claim">2. Enable cross-client trust for the audience claim</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-1-create-the-sealed-secret">Step 1: Create the sealed secret</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-1-create-the-secret">Step 1: Create the secret</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-2-deploy-with-oauth2-proxy-enabled">Step 2: Deploy with oauth2-proxy enabled</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#using-set-flags">Using <code class="docutils literal notranslate"><span class="pre">--set</span></code> flags</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#using-a-values-file">Using a values file</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#oauth2-proxy-values-reference">OAuth2 proxy values reference</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#oauth2-proxy-values">OAuth2 proxy values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#passing-additional-oauth2-proxy-arguments">Passing additional oauth2-proxy arguments</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-without-keycloak">Deploying without Keycloak</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deploying-without-single-sign-on">Deploying without single sign-on</a></li>
 </ul>
   </nav></div>
 
