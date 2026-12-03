@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Tutorials &#8212; argocd-monitor 1.3.0-15-g8b8e7b4 documentation</title>
+    <title>Tutorials &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=0d26855d"></script>
+    <script src="_static/documentation_options.js?v=9a955a13"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -363,10 +363,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Using ArgoCD Monitor</span></p>
+<ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="tutorials/getting-started.html">Getting started with ArgoCD Monitor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutorials/exploring-an-application.html">Exploring an application</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tutorials/installation.html">Installation</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="tutorials/dev-environment.html">Set up a Development Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutorials/developer-workflow.html">Developer Workflow</a></li>
 </ul>
 </div>
@@ -428,6 +432,7 @@
   <section id="tutorials">
 <h1>Tutorials<a class="headerlink" href="#tutorials" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Using ArgoCD Monitor</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="tutorials/getting-started.html">Getting started with ArgoCD Monitor</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="tutorials/getting-started.html#sign-in">Sign in</a></li>
@@ -448,15 +453,28 @@
 <li class="toctree-l2"><a class="reference internal" href="tutorials/exploring-an-application.html#dashboards-in-grafana">Dashboards in Grafana</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="tutorials/installation.html">Installation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="tutorials/installation.html#development-with-dev-containers">Development with Dev Containers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorials/installation.html#running-checks">Running Checks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorials/installation.html#production-deployment">Production Deployment</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/dev-environment.html">Set up a Development Environment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/dev-environment.html#option-1-the-dev-container-recommended">Option 1: the dev container (recommended)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/dev-environment.html#option-2-without-a-dev-container">Option 2: without a dev container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/dev-environment.html#point-the-dev-server-at-your-argocd">Point the dev server at your ArgoCD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/dev-environment.html#get-an-argocd-token">Get an ArgoCD token</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/dev-environment.html#run-the-app">Run the app</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/dev-environment.html#next-steps">Next steps</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="tutorials/developer-workflow.html">Developer Workflow</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#before-committing">Before committing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#available-commands">Available commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#code-quality">Code quality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#pre-commit-hooks">Pre-commit hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#the-dev-server">The dev server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#documentation">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#helm-chart">Helm chart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#commit-messages">Commit messages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorials/developer-workflow.html#typical-workflow">Typical workflow</a></li>
 </ul>
 </li>

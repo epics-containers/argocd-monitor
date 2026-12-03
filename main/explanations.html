@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Explanations &#8212; argocd-monitor 1.3.0-15-g8b8e7b4 documentation</title>
+    <title>Explanations &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=0d26855d"></script>
+    <script src="_static/documentation_options.js?v=9a955a13"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -366,8 +366,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="explanations/architecture.html">Architecture</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanations/api-and-auth.html">API and Authentication</a></li>
-<li class="toctree-l1"><a class="reference internal" href="explanations/claude-code-integration.html">Claude Code Integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="explanations/project-conventions.html">Project Conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explanations/nginx-proxy.html">The nginx Proxy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanations/ci-cd-pipeline.html">CI/CD Pipeline</a></li>
 </ul>
 </div>
@@ -431,51 +430,38 @@
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="explanations/architecture.html">Architecture</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#request-flow">Request flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#stack">Stack</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#authentication">Authentication</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#deployment">Deployment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#authentication-modes">Authentication modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#features-and-the-argocd-api">Features and the ArgoCD API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/architecture.html#helm-chart-and-docker-image">Helm chart and Docker image</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="explanations/api-and-auth.html">API and Authentication</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="explanations/api-and-auth.html#auth-modes">Auth modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/api-and-auth.html#token-lifecycle">Token lifecycle</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/api-and-auth.html#data-fetching-with-react-query">Data fetching with React Query</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/api-and-auth.html#streaming-logs">Streaming logs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/api-and-auth.html#cancellation-with-abortcontroller">Cancellation with AbortController</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="explanations/claude-code-integration.html">Claude Code Integration</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#design-principle-autonomy-through-isolation">Design principle: autonomy through isolation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#configuration-layers">Configuration layers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#keeping-claude-md-lean">Keeping CLAUDE.md lean</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#credential-isolation">Credential isolation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#cross-language-conventions">Cross-language conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#tool-compatibility-claude-code-and-github-copilot">Tool compatibility: Claude Code and GitHub Copilot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/claude-code-integration.html#further-reading">Further reading</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="explanations/project-conventions.html">Project Conventions</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#task-runner-just">Task runner: just</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#commit-messages-conventional-commits">Commit messages: Conventional Commits</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#documentation-sphinx-myst-diataxis">Documentation: Sphinx + MyST + Diataxis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#pre-commit-hooks">Pre-commit hooks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#helm-chart-conventions">Helm chart conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#ci-github-actions">CI: GitHub Actions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#releases-github-releases">Releases: GitHub Releases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#dependency-updates-renovate">Dependency updates: Renovate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#git-workflow">Git workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#devcontainer">Devcontainer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/project-conventions.html#what-varies-per-language">What varies per language</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explanations/nginx-proxy.html">The nginx Proxy</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="explanations/nginx-proxy.html#what-nginx-does">What nginx does</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/nginx-proxy.html#local-endpoints">Local endpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/nginx-proxy.html#how-nginx-picks-a-location">How nginx picks a location</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/nginx-proxy.html#streaming-logs-through-the-proxy">Streaming logs through the proxy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/nginx-proxy.html#upstream-tls-is-not-verified">Upstream TLS is not verified</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/nginx-proxy.html#how-the-configuration-is-produced">How the configuration is produced</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="explanations/ci-cd-pipeline.html">CI/CD Pipeline</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#pipeline-overview">Pipeline overview</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#check-lint-type-check-and-test">Check: lint, type check, and test</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#container-image-build-and-publish">Container image build and publish</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#helm-chart-packaging-and-publish">Helm chart packaging and publish</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#documentation-publishing">Documentation publishing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#check">Check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#container-image">Container image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#helm-chart">Helm chart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#documentation">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#releases">Releases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#supply-chain-hardening">Supply-chain hardening</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#pre-commit-hooks">Pre-commit hooks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/ci-cd-pipeline.html#the-release-process">The release process</a></li>
 </ul>
 </li>
 </ul>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Architecture &#8212; argocd-monitor 1.3.0-15-g8b8e7b4 documentation</title>
+    <title>Architecture &#8212; argocd-monitor 1.3.0-23-g0095fac documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=0d26855d"></script>
+    <script src="../_static/documentation_options.js?v=9a955a13"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -802,8 +802,7 @@ window.runMermaid = runMermaid;</script>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Architecture</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api-and-auth.html">API and Authentication</a></li>
-<li class="toctree-l1"><a class="reference internal" href="claude-code-integration.html">Claude Code Integration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="project-conventions.html">Project Conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nginx-proxy.html">The nginx Proxy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ci-cd-pipeline.html">CI/CD Pipeline</a></li>
 </ul>
 </div>
@@ -867,46 +866,149 @@ window.runMermaid = runMermaid;</script>
                   
   <section id="architecture">
 <h1>Architecture<a class="headerlink" href="#architecture" title="Link to this heading">#</a></h1>
-<section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
-<p>ArgoCD IOC Monitor is a React single-page application that provides a
-dashboard for monitoring ArgoCD-managed IOC (Input/Output Controller)
-applications.</p>
+<p>argocd-monitor is a React single-page application (SPA) that shows the
+state of the Applications managed by an ArgoCD instance. It has no backend
+of its own: an nginx server delivers the static files, answers a few
+configuration endpoints itself, and proxies everything else to the ArgoCD
+API. Every action the app performs is an ordinary ArgoCD API call, made
+with the signed-in user’s own credentials, so ArgoCD’s RBAC decides what
+each user can see and do.</p>
+<section id="request-flow">
+<h2>Request flow<a class="headerlink" href="#request-flow" title="Link to this heading">#</a></h2>
 <pre  class="mermaid">
-        graph LR
+        flowchart LR
+    Browser --&gt;|optional| OP[&quot;oauth2-proxy&lt;br/&gt;sidecar&quot;]
+    OP --&gt; Nginx
     Browser --&gt; Nginx
-    Nginx --&gt;|/api/| ArgoCD
-    Nginx --&gt;|/auth/| ArgoCD
-    Nginx --&gt;|/*| SPA[React SPA]
-    ArgoCD -.-&gt;|OIDC planned| Keycloak
-    </pre></section>
+    Nginx --&gt;|&quot;/ (static files)&quot;| SPA[&quot;React SPA&lt;br/&gt;index.html, assets&quot;]
+    Nginx --&gt;|&quot;local endpoints&lt;br/&gt;/api/auth-mode&lt;br/&gt;/api/oauth2/userinfo&lt;br/&gt;/api/client-ip&lt;br/&gt;/api/beamline&lt;br/&gt;/api/observability-config&lt;br/&gt;/healthz&quot;| Local[&quot;answered by nginx&quot;]
+    Nginx --&gt;|&quot;/api/*&lt;br/&gt;/api/v1/applications/*/logs (streaming)&lt;br/&gt;/login, /auth/&quot;| ArgoCD[&quot;ArgoCD API server&quot;]
+    Browser -.-&gt;|&quot;links opened by the user&quot;| Obs[&quot;Grafana / Graylog&quot;]
+    </pre><ul class="simple">
+<li><p><strong>oauth2-proxy</strong> is an optional sidecar in the same pod. When enabled,
+the Kubernetes Service points at it instead of nginx, so every request
+is authenticated before it reaches nginx.</p></li>
+<li><p><strong>nginx</strong> answers a small set of local endpoints from its own
+configuration and never forwards them to ArgoCD. They tell the SPA which
+auth mode is active, who the oauth2-proxy user is, the client’s IP, the
+namespace to pre-filter on, and how to build Grafana and Graylog links.</p></li>
+<li><p><strong>Everything else under <code class="docutils literal notranslate"><span class="pre">/api/</span></code></strong>, plus <code class="docutils literal notranslate"><span class="pre">/login</span></code> and <code class="docutils literal notranslate"><span class="pre">/auth/</span></code>, is proxied
+to ArgoCD. Log streams get a dedicated location with buffering disabled.</p></li>
+<li><p><strong>Grafana and Graylog</strong> are never called by the app or by nginx. The app
+builds URLs from the observability configuration and the browser opens
+them as normal links.</p></li>
+</ul>
+<p><a class="reference internal" href="nginx-proxy.html"><span class="doc">The nginx Proxy</span></a> describes the nginx configuration in detail.</p>
+</section>
 <section id="stack">
 <h2>Stack<a class="headerlink" href="#stack" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Frontend</strong>: React + TypeScript + Vite</p></li>
-<li><p><strong>Styling</strong>: Tailwind CSS</p></li>
-<li><p><strong>UI Components</strong>: base-ui headless components with Tailwind styling (shadcn pattern)</p></li>
-<li><p><strong>Data Fetching</strong>: TanStack React Query</p></li>
-<li><p><strong>Routing</strong>: React Router</p></li>
-<li><p><strong>Production Server</strong>: Nginx (reverse proxy + static files)</p></li>
+<li><p><strong>Frontend:</strong> React, TypeScript and Vite</p></li>
+<li><p><strong>Styling:</strong> Tailwind CSS</p></li>
+<li><p><strong>UI components:</strong> base-ui headless components styled with Tailwind (the
+shadcn pattern)</p></li>
+<li><p><strong>Tables:</strong> TanStack Table, for the application list and pod table</p></li>
+<li><p><strong>Data fetching:</strong> TanStack React Query</p></li>
+<li><p><strong>Routing:</strong> React Router</p></li>
+<li><p><strong>Production server:</strong> nginx (static files, local endpoints and reverse
+proxy), optionally behind an oauth2-proxy sidecar</p></li>
 </ul>
 </section>
-<section id="authentication">
-<h2>Authentication<a class="headerlink" href="#authentication" title="Link to this heading">#</a></h2>
-<p>Currently the app uses manually-pasted ArgoCD tokens. Users run
-<code class="docutils literal notranslate"><span class="pre">argocd</span> <span class="pre">login</span> <span class="pre">--sso</span></code> to authenticate via Keycloak, then copy the
-<code class="docutils literal notranslate"><span class="pre">auth-token</span></code> and <code class="docutils literal notranslate"><span class="pre">refresh-token</span></code> from <code class="docutils literal notranslate"><span class="pre">~/.config/argocd/config</span></code> into
-the app’s login dialog. Tokens are stored in localStorage and synced
-to cookies for API requests.</p>
-<p>Optionally, Keycloak OIDC authentication can be enabled via an oauth2-proxy
-sidecar so users log in through SSO without manual token handling. See
-<a class="reference internal" href="../how-to/keycloak-authentication.html"><span class="doc">Keycloak Authentication</span></a> for details.</p>
+<section id="authentication-modes">
+<h2>Authentication modes<a class="headerlink" href="#authentication-modes" title="Link to this heading">#</a></h2>
+<p>The app supports three ways of authenticating to ArgoCD. On start-up it
+asks nginx which one is active by fetching <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code>.
+<a class="reference internal" href="api-and-auth.html"><span class="doc">API and Authentication</span></a> explains the client-side logic for each.</p>
+<p><strong>Manual (the default).</strong> Each user runs <code class="docutils literal notranslate"><span class="pre">argocd</span> <span class="pre">login</span> <span class="pre">--sso</span></code> on their
+workstation and pastes the resulting auth token (and optionally the
+refresh token) into the app’s login dialog. The app stores them in
+localStorage and as cookies, and nginx forwards the cookies to ArgoCD.
+This needs nothing beyond the container itself, but users must repeat the
+paste whenever the token expires and cannot be refreshed.</p>
+<p><strong>oauth2-proxy.</strong> With <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.enabled</span></code>, the Helm chart adds an
+oauth2-proxy sidecar that signs users in through an OIDC provider. It
+passes the user’s OIDC ID token to nginx in the <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> header,
+which nginx forwards to ArgoCD. ArgoCD must trust the same identity
+provider and accept that token. The login dialog never appears; when the
+session expires the app sends the browser back through the oauth2-proxy
+sign-in page. See <a class="reference internal" href="../how-to/keycloak-authentication.html"><span class="doc">Keycloak Authentication</span></a>.</p>
+<p><strong>Anonymous.</strong> With <code class="docutils literal notranslate"><span class="pre">argocd.anonymous.enabled</span></code>, the app sends requests
+without any credentials and relies on ArgoCD’s anonymous access
+(<code class="docutils literal notranslate"><span class="pre">users.anonymous.enabled</span></code> in <code class="docutils literal notranslate"><span class="pre">argocd-cm</span></code>). Users can browse whatever the
+anonymous role can read. Mutating actions such as restart and Stop/Start
+fail with 403 unless that role allows them.</p>
 </section>
-<section id="deployment">
-<h2>Deployment<a class="headerlink" href="#deployment" title="Link to this heading">#</a></h2>
-<p>The app is packaged as a Docker container running nginx. A Helm chart
-is provided for Kubernetes deployment. The nginx config is injected via
-a ConfigMap so the ArgoCD target URL can be configured per environment.</p>
+<section id="features-and-the-argocd-api">
+<h2>Features and the ArgoCD API<a class="headerlink" href="#features-and-the-argocd-api" title="Link to this heading">#</a></h2>
+<p>Each feature maps to one or more ArgoCD API calls, made by the browser
+through the nginx proxy. The user’s ArgoCD RBAC permissions therefore
+decide which features work for them.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>ArgoCD API call</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Application list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/applications</span></code> (optionally <code class="docutils literal notranslate"><span class="pre">?project=</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Application detail</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/applications/{name}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Resource tree (pod table, workloads)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/applications/{name}/resource-tree</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Pod and workload manifests (node details for Grafana links, the Stop/Start marker label)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/applications/{name}/resource?kind=…&amp;name=…</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Log viewer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/applications/{name}/logs?podName=…&amp;follow=true</span></code> (a long-lived stream)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Restart a pod, or all pods</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/api/v1/applications/{name}/resource?kind=Pod&amp;…</span></code> per pod; the pod’s controller recreates it</p></td>
+</tr>
+<tr class="row-even"><td><p>Stop / Start a service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span></code> the parent Application, then <code class="docutils literal notranslate"><span class="pre">PUT</span> <span class="pre">/api/v1/applications/{parent}/spec?validate=false</span></code> with <code class="docutils literal notranslate"><span class="pre">services.&lt;service&gt;.enabled</span></code> set in its Helm parameters</p></td>
+</tr>
+<tr class="row-odd"><td><p>Signed-in user</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/session/userinfo</span></code> (manual and anonymous modes; oauth2-proxy mode uses the local <code class="docutils literal notranslate"><span class="pre">/api/oauth2/userinfo</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Token refresh</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/session</span></code> with the stored refresh token</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The namespace auto-filter, the client IP display and the Grafana and
+Graylog links use only the local nginx endpoints, not ArgoCD.
+<a class="reference internal" href="../how-to/stoppable-services.html"><span class="doc">Make a service stoppable</span></a> covers what a service needs for Stop and
+Start to work.</p>
+</section>
+<section id="helm-chart-and-docker-image">
+<h2>Helm chart and Docker image<a class="headerlink" href="#helm-chart-and-docker-image" title="Link to this heading">#</a></h2>
+<p>The same container image runs in two ways, and they do not behave the
+same.</p>
+<p><strong>Bare Docker image.</strong> The image’s entrypoint renders
+<code class="docutils literal notranslate"><span class="pre">docker/nginx.conf.template</span></code> with <code class="docutils literal notranslate"><span class="pre">envsubst</span></code>, substituting the
+<code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code> environment variable (default
+<code class="docutils literal notranslate"><span class="pre">https://argocd.diamond.ac.uk</span></code>). The template answers
+<code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code> for real but serves stubs for <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> (empty
+namespace, so no auto-filter) and <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code> (Grafana and
+Graylog disabled). It has no <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code> location, so that request is
+proxied to ArgoCD, which does not know it; the app then falls back to
+manual mode. The bare image therefore supports manual token
+authentication only.</p>
+<p><strong>Helm chart.</strong> The chart renders the whole nginx configuration into a
+ConfigMap and mounts it read-only over the image’s config file, so the
+entrypoint’s <code class="docutils literal notranslate"><span class="pre">envsubst</span></code> step fails harmlessly and <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code> is ignored.
+The ArgoCD URL comes from the <code class="docutils literal notranslate"><span class="pre">argocd.url</span></code> value instead. The chart’s
+configuration adds a real <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code>, the <code class="docutils literal notranslate"><span class="pre">/api/oauth2/userinfo</span></code>
+endpoint when oauth2-proxy is enabled, a geo-based <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> when
+<code class="docutils literal notranslate"><span class="pre">namespaceMap.enabled</span></code> is set, and an <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code> built
+from the <code class="docutils literal notranslate"><span class="pre">grafana</span></code> and <code class="docutils literal notranslate"><span class="pre">graylog</span></code> values. It can also add the oauth2-proxy
+sidecar.</p>
+<p>See <a class="reference internal" href="../how-to/helm-deployment.html"><span class="doc">Helm Deployment</span></a> to install the chart.</p>
 </section>
 </section>
 
@@ -957,10 +1059,11 @@ a ConfigMap so the ArgoCD target URL can be configured per environment.</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#request-flow">Request flow</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stack">Stack</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#authentication">Authentication</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment">Deployment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#authentication-modes">Authentication modes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#features-and-the-argocd-api">Features and the ArgoCD API</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#helm-chart-and-docker-image">Helm chart and Docker image</a></li>
 </ul>
   </nav></div>
 
