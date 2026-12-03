@@ -47,11 +47,11 @@ e2e:
 
 # Build Sphinx documentation
 docs:
-    uv run sphinx-build --fresh-env --show-traceback --fail-on-warning --keep-going docs build/html
+    uv run --extra docs sphinx-build --fresh-env --show-traceback --fail-on-warning --keep-going docs build/html
 
 # Auto-rebuild docs on change
 docs-watch:
-    uv run sphinx-autobuild --show-traceback --watch README.md docs build/html
+    uv run --extra docs sphinx-autobuild --show-traceback --watch README.md docs build/html
 
 # Run pre-commit hooks on all files
 pre-commit:
