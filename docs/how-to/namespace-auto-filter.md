@@ -15,8 +15,8 @@ The feature is off by default. It is available only with the Helm chart.
    `GET /api/beamline`, as `{"namespace":"<name>"}`. It returns an empty
    string when no range matches or the feature is off.
 3. When a user opens the applications list without a `?ns=` in the address,
-   the frontend sets `?ns=` to that namespace. A link that already has `?ns=`
-   is left alone. If the user picks **All namespaces**, the filter stays off
+   or with an empty one, the frontend sets `?ns=` to that namespace. A link
+   whose `?ns=` already names a namespace is left alone. If the user picks **All namespaces**, the filter stays off
    until the list is loaded again without `?ns=`, for example in a new tab.
    One exception: after landing on a link that already had `?ns=`, the first
    pick of **All namespaces** applies the mapped namespace instead.
@@ -57,7 +57,9 @@ the oauth2-proxy sidecar on `127.0.0.1`. To match on the user's address, it
 reads `X-Forwarded-For`, trusting the header only from `127.0.0.1` (always)
 and the CIDRs in `trustedProxies`. Set `trustedProxies` to the addresses your
 ingress controller connects from. If it is empty, the lookup uses the ingress
-controller's address and no range matches.
+controller's address instead of the user's. That usually matches no range, but
+if a range contains the controller's address, every user gets that range's
+namespace.
 
 The ingress controller must itself see the user's address. Behind a cloud
 load balancer that may need `externalTrafficPolicy: Local` or the PROXY

@@ -140,8 +140,8 @@ applies the change without someone clicking **Sync**.
 
 ## Permissions
 
-Stop and Start need `applications, get` and `override` (or `update` on some
-ArgoCD versions) on the parent Applications. {doc}`argocd-rbac` has the
+Stop and Start need `applications, get` and `applications, update` on the
+parent Applications. {doc}`argocd-rbac` has the
 details and an example policy.
 
 ## Check that it works
