@@ -2,7 +2,9 @@
 
 # ArgoCD Monitor
 
-A React + TypeScript + Vite dashboard for monitoring ArgoCD application state.
+A web dashboard for ArgoCD: see the health and sync state of the applications
+you have access to, follow their pods and logs, and restart, stop or start
+services, without the full ArgoCD UI.
 
 Source          | <https://github.com/epics-containers/argocd-monitor>
 :---:           | :---:
@@ -11,76 +13,61 @@ Helm Chart      | `oci://ghcr.io/epics-containers/charts/argocd-monitor`
 Documentation   | <https://epics-containers.github.io/argocd-monitor>
 Releases        | <https://github.com/epics-containers/argocd-monitor/releases>
 
+![ArgoCD Monitor applications table](docs/images/tutorial-list-03-overview.png)
+
 ## Features
 
-- Real-time application health and sync status overview
-- Sortable, filterable applications table
-- Detailed application view with pod info, images, and age
-- Pod log streaming with container selection
-- Pod restart with confirmation dialog
-- Restart all pods of a multi-pod service in one action
-- Start/Stop services (writes `services.<svc>.enabled=<bool>` to the parent application)
-- Automatic token refresh for uninterrupted sessions
-- Light and dark theme support
+- **Applications list** with health and sync status, descriptions and
+  labels, sortable and searchable, refreshed automatically
+  ([tour](docs/tutorials/getting-started.md)).
+- **Namespace filter**, which can open already set to the user's namespace,
+  chosen by IP address
+  ([setup](docs/how-to/namespace-auto-filter.md)).
+- **Application page** with pods grouped by workload, images and ages
+  ([tour](docs/tutorials/exploring-an-application.md)).
+- **Pod logs**, streamed live, with container selection, time range and
+  search.
+- **Restart** a pod, or all pods of a service, in one click.
+- **Stop and Start** services through their parent ArgoCD Application.
+  epics-containers IOCs deployed with the `ioc-instance` chart support this
+  already ([setup](docs/how-to/stoppable-services.md)).
+- **Grafana and Graylog links** for each workload and pod
+  ([setup](docs/how-to/observability-links.md)).
+- **Descriptions** from an annotation on each Application
+  ([setup](docs/how-to/application-description.md)).
+- **Single sign-on** through oauth2-proxy, manual ArgoCD tokens, or
+  **anonymous** read-only access
+  ([compare](docs/how-to/authentication-modes.md)).
+- Light and dark themes.
 
-## Example Screenshot
+## Install
 
-<!-- begin screenshot -->
-![ArgoCD Monitor applications table](docs/images/monitor-main-screen.png)
-<!-- end screenshot -->
-
-## Quick Start
-
-The easiest way to run this project is using a
-[Dev Container](https://containers.dev/), which provides a fully configured
-development environment.
-
-1. Clone the repository and open in VS Code:
-   ```sh
-   git clone https://github.com/epics-containers/argocd-monitor.git
-   code argocd-monitor
-   ```
-2. Reopen in the Dev Container when prompted.
-3. Copy `.env.example` to `.env` and set `ARGOCD_AUTH_TOKEN`.
-4. Start the dev server:
-   ```sh
-   npm run dev
-   ```
-5. Open <http://localhost:5173>.
-
-## Kubernetes Deployment
-
-Install from the OCI Helm chart registry:
+Install the Helm chart behind an Ingress:
 
 ```bash
-helm install argocd-monitor oci://ghcr.io/epics-containers/charts/argocd-monitor \
+helm upgrade --install argocd-monitor oci://ghcr.io/epics-containers/charts/argocd-monitor \
+  --namespace argocd-monitor --create-namespace \
   --set argocd.url=https://argocd.example.com \
+  --set service.type=ClusterIP \
   --set ingress.enabled=true \
   --set ingress.host=argocd-monitor.example.com
 ```
 
-## Required ArgoCD permissions
+By default, users sign in by pasting an ArgoCD token. To use single sign-on
+or anonymous access instead, see
+[Choose an authentication mode](docs/how-to/authentication-modes.md). The full
+guide is [Deploy with Helm](docs/how-to/helm-deployment.md).
 
-The list / detail / log / pod-restart features only need read + `delete` on `applications`.
-The **Start/Stop** action sets a Helm parameter override on the parent application; this
-maps to the `override` action on the `applications` resource in ArgoCD RBAC. Whichever role
-the Monitor's identity binds to needs at least:
-
-```text
-p, role:argocd-monitor, applications, get, */*, allow
-p, role:argocd-monitor, applications, override, */*, allow
-```
-
-Scope the project/object glob to whatever subset of applications you want operators to be
-able to stop. If your ArgoCD version still requires the broader `applications, update`
-action for parameter-only updates, swap `override` for `update`.
-
-The parent application is found from the `domain` label on the service's StatefulSet/Deployment,
-which the ec `ioc-instance` chart sets from the IOC's `domain` value or `global.domain`.
-**That label must equal the parent (root) ArgoCD Application's name.** Workloads without the
-label fall back to the namespace with `-beamline` stripped: a child app in namespace
-`<name>-beamline` has a parent Application called `<name>`.
+argocd-monitor acts with each user's own ArgoCD permissions. Which ones each
+feature needs is in [Grant ArgoCD permissions](docs/how-to/argocd-rbac.md).
 
 <!-- README only content. Anything below this line won't be included in index.md -->
+
+## Develop
+
+To work on argocd-monitor itself, open it in its
+[Dev Container](https://containers.dev/) and run `just dev`. See
+[Set up a development environment](docs/tutorials/dev-environment.md) and the
+[developer workflow](docs/tutorials/developer-workflow.md).
 
 See <https://epics-containers.github.io/argocd-monitor> for full documentation.

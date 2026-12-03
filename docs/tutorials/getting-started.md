@@ -120,6 +120,8 @@ time the list loads without a namespace, for example when you return from an
 application or open a new tab. A link that
 already has `?ns=` in it is left alone.
 
+Administrators set up the map; see {doc}`/how-to/namespace-auto-filter`.
+
 ## Next steps
 
 To see an application's pods, logs and dashboards, and to restart, stop or
