@@ -3,3 +3,8 @@
 .bd-content > .bd-article-container:only-child {
   max-width: 80em;
 }
+
+/* Breathing room between a screenshot and the text that follows it. */
+.bd-article img {
+  margin-bottom: 1.5rem;
+}

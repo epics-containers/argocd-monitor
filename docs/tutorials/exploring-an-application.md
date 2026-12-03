@@ -132,8 +132,9 @@ label from their Helm chart.
 To stop an application, click **Stop** and confirm. The app tells the parent
 ArgoCD application to turn this service off. ArgoCD then scales it to zero
 pods. While this happens, the page shows **Stopping...** and refreshes every
-2 seconds. When it is done, the **Stopped** badge appears. The application
-also shows a **Stopped** badge in the applications list.
+2 seconds. When ArgoCD has applied the change, the **Stopped** badge appears.
+The application also shows a **Stopped** badge in the applications list. The
+pods may take a little longer to go: check the pods table to confirm.
 
 ```{image} ../images/tutorial-app-04-stop.png
 :alt: The Stop Service confirmation
@@ -141,7 +142,7 @@ also shows a **Stopped** badge in the applications list.
 ```
 
 To start it again, click **Start**. The page shows **Starting...** until
-ArgoCD has started it.
+ArgoCD has applied the change. Check the pods table to see the pods come back.
 
 Stop and start change a setting on the parent application in ArgoCD, not in
 git. The setting wins over what git says, until someone changes it here or in
@@ -156,7 +157,10 @@ To make your own services stoppable, see {doc}`/how-to/stoppable-services`.
 Your site may send pod logs to Graylog. If so, each workload row has a
 **Graylog** button. It searches Graylog for the logs of all the workload's
 pods, including pods that no longer exist. Use it to read logs from before a
-restart. Hover over the button to see the search and the time range.
+restart. Hover over the button to see the search, and the time range when
+your site's Graylog link sets one. The search matches pod names, not
+namespaces, so it can also find a workload with the same name in another
+namespace.
 
 A pod with no owner has its **Graylog** link in its **Dashboards** menu
 instead. Pods run by Jobs have no Graylog link.
@@ -209,7 +213,7 @@ The **Node** section is headed with the node's short name, for example
 | Hardware | Node Exporter / Nodes | The node's address is known. |
 
 Each item shows its time range on the right: 6h for most Grafana dashboards,
-1h for Hardware, and the Graylog range set by your site.
+1h for Hardware, and for Graylog the range your site's link sets, if any.
 
 The app reads each pod's details from Kubernetes to build the Network, volume
 and Node items. Until that finishes, the menu shows "Loading network and
