@@ -147,7 +147,7 @@
                     "type": "boolean"
                 },
                 "ranges": {
-                    "description": "Ordered IP-range → namespace map. First match wins. Each entry is {cidr, namespace}.",
+                    "description": "IP-range → namespace map. nginx geo picks the longest-prefix (most specific) match. Each entry is {cidr, namespace}.",
                     "type": "array"
                 },
                 "trustedProxies": {
@@ -171,11 +171,11 @@
             "type": "object",
             "properties": {
                 "clientId": {
-                    "description": "OIDC client ID registered in Keycloak",
+                    "description": "OIDC client ID registered with your provider",
                     "type": "string"
                 },
                 "enabled": {
-                    "description": "Enable oauth2-proxy sidecar for Keycloak OIDC authentication",
+                    "description": "Enable oauth2-proxy sidecar for OIDC authentication",
                     "type": "boolean"
                 },
                 "existingSecret": {

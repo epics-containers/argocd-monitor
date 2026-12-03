@@ -21,9 +21,6 @@ Notes:
 - `argocd.url` defaults to one site's ArgoCD. Always set it to your own.
 - `service.type` defaults to `LoadBalancer`. With an Ingress, set it to
   `ClusterIP`; see {doc}`/how-to/helm-deployment`.
-- `namespaceMap.ranges` entries are `{cidr, namespace}` objects. nginx picks
-  the most specific (longest-prefix) matching range, not the first one listed;
-  see {doc}`/how-to/namespace-auto-filter`.
-- `oauth2Proxy` works with any OIDC provider, not only Keycloak; see
-  {doc}`/how-to/keycloak-authentication`.
+- `namespaceMap` is described in {doc}`/how-to/namespace-auto-filter`.
+- `oauth2Proxy` is described in {doc}`/how-to/keycloak-authentication`.
 - `grafana` and `graylog` are described in {doc}`/how-to/observability-links`.

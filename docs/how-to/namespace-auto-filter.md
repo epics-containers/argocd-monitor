@@ -18,6 +18,8 @@ The feature is off by default. It is available only with the Helm chart.
    the frontend sets `?ns=` to that namespace. A link that already has `?ns=`
    is left alone. If the user picks **All namespaces**, the filter stays off
    until the list is loaded again without `?ns=`, for example in a new tab.
+   One exception: after landing on a link that already had `?ns=`, the first
+   pick of **All namespaces** applies the mapped namespace instead.
 
 The namespace is the Application's destination namespace, the one shown in
 the **Namespace** column and the namespace menu.
@@ -42,8 +44,7 @@ namespaceMap:
 Each entry maps a CIDR to one namespace. nginx's `geo` module picks the most
 specific range that contains the client address (longest prefix), whatever
 the order of the list. In the example, `192.168.10.7` gets `lab-a` and
-`192.168.99.1` gets `site-services`. The chart's `values.yaml` comment says
-"first match wins"; that is not how nginx matches.
+`192.168.99.1` gets `site-services`.
 
 ## Recover the real client IP
 

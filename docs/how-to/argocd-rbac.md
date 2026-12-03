@@ -21,7 +21,7 @@ That depends on the authentication mode (see {doc}`authentication-modes`):
 | Application page, pods, workload labels | `GET /api/v1/applications/<app>`, `.../resource-tree`, `.../resource` | `applications, get` |
 | Pod logs | `GET /api/v1/applications/<app>/logs` | `logs, get` (see below) |
 | Restart a pod, **Restart all** | `DELETE /api/v1/applications/<app>/resource?kind=Pod...` | `applications, delete`, or a fine-grained `delete/...` action (see below) |
-| **Stop** / **Start** | `GET` and `PUT /api/v1/applications/<parent>/spec` on the parent Application | `applications, override` on the parent, or `update` (see below) |
+| **Stop** / **Start** | `GET /api/v1/applications/<parent>` and `PUT /api/v1/applications/<parent>/spec` | `applications, get` and `applications, override` (or `update`, see below) on the parent |
 | User name in the header | `GET /api/v1/session/userinfo` | None |
 | Token refresh (manual mode) | `POST /api/v1/session` | None |
 

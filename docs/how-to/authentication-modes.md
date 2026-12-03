@@ -50,8 +50,12 @@ argocd:
 ```
 
 :::{note}
-The dialog's example login command shows a site-specific hostname, set at
-build time by `VITE_ARGOCD_HOST`; see {doc}`/reference/environment-variables`.
+The dialog's example login command is specific to Diamond Light Source: it
+uses a `/dls_sw/...` path to the `argocd` CLI and, unless `VITE_ARGOCD_HOST`
+is set at build time, DLS's ArgoCD host (see
+{doc}`/reference/environment-variables`). Users elsewhere should run their own
+`argocd login <host> --sso`. This is tracked in
+[argocd-monitor_#71](https://github.com/epics-containers/argocd-monitor/issues/71).
 :::
 
 ## oauth2-proxy (single sign-on)

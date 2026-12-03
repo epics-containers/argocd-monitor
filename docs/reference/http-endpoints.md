@@ -54,7 +54,7 @@ each one needs.
 | `GET /api/v1/applications/<app>/resource-tree` | The pods and workloads on the application page. |
 | `GET /api/v1/applications/<app>/resource?kind=Pod...` | Pod details for the Grafana links (volumes, host network, host IP). Only when Grafana links are on. |
 | `GET /api/v1/applications/<app>/resource?kind=StatefulSet` (or `Deployment`) | Reading the workload's `enabled` and `domain` labels, to decide whether Stop and Start apply. |
-| `GET /api/v1/applications/<app>/logs?podName=...` | Pod logs, streamed while **Follow** is on. |
+| `GET /api/v1/applications/<app>/logs?podName=...` | Pod logs (streamed when **Follow** is on). |
 | `DELETE /api/v1/applications/<app>/resource?kind=Pod...` | Restarting a pod, and **Restart all**. |
 | `PUT /api/v1/applications/<parent>/spec?validate=false` | Stop and Start: sets `services.<service>.enabled` on the parent Application. Retried once on `409`. |
 | `GET /api/v1/session/userinfo` | The user name in the header (manual and anonymous modes). |
