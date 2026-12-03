@@ -1,0 +1,88 @@
+# Set up the namespace auto-filter
+
+argocd-monitor can open the applications list already filtered to the
+namespace that matches the user's computer, chosen by its IP address. For
+example, the machines in a lab or control room can land on the namespace of
+the system they run. {doc}`/tutorials/getting-started` shows what users see.
+
+The feature is off by default. It is available only with the Helm chart.
+
+## How it works
+
+1. With `namespaceMap.enabled: true`, the chart renders an nginx `geo` block
+   that maps client IP ranges to namespaces.
+2. nginx serves the result for the requesting client at
+   `GET /api/beamline`, as `{"namespace":"<name>"}`. It returns an empty
+   string when no range matches or the feature is off.
+3. When a user opens the applications list without a `?ns=` in the address,
+   the frontend sets `?ns=` to that namespace. A link that already has `?ns=`
+   is left alone. If the user picks **All namespaces**, the filter stays off
+   until the list is loaded again without `?ns=`, for example in a new tab.
+
+The namespace is the Application's destination namespace, the one shown in
+the **Namespace** column and the namespace menu.
+
+## Configure the map
+
+Put the map in a values file:
+
+```yaml
+namespaceMap:
+  enabled: true
+  # Forwarding layers whose X-Forwarded-For header nginx trusts,
+  # usually the ingress controller's pod network.
+  trustedProxies:
+    - 10.0.0.0/8
+  ranges:
+    - { cidr: 192.168.10.0/24, namespace: lab-a }
+    - { cidr: 192.168.20.0/24, namespace: lab-b }
+    - { cidr: 192.168.0.0/16, namespace: site-services }
+```
+
+Each entry maps a CIDR to one namespace. nginx's `geo` module picks the most
+specific range that contains the client address (longest prefix), whatever
+the order of the list. In the example, `192.168.10.7` gets `lab-a` and
+`192.168.99.1` gets `site-services`. The chart's `values.yaml` comment says
+"first match wins"; that is not how nginx matches.
+
+## Recover the real client IP
+
+nginx sees the address of whatever connects to it: the ingress controller, or
+the oauth2-proxy sidecar on `127.0.0.1`. To match on the user's address, it
+reads `X-Forwarded-For`, trusting the header only from `127.0.0.1` (always)
+and the CIDRs in `trustedProxies`. Set `trustedProxies` to the addresses your
+ingress controller connects from. If it is empty, the lookup uses the ingress
+controller's address and no range matches.
+
+The ingress controller must itself see the user's address. Behind a cloud
+load balancer that may need `externalTrafficPolicy: Local` or the PROXY
+protocol on the controller.
+
+## Check it
+
+Open these in the user's browser:
+
+- `/api/client-ip`: `ip` is the address nginx matches against the ranges,
+  after applying `trustedProxies`. `forwardedFor` is the raw
+  `X-Forwarded-For` header. If `ip` is the ingress controller's address,
+  `trustedProxies` does not cover it.
+- `/api/beamline`: the namespace nginx chose.
+
+The IP address in the app's header is the first `X-Forwarded-For` entry, so it
+can show the user's address even when the lookup does not use it.
+
+## Try it in development
+
+The Vite dev server mimics `/api/beamline`. Pass an IP address to
+`just dev` to pretend the browser has it:
+
+```bash
+just dev 192.168.10.7
+```
+
+The dev server then matches that address against the ranges in
+`scripts/beamline-namespaces.yaml` (the same shape as the Helm values). It
+takes the first matching entry, not the longest prefix, so avoid
+overlapping ranges there. Without an IP address, `/api/beamline` returns the
+value of `VITE_DEV_BEAMLINE` from `.env`, empty by default. See
+{doc}`/reference/environment-variables`.
