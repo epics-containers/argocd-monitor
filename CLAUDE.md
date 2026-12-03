@@ -22,7 +22,7 @@ Pre-commit hooks run automatically on commit and include linting with auto-fix, 
 
 - **Commit messages** use [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `fix:`, `feat:`, `chore:`, `docs:`, `refactor:`, `test:`).
 - **NEVER push directly to main.** All changes go through PRs.
-- **Releases:** Push a git tag (e.g. `git tag v1.2.3 && git push origin v1.2.3`). CI publishes artifacts and creates a GitHub Release with auto-generated notes.
+- **Releases:** Push a git tag (e.g. `git tag 1.2.3 && git push origin 1.2.3`; no `v` prefix). CI publishes artifacts and creates a GitHub Release with auto-generated notes.
 
 ## Deployment
 

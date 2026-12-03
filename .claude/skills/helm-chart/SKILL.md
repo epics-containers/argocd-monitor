@@ -100,8 +100,9 @@ renders.
 - `version` in Chart.yaml is updated by CI when tagging releases —
   do not manually bump it
 - `appVersion` tracks the application version (container image tag)
-- CI derives the chart version from the git tag by stripping the `v`
-  prefix (e.g. tag `v1.2.3` → chart version `1.2.3`)
+- CI derives the chart version from the git tag (e.g. tag `1.2.3` →
+  chart version `1.2.3`). It strips a leading `v`, but the image tag keeps
+  it, so release tags must be plain versions without a `v` prefix
 
 ## Template conventions
 
