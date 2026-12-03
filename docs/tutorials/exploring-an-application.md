@@ -79,7 +79,8 @@ The page keeps the newest 10,000 lines. Colours that the program writes are
 shown.
 
 To search the log, type in **Search logs**. Matches are highlighted and the
-count shows, for example `3 of 12`. Search does not hide any lines.
+count shows the matching lines, for example `3 of 12`. Search does not hide
+any lines.
 
 - Press **Enter** for the next match and **Shift+Enter** for the previous one.
 - Press **Esc** to clear the search.
@@ -158,7 +159,8 @@ links. Each one opens Grafana in a new tab.
   Explore graph with one line per pod in the application. They need Explore
   access in Grafana, which Grafana's Viewer role does not have.
 
-Hover over a link to see which dashboard it opens and its time range.
+Hover over a workload button to see which dashboard it opens and its time
+range.
 
 ### The pod Dashboards menu
 
@@ -174,7 +176,7 @@ The **Pod** section lists, in order:
 |---|---|---|
 | Graylog | Graylog search for this pod's logs | Graylog is on and the pod has no owner. |
 | Resources | Kubernetes / Compute Resources / Pod | Grafana is on for the cluster. |
-| Network | Kubernetes / Networking / Pod | The pod does not use the host's network (`hostNetwork: true`). For such a pod the counters are the whole host's, so the link would mislead. |
+| Network | Kubernetes / Networking / Pod | The pod has its own network. It is hidden for `hostNetwork: true` pods, where the counters are the whole host's. |
 | *PVC name* | Kubernetes / Persistent Volumes | One item for each PersistentVolumeClaim the pod mounts. |
 
 The **Node** section is headed with the node's short name, for example

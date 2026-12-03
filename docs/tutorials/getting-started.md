@@ -17,7 +17,7 @@ The bar at the top of every page shows:
 
 - **ArgoCD Monitor** and the version. Click it to go back to the applications
   list. Your search and namespace filter are kept.
-- Your user name or email, once you are signed in.
+- Your email and user name, once you are signed in.
 - Your computer's IP address, as the server sees it.
 - A sign-out button (the arrow out of a door).
 - A sun or moon button that switches between light and dark mode.

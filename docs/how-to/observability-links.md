@@ -5,16 +5,12 @@ workload (StatefulSet, Deployment or DaemonSet) that owns them. Two kinds of
 link, which you enable separately, sit alongside them:
 
 - **Grafana**: links into the Grafana instance that monitors each
-  Application's destination cluster. Workload dashboards are buttons on the
-  workload's row. Pod and node dashboards are in each pod's **Dashboards** menu
-  (the chart icon next to **Logs**), so pod rows stay compact. Optional Grafana
-  Explore queries covering all of the Application's pods sit above the table,
-  next to **Open Grafana**.
-- **Graylog**: a **Graylog** button (first on each workload row) that searches
-  one global Graylog server for the logs of that workload's pods, including
-  pods that no longer exist. A bare pod with no owner reference gets its
-  Graylog link in its **Dashboards** menu instead. Pods owned by a Job get no
-  Graylog link.
+  Application's destination cluster.
+- **Graylog**: links that search one global Graylog server for the logs of a
+  workload's pods, including pods that no longer exist.
+
+{doc}`/tutorials/exploring-an-application` shows where users see each link
+and when it appears.
 
 Both are off by default. With neither enabled the pod table shows no links.
 Graylog links still show for clusters that have no Grafana. A workload scaled
@@ -38,11 +34,8 @@ against Grafana 13.
 | Node pods | Kubernetes / Compute Resources / Node (Pods) |
 | Node hardware | Node Exporter / Nodes, for the `instance` set by `nodeInstanceTemplate` (opens with a 1 hour range because the dashboard is heavy) |
 
-Workload resources is a button on the workload row. The other links are in
-each pod's **Dashboards** menu, under shorter labels. Node hardware is left
-out when `nodeInstanceTemplate` uses `{hostIP}` and the pod reports no host
-IP. {doc}`/tutorials/exploring-an-application` shows where users see each
-link and when it appears.
+Node hardware is left out when `nodeInstanceTemplate` uses `{hostIP}` and the
+pod reports no host IP.
 
 With `exploreLinks: true`, the pod table gains CPU, memory and restart
 links that open Grafana Explore against a Prometheus datasource, with one
