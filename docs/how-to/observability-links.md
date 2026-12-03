@@ -38,6 +38,12 @@ against Grafana 13.
 | Node pods | Kubernetes / Compute Resources / Node (Pods) |
 | Node hardware | Node Exporter / Nodes, for the `instance` set by `nodeInstanceTemplate` (opens with a 1 hour range because the dashboard is heavy) |
 
+Workload resources is a button on the workload row. The other links are in
+each pod's **Dashboards** menu, under shorter labels. Node hardware is left
+out when `nodeInstanceTemplate` uses `{hostIP}` and the pod reports no host
+IP. {doc}`/tutorials/exploring-an-application` shows where users see each
+link and when it appears.
+
 With `exploreLinks: true`, the pod table gains CPU, memory and restart
 links that open Grafana Explore against a Prometheus datasource, with one
 series per pod. They are off by default because Grafana's Viewer role cannot
