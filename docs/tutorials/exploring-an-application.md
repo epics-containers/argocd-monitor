@@ -1,3 +1,7 @@
+---
+html_theme.sidebar_secondary.remove: true
+---
+
 # Exploring an application
 
 This page walks you through the page for one application. You see its pods,
@@ -7,7 +11,10 @@ applications list (see {doc}`getting-started`).
 
 ## The top of the page
 
-![The top of an application page](../images/tutorial-app-01-overview.png)
+```{image} ../images/tutorial-app-01-overview.png
+:alt: The top of an application page
+:target: ../_images/tutorial-app-01-overview.png
+```
 
 The top of the page shows:
 
@@ -36,7 +43,10 @@ The page refreshes itself every 15 seconds.
 The **Pods** table lists every pod in the application. The number next to the
 heading is the pod count.
 
-![The pods table, grouped by StatefulSet](../images/tutorial-app-02-pods.png)
+```{image} ../images/tutorial-app-02-pods.png
+:alt: The pods table, grouped by StatefulSet
+:target: ../_images/tutorial-app-02-pods.png
+```
 
 Pods are grouped under the workload that owns them: a StatefulSet, Deployment
 or DaemonSet. Each group starts with a row that shows the workload's kind and
@@ -63,7 +73,10 @@ order. Pods are sorted within their workload group.
 To see a pod's logs, click **Logs** on its row. The log page opens and streams
 new lines as the pod writes them.
 
-![The log page for a pod](../images/tutorial-app-03-logs.png)
+```{image} ../images/tutorial-app-03-logs.png
+:alt: The log page for a pod
+:target: ../_images/tutorial-app-03-logs.png
+```
 
 The controls above the log are:
 
@@ -122,7 +135,10 @@ pods. While this happens, the page shows **Stopping...** and refreshes every
 2 seconds. When it is done, the **Stopped** badge appears. The application
 also shows a **Stopped** badge in the applications list.
 
-![The Stop Service confirmation](../images/tutorial-app-04-stop.png)
+```{image} ../images/tutorial-app-04-stop.png
+:alt: The Stop Service confirmation
+:target: ../_images/tutorial-app-04-stop.png
+```
 
 To start it again, click **Start**. The page shows **Starting...** until
 ArgoCD has started it.
@@ -168,7 +184,10 @@ To see a pod's dashboards, click the chart icon between **Logs** and the
 restart button. The menu has up to two sections. The icon is hidden when the
 menu would be empty.
 
-![A pod's Dashboards menu](../images/tutorial-app-05-dashboards-menu.png)
+```{image} ../images/tutorial-app-05-dashboards-menu.png
+:alt: A pod's Dashboards menu
+:target: ../_images/tutorial-app-05-dashboards-menu.png
+```
 
 The **Pod** section lists, in order:
 

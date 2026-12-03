@@ -93,3 +93,7 @@ html_context = {
 
 html_show_sphinx = False
 html_show_copyright = False
+
+# Wider article column on pages without the secondary sidebar (see custom.css).
+html_static_path = ["_static"]
+html_css_files = ["custom.css"]

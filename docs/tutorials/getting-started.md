@@ -1,3 +1,7 @@
+---
+html_theme.sidebar_secondary.remove: true
+---
+
 # Getting started with ArgoCD Monitor
 
 ArgoCD Monitor shows the ArgoCD applications you can see, with their health
@@ -22,14 +26,20 @@ The bar at the top of every page shows:
 - A sign-out button (the arrow out of a door).
 - A sun or moon button that switches between light and dark mode.
 
-![The ArgoCD Monitor header](../images/tutorial-list-02-header.png)
+```{image} ../images/tutorial-list-02-header.png
+:alt: The ArgoCD Monitor header
+:target: ../_images/tutorial-list-02-header.png
+```
 
 ## Read the applications list
 
 The home page is the **Applications** table. Each row is one ArgoCD
 application.
 
-![The applications list, filtered to one namespace](../images/tutorial-list-03-overview.png)
+```{image} ../images/tutorial-list-03-overview.png
+:alt: The applications list, filtered to one namespace
+:target: ../_images/tutorial-list-03-overview.png
+```
 
 | Column | What it shows |
 |---|---|
@@ -86,7 +96,10 @@ To show one namespace only, pick it from the namespace menu next to the search
 box. To see every namespace again, pick **All namespaces**. The menu only
 appears when the list has more than one namespace.
 
-![The applications list searched for "night" across all namespaces](../images/tutorial-list-04-filters.png)
+```{image} ../images/tutorial-list-04-filters.png
+:alt: The applications list searched for "night" across all namespaces
+:target: ../_images/tutorial-list-04-filters.png
+```
 
 Your search and namespace go into the page address, as `?q=` and `?ns=`. You
 can bookmark the address or send it to someone. When you open an application
