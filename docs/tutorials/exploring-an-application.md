@@ -149,6 +149,8 @@ ArgoCD. If the action fails, the page
 shows **Stop/Start failed** with the reason and the parent application it
 tried to change.
 
+To make your own services stoppable, see {doc}`/how-to/stoppable-services`.
+
 ## Logs in Graylog
 
 Your site may send pod logs to Graylog. If so, each workload row has a
