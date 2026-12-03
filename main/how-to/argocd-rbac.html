@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Grant ArgoCD permissions &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
+    <title>Grant ArgoCD permissions &#8212; argocd-monitor 1.3.0-34-g7eb2222 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=e8879b50"></script>
+    <script src="../_static/documentation_options.js?v=990089a3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -484,7 +484,7 @@ administrators who write <code class="docutils literal notranslate"><span class=
 </tr>
 <tr class="row-even"><td><p><strong>Stop</strong> / <strong>Start</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/applications/&lt;parent&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">PUT</span> <span class="pre">/api/v1/applications/&lt;parent&gt;/spec</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">get</span></code> and <code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">override</span></code> (or <code class="docutils literal notranslate"><span class="pre">update</span></code>, see below) on the parent</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">get</span></code> and <code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">update</span></code> on the parent (see below)</p></td>
 </tr>
 <tr class="row-odd"><td><p>User name in the header</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/session/userinfo</span></code></p></td>
@@ -524,10 +524,13 @@ to <code class="docutils literal notranslate"><span class="pre">false</span></co
 <section id="stop-and-start">
 <h3>Stop and Start<a class="headerlink" href="#stop-and-start" title="Link to this heading">#</a></h3>
 <p>Stop and Start set a Helm parameter on the service’s parent Application with
-ArgoCD’s <code class="docutils literal notranslate"><span class="pre">UpdateSpec</span></code> call; see <a class="reference internal" href="stoppable-services.html"><span class="doc">Make a service stoppable</span></a>. Grant the
-<code class="docutils literal notranslate"><span class="pre">override</span></code> action on the parent Applications. If your ArgoCD version rejects
-the change with <code class="docutils literal notranslate"><span class="pre">403</span></code>, grant <code class="docutils literal notranslate"><span class="pre">update</span></code> instead. <code class="docutils literal notranslate"><span class="pre">update</span></code> is broader: it allows
-any change to the Application’s spec.</p>
+ArgoCD’s <code class="docutils literal notranslate"><span class="pre">UpdateSpec</span></code> call; see <a class="reference internal" href="stoppable-services.html"><span class="doc">Make a service stoppable</span></a>. ArgoCD checks that
+call as <code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">update</span></code>, so grant <code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">get</span></code> and
+<code class="docutils literal notranslate"><span class="pre">applications,</span> <span class="pre">update</span></code> on the parent Applications. <code class="docutils literal notranslate"><span class="pre">update</span></code> allows any change
+to the Application’s spec, so narrow the object to the parents you want users
+to stop and start. Despite the name, ArgoCD’s <code class="docutils literal notranslate"><span class="pre">override</span></code> action does not cover
+this Helm parameter override: it governs syncing with local manifests or a
+different revision.</p>
 </section>
 </section>
 <section id="example-policy">
@@ -539,13 +542,13 @@ p, role:argocd-monitor, logs, get, */*, allow
 p, role:argocd-monitor, applications, delete/*/Pod/*/*, */*, allow
 # ArgoCD 2.x: use this line instead of the one above
 # p, role:argocd-monitor, applications, delete, */*, allow
-p, role:argocd-monitor, applications, override, */*, allow
+p, role:argocd-monitor, applications, update, */*, allow
 g, my-sso-group, role:argocd-monitor
 </pre></div>
 </div>
 <p>The object <code class="docutils literal notranslate"><span class="pre">*/*</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;project&gt;/&lt;application&gt;</span></code>. Narrow it to the projects
-and Applications each group should manage. For a read-only role, keep only
-the first two lines.</p>
+and Applications each group should manage. For a read-only role, keep the
+first two <code class="docutils literal notranslate"><span class="pre">p</span></code> lines and the <code class="docutils literal notranslate"><span class="pre">g</span></code> line, and drop the other <code class="docutils literal notranslate"><span class="pre">p</span></code> lines.</p>
 </section>
 <section id="anonymous-read-only-access">
 <span id="anonymous-access"></span><h2>Anonymous read-only access<a class="headerlink" href="#anonymous-read-only-access" title="Link to this heading">#</a></h2>

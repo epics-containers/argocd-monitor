@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>HTTP endpoints &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
+    <title>HTTP endpoints &#8212; argocd-monitor 1.3.0-34-g7eb2222 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=e8879b50"></script>
+    <script src="../_static/documentation_options.js?v=990089a3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -437,7 +437,9 @@
                   
   <section id="http-endpoints">
 <h1>HTTP endpoints<a class="headerlink" href="#http-endpoints" title="Link to this heading">#</a></h1>
-<p>The browser talks only to argocd-monitor’s own origin. nginx (in production)
+<p>By default the browser talks only to argocd-monitor’s own origin. (A custom
+build with <code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_BASE_URL</span></code> set to another origin sends its ArgoCD API
+calls there instead; see <a class="reference internal" href="environment-variables.html"><span class="doc">Environment variables</span></a>.) nginx (in production)
 or the Vite dev server (in development) answers some paths itself and
 proxies the rest to ArgoCD. What each path does depends on how argocd-monitor
 runs:</p>
@@ -461,7 +463,7 @@ chart values.</p></li>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/auth-mode</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{&quot;mode&quot;:</span> <span class="pre">...}</span></code> from the chart values; see <a class="reference internal" href="../how-to/authentication-modes.html"><span class="doc">Choose an authentication mode</span></a></p></td>
-<td><p>Not served: proxied to ArgoCD, which returns 404, so the app uses manual mode</p></td>
+<td><p>Not served: proxied to ArgoCD, which returns 404, so the app uses manual mode. A <code class="docutils literal notranslate"><span class="pre">401</span></code> or <code class="docutils literal notranslate"><span class="pre">403</span></code> (from a proxy in front of ArgoCD) selects oauth2-proxy mode instead</p></td>
 <td><p>Same as Docker</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/oauth2/userinfo</span></code></p></td>
@@ -497,9 +499,9 @@ chart values.</p></li>
 </tbody>
 </table>
 </div>
-<p>The app only calls <code class="docutils literal notranslate"><span class="pre">/api/oauth2/userinfo</span></code> in oauth2-proxy mode. All other
-paths not listed here serve the single-page app (<code class="docutils literal notranslate"><span class="pre">index.html</span></code> for unknown
-paths).</p>
+<p>The app only calls <code class="docutils literal notranslate"><span class="pre">/api/oauth2/userinfo</span></code> in oauth2-proxy mode. Paths that
+match neither this table nor the proxied paths below serve the single-page app
+(<code class="docutils literal notranslate"><span class="pre">index.html</span></code> for unknown paths).</p>
 </section>
 <section id="proxied-paths">
 <h2>Proxied paths<a class="headerlink" href="#proxied-paths" title="Link to this heading">#</a></h2>

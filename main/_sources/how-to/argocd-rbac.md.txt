@@ -21,7 +21,7 @@ That depends on the authentication mode (see {doc}`authentication-modes`):
 | Application page, pods, workload labels | `GET /api/v1/applications/<app>`, `.../resource-tree`, `.../resource` | `applications, get` |
 | Pod logs | `GET /api/v1/applications/<app>/logs` | `logs, get` (see below) |
 | Restart a pod, **Restart all** | `DELETE /api/v1/applications/<app>/resource?kind=Pod...` | `applications, delete`, or a fine-grained `delete/...` action (see below) |
-| **Stop** / **Start** | `GET /api/v1/applications/<parent>` and `PUT /api/v1/applications/<parent>/spec` | `applications, get` and `applications, override` (or `update`, see below) on the parent |
+| **Stop** / **Start** | `GET /api/v1/applications/<parent>` and `PUT /api/v1/applications/<parent>/spec` | `applications, get` and `applications, update` on the parent (see below) |
 | User name in the header | `GET /api/v1/session/userinfo` | None |
 | Token refresh (manual mode) | `POST /api/v1/session` | None |
 
@@ -53,10 +53,13 @@ Check the RBAC page of the ArgoCD documentation for your version.
 ### Stop and Start
 
 Stop and Start set a Helm parameter on the service's parent Application with
-ArgoCD's `UpdateSpec` call; see {doc}`stoppable-services`. Grant the
-`override` action on the parent Applications. If your ArgoCD version rejects
-the change with `403`, grant `update` instead. `update` is broader: it allows
-any change to the Application's spec.
+ArgoCD's `UpdateSpec` call; see {doc}`stoppable-services`. ArgoCD checks that
+call as `applications, update`, so grant `applications, get` and
+`applications, update` on the parent Applications. `update` allows any change
+to the Application's spec, so narrow the object to the parents you want users
+to stop and start. Despite the name, ArgoCD's `override` action does not cover
+this Helm parameter override: it governs syncing with local manifests or a
+different revision.
 
 ## Example policy
 
@@ -69,13 +72,13 @@ p, role:argocd-monitor, logs, get, */*, allow
 p, role:argocd-monitor, applications, delete/*/Pod/*/*, */*, allow
 # ArgoCD 2.x: use this line instead of the one above
 # p, role:argocd-monitor, applications, delete, */*, allow
-p, role:argocd-monitor, applications, override, */*, allow
+p, role:argocd-monitor, applications, update, */*, allow
 g, my-sso-group, role:argocd-monitor
 ```
 
 The object `*/*` is `<project>/<application>`. Narrow it to the projects
-and Applications each group should manage. For a read-only role, keep only
-the first two lines.
+and Applications each group should manage. For a read-only role, keep the
+first two `p` lines and the `g` line, and drop the other `p` lines.
 
 (anonymous-access)=
 

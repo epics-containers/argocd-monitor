@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Set up the namespace auto-filter &#8212; argocd-monitor 1.3.0-32-g4032957 documentation</title>
+    <title>Set up the namespace auto-filter &#8212; argocd-monitor 1.3.0-34-g7eb2222 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=e8879b50"></script>
+    <script src="../_static/documentation_options.js?v=990089a3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -457,8 +457,8 @@ that maps client IP ranges to namespaces.</p></li>
 <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/beamline</span></code>, as <code class="docutils literal notranslate"><span class="pre">{&quot;namespace&quot;:&quot;&lt;name&gt;&quot;}</span></code>. It returns an empty
 string when no range matches or the feature is off.</p></li>
 <li><p>When a user opens the applications list without a <code class="docutils literal notranslate"><span class="pre">?ns=</span></code> in the address,
-the frontend sets <code class="docutils literal notranslate"><span class="pre">?ns=</span></code> to that namespace. A link that already has <code class="docutils literal notranslate"><span class="pre">?ns=</span></code>
-is left alone. If the user picks <strong>All namespaces</strong>, the filter stays off
+or with an empty one, the frontend sets <code class="docutils literal notranslate"><span class="pre">?ns=</span></code> to that namespace. A link
+whose <code class="docutils literal notranslate"><span class="pre">?ns=</span></code> already names a namespace is left alone. If the user picks <strong>All namespaces</strong>, the filter stays off
 until the list is loaded again without <code class="docutils literal notranslate"><span class="pre">?ns=</span></code>, for example in a new tab.
 One exception: after landing on a link that already had <code class="docutils literal notranslate"><span class="pre">?ns=</span></code>, the first
 pick of <strong>All namespaces</strong> applies the mapped namespace instead.</p></li>
@@ -496,7 +496,9 @@ the oauth2-proxy sidecar on <code class="docutils literal notranslate"><span cla
 reads <code class="docutils literal notranslate"><span class="pre">X-Forwarded-For</span></code>, trusting the header only from <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> (always)
 and the CIDRs in <code class="docutils literal notranslate"><span class="pre">trustedProxies</span></code>. Set <code class="docutils literal notranslate"><span class="pre">trustedProxies</span></code> to the addresses your
 ingress controller connects from. If it is empty, the lookup uses the ingress
-controller’s address and no range matches.</p>
+controller’s address instead of the user’s. That usually matches no range, but
+if a range contains the controller’s address, every user gets that range’s
+namespace.</p>
 <p>The ingress controller must itself see the user’s address. Behind a cloud
 load balancer that may need <code class="docutils literal notranslate"><span class="pre">externalTrafficPolicy:</span> <span class="pre">Local</span></code> or the PROXY
 protocol on the controller.</p>
