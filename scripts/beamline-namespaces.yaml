@@ -3,7 +3,6 @@ namespaceMap:
   trustedProxies:
     - 10.0.0.0/8
   ranges:
-    - { cidr: 172.23.240.0/20, namespace: p47-beamline }
     - { cidr: 172.23.71.0/24, namespace: b01-beamline }
     - { cidr: 172.23.103.0/24, namespace: i03-beamline }
     - { cidr: 172.23.104.0/24, namespace: i04-beamline }
