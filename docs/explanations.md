@@ -5,7 +5,6 @@
 
 explanations/architecture
 explanations/api-and-auth
-explanations/claude-code-integration
-explanations/project-conventions
+explanations/nginx-proxy
 explanations/ci-cd-pipeline
 ```
