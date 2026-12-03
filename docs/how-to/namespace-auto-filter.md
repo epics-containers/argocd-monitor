@@ -2,7 +2,8 @@
 
 argocd-monitor can open the applications list already filtered to the
 namespace that matches the user's computer, chosen by its IP address. For
-example, the machines on a beamline can land on that beamline's namespace. {doc}`/tutorials/getting-started` shows what users see.
+example, the machines on a beamline can land on that beamline's namespace.
+{doc}`/tutorials/getting-started` shows what users see.
 
 The feature is off by default. It is available only with the Helm chart.
 

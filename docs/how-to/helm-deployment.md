@@ -47,13 +47,9 @@ helm upgrade --install argocd-monitor \
 ## Point it at ArgoCD
 
 `argocd.url` is the ArgoCD server that nginx proxies `/api/`, `/auth/` and
-`/login` to. It defaults to the DLS ArgoCD, `https://argocd.diamond.ac.uk`;
-always set it explicitly:
-
-```yaml
-argocd:
-  url: https://argocd.diamond.ac.uk
-```
+`/login` to. It defaults to the DLS ArgoCD, `https://argocd.diamond.ac.uk`.
+Set it explicitly in your values file, as in the example above, even when
+you use that default.
 
 nginx sends the browser's cookies, and with oauth2-proxy its bearer token, so
 ArgoCD sees each user's own identity. nginx does not verify ArgoCD's TLS
