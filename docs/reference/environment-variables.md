@@ -64,6 +64,7 @@ docker run -p 8080:8080 -e ARGOCD_URL=https://argocd.example.com \
 ```
 
 Under Helm the chart mounts its own nginx config and `ARGOCD_URL` is ignored;
-set the `argocd.url` value instead. A container run this way always uses
-manual-token authentication and has no namespace auto-filter or
-observability links; see {doc}`http-endpoints`.
+set the `argocd.url` value instead. A container run this way has no namespace auto-filter or
+observability links. It uses manual-token authentication, unless a proxy in
+front of ArgoCD answers `/api/auth-mode` with `401` or `403`, which selects
+oauth2-proxy mode; see {doc}`http-endpoints`.

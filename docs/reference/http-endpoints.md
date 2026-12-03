@@ -1,6 +1,8 @@
 # HTTP endpoints
 
-The browser talks only to argocd-monitor's own origin. nginx (in production)
+By default the browser talks only to argocd-monitor's own origin. (A custom
+build with `VITE_ARGOCD_BASE_URL` set to another origin sends its ArgoCD API
+calls there instead; see {doc}`environment-variables`.) nginx (in production)
 or the Vite dev server (in development) answers some paths itself and
 proxies the rest to ArgoCD. What each path does depends on how argocd-monitor
 runs:
@@ -16,7 +18,7 @@ These are answered without contacting ArgoCD.
 
 | Path | Helm | Docker | Dev |
 |---|---|---|---|
-| `GET /api/auth-mode` | `{"mode": ...}` from the chart values; see {doc}`/how-to/authentication-modes` | Not served: proxied to ArgoCD, which returns 404, so the app uses manual mode | Same as Docker |
+| `GET /api/auth-mode` | `{"mode": ...}` from the chart values; see {doc}`/how-to/authentication-modes` | Not served: proxied to ArgoCD, which returns 404, so the app uses manual mode. A `401` or `403` (from a proxy in front of ArgoCD) selects oauth2-proxy mode instead | Same as Docker |
 | `GET /api/oauth2/userinfo` | With `oauth2Proxy.enabled`: user name and email from the oauth2-proxy headers. Otherwise proxied to ArgoCD | Proxied to ArgoCD | Proxied to ArgoCD |
 | `GET /api/client-ip` | `{"ip", "forwardedFor"}`: nginx's client address and the `X-Forwarded-For` header | Same | Same, from the dev server |
 | `GET /api/beamline` | `{"namespace"}` from `namespaceMap`; see {doc}`/how-to/namespace-auto-filter` | Always `""` | From `scripts/beamline-namespaces.yaml` with `just dev <ip>`, else `VITE_DEV_BEAMLINE` |
@@ -24,9 +26,9 @@ These are answered without contacting ArgoCD.
 | `GET /healthz` | `ok`; used by the liveness and readiness probes | `ok` | Not served |
 | `/oauth2/*` | Served by the oauth2-proxy sidecar when `oauth2Proxy.enabled` (sign-in, callback, sign-out) | Not available | Not available |
 
-The app only calls `/api/oauth2/userinfo` in oauth2-proxy mode. All other
-paths not listed here serve the single-page app (`index.html` for unknown
-paths).
+The app only calls `/api/oauth2/userinfo` in oauth2-proxy mode. Paths that
+match neither this table nor the proxied paths below serve the single-page app
+(`index.html` for unknown paths).
 
 ## Proxied paths
 
