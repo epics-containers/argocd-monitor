@@ -126,8 +126,8 @@ and the application is not stopped.
 
 Some applications can be stopped and started from here. The **Stop** button
 appears when the application's StatefulSet or Deployment is marked as
-stoppable (it carries an `enabled` label). epics-containers services get this
-label from their Helm chart.
+stoppable (it carries an `enabled` label). Your Helm chart must add this
+label; see {doc}`/how-to/stoppable-services`.
 
 To stop an application, click **Stop** and confirm. The app tells the parent
 ArgoCD application to turn this service off. ArgoCD then scales it to zero
@@ -149,8 +149,6 @@ git. The setting wins over what git says, until someone changes it here or in
 ArgoCD. If the action fails, the page
 shows **Stop/Start failed** with the reason and the parent application it
 tried to change.
-
-To make your own services stoppable, see {doc}`/how-to/stoppable-services`.
 
 ## Logs in Graylog
 

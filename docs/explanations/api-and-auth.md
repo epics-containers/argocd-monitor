@@ -11,7 +11,7 @@ authentication, data fetching, caching, and log streaming.
 ## Token lifecycle
 
 Authentication starts when a user runs `argocd login --sso` on their
-workstation to authenticate via Keycloak, then copies the resulting
+workstation to authenticate via your ArgoCD SSO provider, then copies the resulting
 `auth-token` and (optionally) `refresh-token` from
 `~/.config/argocd/config` into the app's login dialog.
 

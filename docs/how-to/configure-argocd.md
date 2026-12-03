@@ -8,7 +8,7 @@ You need an auth token from the ArgoCD instance.
 1. Log in via the ArgoCD CLI:
 
    ```bash
-   argocd login argocd.diamond.ac.uk --grpc-web --sso
+   argocd login <your-argocd-host> --grpc-web --sso
    ```
 
 2. Copy the `auth-token` from `~/.config/argocd/config`.
@@ -31,7 +31,7 @@ configured via the Helm chart's `argocd.url` value:
 
 ```yaml
 argocd:
-  url: https://argocd.diamond.ac.uk
+  url: https://argocd.example.com
 ```
 
 Users can authenticate by pasting tokens into the app's login dialog,

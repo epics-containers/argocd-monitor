@@ -2,9 +2,8 @@
 
 ## Overview
 
-ArgoCD IOC Monitor is a React single-page application that provides a
-dashboard for monitoring ArgoCD-managed IOC (Input/Output Controller)
-applications.
+argocd-monitor is a React single-page application that provides a
+dashboard for monitoring ArgoCD-managed applications.
 
 ```{mermaid}
 graph LR
@@ -27,7 +26,7 @@ graph LR
 ## Authentication
 
 Currently the app uses manually-pasted ArgoCD tokens. Users run
-`argocd login --sso` to authenticate via Keycloak, then copy the
+`argocd login --sso` to authenticate via your ArgoCD SSO provider, then copy the
 `auth-token` and `refresh-token` from `~/.config/argocd/config` into
 the app's login dialog. Tokens are stored in localStorage and synced
 to cookies for API requests.

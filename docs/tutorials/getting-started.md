@@ -89,8 +89,8 @@ was last fetched. To fetch it now, click **Refresh**.
 To find an application, type in **Search applications...**. The table keeps
 rows whose name, description, health, sync, namespace, revision or labels
 contain your text. Case does not matter. For example,
-`degraded` finds every Degraded application, and `b01` finds names,
-namespaces and labels that contain `b01`.
+`degraded` finds every Degraded application, and `shop` finds names,
+namespaces and labels that contain `shop`.
 
 To show one namespace only, pick it from the namespace menu next to the search
 box. To see every namespace again, pick **All namespaces**. The menu only
@@ -98,7 +98,8 @@ appears when the list has more than one namespace.
 
 The menu lists only the namespaces of applications your account may see. If a
 namespace you expect is missing, your ArgoCD account does not have access to
-its applications. Ask your ArgoCD administrator.
+its applications, or this deployment shows only one ArgoCD project. Ask your
+ArgoCD administrator.
 
 ```{image} ../images/tutorial-list-04-filters.png
 :alt: The applications list searched for "night" across all namespaces
@@ -112,7 +113,8 @@ and come back, the filters are still set.
 ### The automatic namespace filter
 
 Your site can map computers to namespaces by IP address. For example, the
-computers on a beamline can map to that beamline's namespace. If your computer
+computers in a lab, control room or team can map to the namespace of the
+system they run. If your computer
 is in the map, the list opens already filtered to your namespace.
 
 To see every namespace, pick **All namespaces**. The filter comes back the next

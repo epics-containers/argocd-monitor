@@ -48,38 +48,23 @@ A service is stoppable when all of these hold.
    the key is there; its value does not matter. Without it, the buttons do
    not appear.
 5. **A way to find the parent.** argocd-monitor takes the parent's name
-   from the workload's `domain` label. If the workload has no `domain`
-   label, it uses the service Application's namespace with `-beamline`
-   removed from the end. The parent must be in the same namespace as the
+   from a label on the workload whose key is `domain`. The key is fixed,
+   and its value must be the parent Application's name. Without that
+   label, the parent's name must equal the service Application's
+   namespace, with a trailing `-beamline` removed (a naming convention
+   from epics-containers). The parent must be in the same namespace as the
    service's Application.
 6. **ArgoCD permission.** The identity argocd-monitor uses must be allowed
    to update the parent Application. See [Permissions](#permissions).
 
-## epics-containers services
+The parameter path `services.<service>.enabled` and the label
+`STOPPED: "1"` are a fixed contract: argocd-monitor writes and reads exactly
+these, so the parent chart must use the same names.
 
-epics-containers deployments usually meet all of these already. This was
-checked against ec-helm-charts 5.17.0. The exception is a service whose
-Application is put in a different namespace from its parent (with
-`appNamespace` or `destination.namespace`): argocd-monitor cannot find the
-parent, so Stop and Start fail for it.
+## Minimal example
 
-- The parent comes from
-  [deployment-template-argocd](https://github.com/epics-containers/deployment-template-argocd).
-  Its root Application is named after the domain (for example `p47`). It
-  renders each service's Application with the `argocd-apps` chart, which
-  handles `services.<service>.enabled` and the `STOPPED` label.
-- IOCs use the `ioc-instance` chart. It sets the `enabled` and `domain`
-  labels and scales its StatefulSet to zero when disabled. The `domain`
-  label comes from the IOC's `domain` value or `global.domain`.
-
-Other charts in a services repository are not stoppable unless they follow
-the same pattern. The `deployment-template-argocd` values file says
-`enabled` works for the ioc-instance chart only for now.
-
-## Example for other charts
-
-These snippets show the pattern the epics-containers charts use. Copy the
-parts you need.
+These snippets show one way to meet the requirements. Copy the parts you
+need.
 
 The parent's values list the services:
 
@@ -94,6 +79,7 @@ Application when the service is stopped, and passes the value to the child
 as `global.enabled`:
 
 ```yaml
+{{- /* Create the child Applications in the parent Application's namespace. */}}
 {{- range $service, $settings := .Values.services }}
 {{- $settings := default dict $settings }}
 apiVersion: argoproj.io/v1alpha1
@@ -133,6 +119,28 @@ spec:
 
 Use an automated sync policy on the parent and the service, so that ArgoCD
 applies the change without someone clicking **Sync**.
+
+## Reference implementation: epics-containers
+
+The [epics-containers](https://github.com/epics-containers) charts implement
+this pattern, and their deployments usually meet all of the requirements
+already. This was checked against ec-helm-charts 5.17.0. The exception is a
+service whose Application is put in a different namespace from its parent
+(with `appNamespace` or `destination.namespace`): argocd-monitor cannot find
+the parent, so Stop and Start fail for it.
+
+- The parent comes from
+  [deployment-template-argocd](https://github.com/epics-containers/deployment-template-argocd).
+  Its root Application is named after the domain (for example `p47`). It
+  renders each service's Application with the `argocd-apps` chart, which
+  handles `services.<service>.enabled` and the `STOPPED` label.
+- IOCs use the `ioc-instance` chart. It sets the `enabled` and `domain`
+  labels and scales its StatefulSet to zero when disabled. The `domain`
+  label comes from the IOC's `domain` value or `global.domain`.
+
+Other charts in a services repository are not stoppable unless they follow
+the same pattern. The `deployment-template-argocd` values file says
+`enabled` works for the ioc-instance chart only for now.
 
 (permissions)=
 
@@ -175,6 +183,11 @@ the parent Application it tried to change and how it found the name. A
 If the parameter is written but the badge never appears, the parent is not
 adding the `STOPPED` label. The page gives up waiting after 2 minutes.
 
+If the page shows **Could not determine Start/Stop availability**,
+argocd-monitor could not read the service's resource tree or workload
+manifest, so it cannot tell whether the workload has the `enabled` label.
+Check that your ArgoCD account can view the Application's resources.
+
 ## Limitations
 
 - **Single-source parents only.** The parent must use `spec.source`. A
@@ -183,8 +196,8 @@ adding the `STOPPED` label. The page gives up waiting after 2 minutes.
   StatefulSet or Deployment in the service's resource tree for the
   `enabled` label. Other workloads in the same service are scaled only if
   their chart also reads `global.enabled`.
-- **One replica when started.** In the example above, and in the
-  ioc-instance chart, Start brings the workload back to one replica.
+- **One replica when started.** In the example above, Start brings the
+  workload back to one replica.
 - **The override stays.** The parameter stays on the parent after Start
   too (with value `true`). It overrides a later `enabled: false` committed
   in git until you remove it in ArgoCD.
