@@ -107,9 +107,10 @@ add_header X-Accel-Buffering no always;
   honours this header (for example the ingress-nginx controller) not to
   buffer the response either.
 
-All proxied locations also send `Accept-Encoding: identity`, so ArgoCD
-returns uncompressed responses, and use HTTP/1.1 with an empty
-`Connection` header, which allows keep-alive connections to ArgoCD.
+The log and `/api/` locations also send `Accept-Encoding: identity`, so
+ArgoCD returns uncompressed responses, and use HTTP/1.1 with an empty
+`Connection` header, which allows keep-alive connections to ArgoCD. The
+`/login` and `/auth/` locations set neither.
 
 ## Upstream TLS is not verified
 
@@ -172,8 +173,17 @@ even if ArgoCD cannot be resolved yet. The cost is that nginx needs its own
 - `valid=30s` caches each answer for 30 seconds, whatever its DNS TTL.
 
 If neither resolver works where you run the image, the bare image cannot
-reach ArgoCD. Use the Helm chart, or mount your own configuration over
-`/etc/nginx/conf.d/default.conf`.
+reach ArgoCD. Use the Helm chart, or supply your own configuration in one
+of two ways:
+
+- Mount your own template over `/etc/nginx/templates/default.conf.template`.
+  The entrypoint renders it as usual, so `${ARGOCD_URL}` and
+  `${ARGOCD_HOST}` still work.
+- Mount a finished configuration over `/etc/nginx/conf.d/default.conf`
+  **read-only** (for example `-v "$PWD/default.conf:/etc/nginx/conf.d/default.conf:ro"`).
+  The entrypoint always tries to write that path, so a read-write mount
+  would be overwritten with the rendered built-in template, and with a
+  bind mount that overwrites the file on your host.
 
 The template answers `/api/client-ip` and serves stubs for
 `/api/beamline` and `/api/observability-config`. It has no
@@ -186,7 +196,11 @@ The Helm chart does not use the template. It renders the complete nginx
 directly into each `proxy_pass` and `Host` header, and mounts it read-only
 at `/etc/nginx/conf.d/default.conf`. Because the URL is a literal, not a
 variable, nginx resolves it once at start-up using the pod's normal DNS
-(the cluster DNS service), and no `resolver` line is needed.
+(the cluster DNS service), and no `resolver` line is needed. Two
+consequences follow: if the ArgoCD host name cannot be resolved when the
+pod starts, nginx refuses to start and the pod fails its probes; and if
+ArgoCD's IP address changes later, nginx keeps using the old one until the
+pod is restarted.
 
 The entrypoint still runs, but its `envsubst` write to the read-only file
 fails. The `|| true` lets the entrypoint continue, and nginx uses the

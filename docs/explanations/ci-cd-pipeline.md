@@ -97,8 +97,9 @@ The chart's default image tag is its app version, so the chart deploys
 the image built from the same tag. This only works for tags without a
 `v` prefix: the image keeps the prefix while the chart drops it, so a
 chart built from tag `v1.2.3` would look for an image `1.2.3` that does
-not exist. Release tags are therefore plain versions such as `1.3.0`. On other runs the chart is packaged
-with the version in `Chart.yaml`, which is never bumped by hand.
+not exist. Release tags are therefore plain versions such as `1.3.0`.
+On other runs the chart is packaged with the version in `Chart.yaml`,
+which is never bumped by hand.
 
 The job also uploads `helm/argocd-monitor/values.schema.json` as a
 workflow artifact. Like the image, the chart is pushed (to
@@ -106,7 +107,7 @@ workflow artifact. Like the image, the chart is pushed (to
 a tag:
 
 ```bash
-helm install argocd-monitor oci://ghcr.io/epics-containers/charts/argocd-monitor --version 1.2.3
+helm install argocd-monitor oci://ghcr.io/<owner>/charts/argocd-monitor --version 1.2.3
 ```
 
 ## Documentation
@@ -157,15 +158,21 @@ Several settings reduce the risk from a compromised dependency:
 - **Signature checks.** `.npmrc` also sets `audit-signatures=true`, and CI
   runs `npm audit signatures`.
 - **Dependabot with a cooldown.** `.github/dependabot.yml` checks npm, pip,
-  GitHub Actions and the Docker base images weekly, but proposes a version
+  GitHub Actions and the base images in `docker/Dockerfile` weekly (not
+  the dev container's `Dockerfile`), but proposes a version
   only once it has been published for 30 days (60 for a major version).
   This gives the ecosystem time to spot a malicious release first. Minor
   and patch npm updates are grouped into one pull request.
-- **CODEOWNERS.** `.github/CODEOWNERS` requires a maintainer's review for
-  changes to the dependency manifests and lock files, `.npmrc`, the
-  workflows, `docker/` and `helm/`.
-- **Pinned actions.** The third-party actions that publish (docs and
-  releases) are pinned to a commit SHA rather than a tag.
+- **CODEOWNERS.** `.github/CODEOWNERS` names a maintainer as owner of
+  every path (`*`), and repeats it explicitly for the dependency manifests
+  and lock files, `.npmrc`, `.github/`, `docker/` and `helm/`. It only
+  forces a review when branch protection on `main` requires code-owner
+  approval.
+- **Pinned actions.** The two third-party actions that publish,
+  `peaceiris/actions-gh-pages` (docs) and `softprops/action-gh-release`
+  (releases), are pinned to a commit SHA. The others, including
+  `docker/login-action` and `docker/build-push-action`, are pinned only to
+  a major-version tag.
 
 ## Pre-commit hooks
 

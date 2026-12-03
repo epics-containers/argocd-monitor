@@ -58,8 +58,11 @@ session trigger this:
 While the redirect is under way, the calling function returns a promise
 that never settles, so no error flashes on screen. `redirectToLogin()`
 guards against loops: if it has already redirected within the last 30
-seconds it does nothing and returns `false`, and the caller throws an
-ordinary 401 error instead.
+seconds it does nothing and returns `false`. On the 401 path the caller
+then throws an ordinary 401 error. On the redirected path the caller
+carries on with the response it has, which is the identity provider's
+HTML sign-in page: `argocdFetch` then fails to parse it as JSON, and
+`argocdFetchStream` returns the page as the stream body.
 
 ArgoCD's `/api/v1/session/userinfo` does not identify users who
 authenticate with a bearer token, so in this mode `getUserInfo()` reads
@@ -179,8 +182,9 @@ each key names the kind of data:
 | `useObservabilityConfig` | `["observability-config"]` | Grafana and Graylog link settings |
 
 React Query matches keys by prefix, so invalidating `["applications"]`
-clears every project-filtered variant, and invalidating
-`["application", name]` clears that Application in every namespace.
+marks every project-filtered variant stale and refetches the ones in use,
+and invalidating `["application", name]` does the same for that
+Application in every namespace.
 
 The last three, and the pod manifests, never go stale (`staleTime:
 Infinity`): they cannot change while the page is open, or (for pod

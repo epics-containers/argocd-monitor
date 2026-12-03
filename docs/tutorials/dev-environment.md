@@ -45,10 +45,24 @@ GitHub CLI as the credential helper if `gh` is already logged in. To log
 token. The token is kept in a volume for this repository, so it survives
 container rebuilds.
 
-The container also disables SSH agent forwarding (`SSH_AUTH_SOCK` is
-empty), keeps caches for uv, pre-commit and the virtual environment in a
-shared `/cache` volume, and mounts the clone's parent directory at
-`/workspaces`, so sibling repositories are visible beside this one.
+The container is set up so that a coding agent can be given broad
+permissions inside it. Credentials are kept to a minimum, so that an agent
+misled by malicious text (a prompt injection in an issue or web page) can
+do little harm beyond this repository: SSH agent forwarding is disabled
+(`SSH_AUTH_SOCK` is empty), the only GitHub credential is the scoped
+token, and the intended runtime is rootless Podman, so root in the
+container is an ordinary user on the host. `postStart.sh` runs on every
+start, not just once, because VS Code copies your host git configuration
+into the container after `postCreate.sh` has run, which would bring the
+host's credential helpers back.
+
+The container also keeps caches for uv, pre-commit and the virtual
+environment in a shared `/cache` volume, and mounts the clone's parent
+directory at `/workspaces`, so sibling repositories are visible beside
+this one. Your host's `~/.claude` (Claude Code settings and memory) and
+`~/.config/terminal-config` are bind-mounted into the container, at
+`/root/.claude` and `/user-terminal-config`; the dev container's
+`initializeCommand` creates both on the host if they do not exist.
 
 ## Option 2: without a dev container
 
@@ -56,6 +70,14 @@ You need:
 
 - Node.js 22 and npm
 - [uv](https://docs.astral.sh/uv/), for the docs tools and pre-commit
+- [Helm](https://helm.sh/docs/intro/install/) with the
+  helm-values-schema-json plugin, which the `helm-schema` pre-commit hook
+  needs on every commit:
+
+  ```bash
+  helm plugin install https://github.com/losisin/helm-values-schema-json
+  ```
+
 - optionally [just](https://just.systems/), to use the recipes in the
   `justfile`; each recipe is a short command you can also run by hand
 
