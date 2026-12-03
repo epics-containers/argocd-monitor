@@ -135,15 +135,18 @@ applies the change without someone clicking **Sync**.
 
 ## Permissions
 
-argocd-monitor changes the parent with ArgoCD's `UpdateSpec` API. ArgoCD
-checks the `update` action on `applications` for that call. Give the role
-that argocd-monitor's users bind to `get` and `update` on the parent
+Stop and Start set a Helm parameter override on the parent Application. In
+ArgoCD RBAC this is the `override` action on `applications`. Give the role
+that argocd-monitor's users bind to `get` and `override` on the parent
 Applications:
 
 ```text
 p, role:argocd-monitor, applications, get, */*, allow
-p, role:argocd-monitor, applications, update, */*, allow
+p, role:argocd-monitor, applications, override, */*, allow
 ```
+
+If your ArgoCD version still requires the broader `update` action for
+parameter-only changes, use `update` instead of `override`.
 
 Narrow the `*/*` glob to the projects and Applications you want people to
 stop and start. {doc}`/how-to/configure-argocd` covers the rest of the

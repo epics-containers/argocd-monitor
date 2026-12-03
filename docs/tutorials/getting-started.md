@@ -4,8 +4,8 @@ html_theme.sidebar_secondary.remove: true
 
 # Getting started with ArgoCD Monitor
 
-ArgoCD Monitor shows the ArgoCD applications you can see, with their health
-and sync state. You can open any application to see its pods and logs, and
+ArgoCD Monitor shows the ArgoCD applications that your signed-in account may
+see in ArgoCD, with their health and sync state. You can open any application to see its pods and logs, and
 restart, stop or start it. This page walks you through the applications list.
 {doc}`exploring-an-application` covers the page for a single application.
 
@@ -44,7 +44,7 @@ application.
 | Column | What it shows |
 |---|---|
 | Name | The application name. Click it to open the application. |
-| Description | A short description, if the application has one. Long text is cut off. Hover over it to read it all. |
+| Description | A short description, if the application has one. Long text is cut off. Hover over it to read it all. To set one, see {doc}`/how-to/application-description`. |
 | Health | ArgoCD's health status, as a coloured badge. A red **Stopped** badge sits beside it when the application has been stopped. |
 | Sync | Whether the cluster matches what is in git. |
 | Namespace | The Kubernetes namespace the application deploys into. |
@@ -95,6 +95,10 @@ namespaces and labels that contain `b01`.
 To show one namespace only, pick it from the namespace menu next to the search
 box. To see every namespace again, pick **All namespaces**. The menu only
 appears when the list has more than one namespace.
+
+The menu lists only the namespaces of applications your account may see. If a
+namespace you expect is missing, your ArgoCD account does not have access to
+its applications. Ask your ArgoCD administrator.
 
 ```{image} ../images/tutorial-list-04-filters.png
 :alt: The applications list searched for "night" across all namespaces

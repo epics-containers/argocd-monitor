@@ -9,4 +9,5 @@ how-to/helm-deployment
 how-to/keycloak-authentication
 how-to/observability-links
 how-to/stoppable-services
+how-to/application-description
 ```
