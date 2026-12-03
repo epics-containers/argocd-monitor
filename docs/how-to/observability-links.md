@@ -203,8 +203,10 @@ the affected links are hidden and the rest of the page works as usual.
 
 The Vite dev server mocks `/api/observability-config`. Set
 `DEV_GRAFANA_URL_TEMPLATE` to enable Grafana links, and optionally
-`DEV_GRAFANA_CLUSTER_PATTERN`. Set `DEV_GRAYLOG_URL_TEMPLATE` to enable Graylog
-links, and optionally `DEV_GRAYLOG_POD_FIELD`:
+`DEV_GRAFANA_CLUSTER_PATTERN`, `DEV_GRAFANA_NODE_INSTANCE_TEMPLATE` and
+`DEV_GRAFANA_EXPLORE=1` (Explore links). Set `DEV_GRAYLOG_URL_TEMPLATE` to
+enable Graylog links, and optionally `DEV_GRAYLOG_POD_FIELD`. See
+{doc}`/reference/environment-variables`:
 
 ```bash
 DEV_GRAFANA_URL_TEMPLATE='https://k8s-{cluster}-grafana.example.com' \

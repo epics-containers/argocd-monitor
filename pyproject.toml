@@ -16,6 +16,7 @@ docs = [
     "sphinx-design",
     "sphinxcontrib-mermaid",
     "sphinx-autobuild",
+    "pyyaml",
 ]
 
 [dependency-groups]

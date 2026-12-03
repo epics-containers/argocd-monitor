@@ -61,7 +61,7 @@ nodeSelector: {}
 tolerations: []
 
 oauth2Proxy:
-  # @schema description: Enable oauth2-proxy sidecar for Keycloak OIDC authentication
+  # @schema description: Enable oauth2-proxy sidecar for OIDC authentication
   enabled: false
   image:
     # @schema description: oauth2-proxy container image repository
@@ -71,7 +71,7 @@ oauth2Proxy:
     # @schema description: oauth2-proxy image pull policy
     # @schema enum: [Always, IfNotPresent, Never]
     pullPolicy: IfNotPresent
-  # @schema description: OIDC client ID registered in Keycloak
+  # @schema description: OIDC client ID registered with your provider
   clientId: ""
   # @schema description: OIDC issuer URL (e.g. https://identity.example.com/realms/myrealm)
   issuerUrl: ""
@@ -102,7 +102,7 @@ namespaceMap:
   # @schema type: array
   # @schema item: string
   trustedProxies: []
-  # @schema description: Ordered IP-range → namespace map. First match wins. Each entry is {cidr, namespace}.
+  # @schema description: IP-range → namespace map. nginx geo picks the longest-prefix (most specific) match. Each entry is {cidr, namespace}.
   # @schema type: array
   ranges: []
 

@@ -33,3 +33,5 @@ playwright-report/
 
 # Local cluster credentials
 *.kubeconfig
+docs/_generated/
+.env.*.local

@@ -144,6 +144,9 @@ pods may take a little longer to go: check the pods table to confirm.
 To start it again, click **Start**. The page shows **Starting...** until
 ArgoCD has applied the change. Check the pods table to see the pods come back.
 
+**Stopping...** and **Starting...** also clear if the request fails, or after
+2 minutes if ArgoCD has not applied the change by then.
+
 Stop and start change a setting on the parent application in ArgoCD, not in
 git. The setting wins over what git says, until someone changes it here or in
 ArgoCD. If the action fails, the page
@@ -158,7 +161,7 @@ Your site may send pod logs to Graylog. If so, each workload row has a
 **Graylog** button. It searches Graylog for the logs of all the workload's
 pods, including pods that no longer exist. Use it to read logs from before a
 restart. Hover over the button to see the search, and the time range when
-your site's Graylog link sets one. The search matches pod names, not
+the app can derive it from your site's Graylog link. The search matches pod names, not
 namespaces, so it can also find a workload with the same name in another
 namespace.
 
@@ -213,7 +216,8 @@ The **Node** section is headed with the node's short name, for example
 | Hardware | Node Exporter / Nodes | The node's address is known. |
 
 Each item shows its time range on the right: 6h for most Grafana dashboards,
-1h for Hardware, and for Graylog the range your site's link sets, if any.
+1h for Hardware, and for Graylog the range when the app can derive it from
+your site's Graylog link.
 
 The app reads each pod's details from Kubernetes to build the Network, volume
 and Node items. Until that finishes, the menu shows "Loading network and

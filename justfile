@@ -51,7 +51,7 @@ docs:
 
 # Auto-rebuild docs on change
 docs-watch:
-    uv run --extra docs sphinx-autobuild --show-traceback --watch README.md docs build/html
+    uv run --extra docs sphinx-autobuild --show-traceback --watch README.md --watch helm/argocd-monitor docs build/html
 
 # Run pre-commit hooks on all files
 pre-commit:

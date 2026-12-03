@@ -48,6 +48,7 @@ dependencies = [
 docs = [
     { name = "myst-parser" },
     { name = "pydata-sphinx-theme" },
+    { name = "pyyaml" },
     { name = "sphinx" },
     { name = "sphinx-autobuild" },
     { name = "sphinx-copybutton" },
@@ -60,6 +61,7 @@ requires-dist = [
     { name = "myst-parser", marker = "extra == 'docs'" },
     { name = "pre-commit" },
     { name = "pydata-sphinx-theme", marker = "extra == 'docs'" },
+    { name = "pyyaml", marker = "extra == 'docs'" },
     { name = "sphinx", marker = "extra == 'docs'" },
     { name = "sphinx-autobuild", marker = "extra == 'docs'" },
     { name = "sphinx-copybutton", marker = "extra == 'docs'" },
