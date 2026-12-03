@@ -18,7 +18,7 @@ in a `.env.production.local` file at the repository root, then run
 | Variable | Description | Default |
 |---|---|---|
 | `VITE_ARGOCD_PROJECT` | Show only the Applications of this ArgoCD project (adds `?project=` to the list request). | All projects |
-| `VITE_ARGOCD_HOST` | ArgoCD hostname shown in the manual-token dialog's example login command. Display only. | A site-specific host |
+| `VITE_ARGOCD_HOST` | ArgoCD hostname shown in the manual-token dialog's example login command. Display only. | `argocd.diamond.ac.uk` |
 | `VITE_ARGOCD_BASE_URL` | Prefix for ArgoCD API requests. Leave empty to use the same origin, which the nginx proxy needs. | `""` |
 | `VITE_REFRESH_INTERVAL` | How often the applications list refreshes, in milliseconds. | `30000` |
 | `VITE_APP_VERSION` | Version shown in the header. CI sets it from the git tag. | `dev` |
@@ -53,7 +53,7 @@ proxy `target` and `Host` header there.
 
 | Variable | Description | Default |
 |---|---|---|
-| `ARGOCD_URL` | ArgoCD server that nginx proxies to, for example `https://argocd.example.com`. | A site-specific URL |
+| `ARGOCD_URL` | ArgoCD server that nginx proxies to. | `https://argocd.diamond.ac.uk` |
 
 The image's entrypoint writes it into the nginx config when the container
 starts, so it applies to `docker run`:

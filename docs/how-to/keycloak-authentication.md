@@ -50,7 +50,7 @@ endpoint and skips the manual token dialog.
 ## Dex configuration (required)
 
 :::{warning}
-These Dex steps describe one site's setup and may need adapting to yours.
+These Dex steps describe the DLS setup and may need adapting to yours.
 Stock ArgoCD names its own Dex client `argo-cd`, not `argocd`, and accepts
 tokens whose audience is `argo-cd` or `argo-cd-cli`. Check your `argocd-cm`
 and the ArgoCD and Dex documentation for how to make Dex issue argocd-monitor

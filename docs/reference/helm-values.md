@@ -18,7 +18,8 @@ helm show values oci://ghcr.io/epics-containers/charts/argocd-monitor
 
 Notes:
 
-- `argocd.url` defaults to one site's ArgoCD. Always set it to your own.
+- `argocd.url` defaults to the DLS ArgoCD. Set it explicitly, and to your
+  own server outside DLS.
 - `service.type` defaults to `LoadBalancer`. With an Ingress, set it to
   `ClusterIP`; see {doc}`/how-to/helm-deployment`.
 - `namespaceMap` is described in {doc}`/how-to/namespace-auto-filter`.

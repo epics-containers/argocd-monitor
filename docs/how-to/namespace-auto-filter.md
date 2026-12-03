@@ -2,8 +2,7 @@
 
 argocd-monitor can open the applications list already filtered to the
 namespace that matches the user's computer, chosen by its IP address. For
-example, the machines in a lab or control room can land on the namespace of
-the system they run. {doc}`/tutorials/getting-started` shows what users see.
+example, the machines on a beamline can land on that beamline's namespace. {doc}`/tutorials/getting-started` shows what users see.
 
 The feature is off by default. It is available only with the Helm chart.
 
@@ -36,15 +35,19 @@ namespaceMap:
   trustedProxies:
     - 10.0.0.0/8
   ranges:
-    - { cidr: 192.168.10.0/24, namespace: lab-a }
-    - { cidr: 192.168.20.0/24, namespace: lab-b }
-    - { cidr: 192.168.0.0/16, namespace: site-services }
+    - { cidr: 172.23.115.0/24, namespace: i15-beamline }
+    - { cidr: 172.23.116.0/24, namespace: i16-beamline }
 ```
 
-Each entry maps a CIDR to one namespace. nginx's `geo` module picks the most
-specific range that contains the client address (longest prefix), whatever
-the order of the list. In the example, `192.168.10.7` gets `lab-a` and
-`192.168.99.1` gets `site-services`.
+The DLS deployment uses `scripts/beamline-namespaces.yaml`, which maps each
+beamline's subnet to its namespace.
+
+Each entry maps a CIDR to one namespace. When ranges overlap, nginx's `geo`
+module picks the most specific range that contains the client address
+(longest prefix), whatever the order of the list. For example, with an extra
+`{ cidr: 172.23.0.0/16, namespace: other }` entry, `172.23.115.7` would still
+get `i15-beamline`, and only addresses outside the `/24` ranges would get
+`other`.
 
 ## Recover the real client IP
 
@@ -78,11 +81,12 @@ The Vite dev server mimics `/api/beamline`. Pass an IP address to
 `just dev` to pretend the browser has it:
 
 ```bash
-just dev 192.168.10.7
+just dev 172.23.115.5
 ```
 
 The dev server then matches that address against the ranges in
-`scripts/beamline-namespaces.yaml` (the same shape as the Helm values). It
+`scripts/beamline-namespaces.yaml` (the same shape as the Helm values), so
+this example resolves to `i15-beamline`. It
 takes the first matching entry, not the longest prefix, so avoid
 overlapping ranges there. Without an IP address, `/api/beamline` returns the
 value of `VITE_DEV_BEAMLINE` from `.env`, empty by default. See
