@@ -1,160 +1,197 @@
 # CI/CD Pipeline
 
-This page explains how the project's continuous integration and delivery
-pipeline works, from local pre-commit checks through to published
-container images and Helm charts.
+This page explains how the project's checks, builds and releases work,
+from the pre-commit hooks on a developer's machine to the published
+container image, Helm chart and documentation. It is the single reference
+for CI, releases and pre-commit; {doc}`/tutorials/developer-workflow`
+covers the day-to-day commands.
+
+```{contents}
+:local:
+:depth: 2
+```
 
 ## Pipeline overview
 
-The CI pipeline is defined in `.github/workflows/ci.yml` and is
-composed of four reusable workflow files:
+The pipeline is defined in `.github/workflows/ci.yml`, which calls five
+reusable workflows (`_check.yml`, `_container.yml`, `_helm.yml`,
+`_docs.yml` and `_release.yml`):
 
+```{mermaid}
+flowchart LR
+    check --> container
+    check --> helm
+    check --> release
+    container --> release
+    helm --> release
+    docs
 ```
-check  ─────┬──► container (build & optionally push)
-            │
-            └──► helm      (package & optionally push)
 
-docs  ────────► build & optionally publish to GitHub Pages
-```
+It runs on every push to `main`, every pull request, and every tag.
 
-Every push to `main`, every pull request, and every tag triggers the
-full pipeline. The `check` job must succeed before `container` and `helm`
-run (they depend on it via `needs: check`). The `docs` job runs
-independently with no dependencies.
+- `container` and `helm` wait for `check` but run with `if: always()`, so
+  they build even when `check` fails. That way a pull request shows image
+  and chart problems alongside lint or test failures. They receive
+  `publish: true` only when `check` succeeded.
+- `release` runs only for tags, and only when `check`, `container` and
+  `helm` all succeeded.
+- `docs` runs independently of the other jobs.
 
-## Check: lint, type check, and test
+## Check
 
-The `_check.yml` workflow installs Node 22, runs `npm ci`, then executes
-three checks in sequence:
+`_check.yml` installs Node 22, runs `npm ci`, then runs four checks in
+order. A failure stops the job:
 
-1. **ESLint** (`npm run lint`) -- catches style and correctness issues.
-2. **TypeScript type check** (`npx tsc --noEmit`) -- ensures the project
-   compiles without errors.
-3. **Unit tests with coverage** (`npm run test:coverage`) -- runs the
-   Vitest suite.
+1. **Registry signatures** (`npm audit signatures`) verifies the
+   registry signatures and provenance attestations of every installed
+   package.
+2. **ESLint** (`npm run lint`).
+3. **Type check** (`npx tsc --noEmit`).
+4. **Unit tests with coverage** (`npm run test:coverage`), the Vitest
+   suite.
 
-If any step fails the workflow fails, blocking the `container` and
-`helm` jobs downstream.
+`just check` runs the same lint, type check and tests locally, plus the
+docs build, but not `npm audit signatures`. The Playwright end-to-end
+tests (`just e2e`) do not run in CI.
 
-## Container image build and publish
+## Container image
 
-The `_container.yml` workflow builds a Docker image, smoke-tests it, and
-conditionally pushes it to the GitHub Container Registry (GHCR).
-
-### Build and test
-
-Every CI run builds the image and loads it into the local Docker daemon.
-A quick health check verifies the container starts and serves
-`/healthz`:
+`_container.yml` builds the image from `docker/Dockerfile`, starts it,
+and checks that it answers `/healthz`:
 
 ```yaml
 # from _container.yml
 docker run -d --name test_container -p 8080:8080 tag_for_testing
+sleep 2
+docker logs test_container
 curl -sf http://localhost:8080/healthz
 ```
 
-The build argument `VITE_APP_VERSION` is set to the git tag name on tag
-pushes and `dev` otherwise, so the app can display its own version.
+The build argument `VITE_APP_VERSION` is the tag name on tag builds and
+`dev` otherwise; the app shows it in its header. It is the only `VITE_*`
+build argument CI passes, so the published image always uses the defaults
+for the other build-time `VITE_*` variables.
 
-### Conditional publishing
+The image is pushed to GitHub Container Registry
+(`ghcr.io/<owner>/<repo>`) only when `publish` is true **and** the ref is a
+tag. It is tagged with the git tag, unchanged (for example `1.2.3`), and
+`latest`.
+Pull requests and pushes to `main` build and test the image but never
+publish it.
 
-The image is only pushed to the registry when **both** conditions are
-met:
+## Helm chart
 
-- The `check` job passed (`inputs.publish` is true).
-- The git ref is a **tag** (`github.ref_type == 'tag'`).
+`_helm.yml` lints the chart, packages it, and pushes it to an OCI
+registry.
 
-This means pull requests and pushes to `main` build and test the image
-but never publish it. Only a tagged release produces a registry image.
-
-The `docker/metadata-action` generates two tags for the published image:
-the git tag itself (e.g. `v1.2.3`) and `latest`.
-
-## Helm chart packaging and publish
-
-The `_helm.yml` workflow lints, packages, and conditionally pushes the
-Helm chart to an OCI registry.
-
-### Dynamic versioning from git tags
-
-When the pipeline runs on a tag, the chart version is derived by
-stripping the leading `v`:
+On a tag, the chart version and app version are the tag, with any
+leading `v` removed:
 
 ```bash
 # from _helm.yml
 echo "chart_version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 ```
 
-So a git tag `v1.2.3` produces a Helm chart with `--version 1.2.3
---app-version 1.2.3`. On non-tag runs the chart is packaged with
-whatever version is in `Chart.yaml` (useful for local testing).
+So tag `1.2.3` produces chart version `1.2.3` with app version `1.2.3`.
+The chart's default image tag is its app version, so the chart deploys
+the image built from the same tag. This only works for tags without a
+`v` prefix: the image keeps the prefix while the chart drops it, so a
+chart built from tag `v1.2.3` would look for an image `1.2.3` that does
+not exist. Release tags are therefore plain versions such as `1.3.0`. On other runs the chart is packaged
+with the version in `Chart.yaml`, which is never bumped by hand.
 
-### Conditional publishing
-
-Like the container image, the chart is only pushed when check passes and
-the ref is a tag:
-
-```yaml
-# from _helm.yml
-if: inputs.publish && github.ref_type == 'tag'
-```
-
-The chart is pushed to `oci://ghcr.io/<owner>/charts` where it can be
-installed with:
+The job also uploads `helm/argocd-monitor/values.schema.json` as a
+workflow artifact. Like the image, the chart is pushed (to
+`oci://ghcr.io/<owner>/charts`) only when `publish` is true and the ref is
+a tag:
 
 ```bash
 helm install argocd-monitor oci://ghcr.io/epics-containers/charts/argocd-monitor --version 1.2.3
 ```
 
-## Documentation publishing
+## Documentation
 
-The `_docs.yml` workflow builds Sphinx documentation and publishes it to
-GitHub Pages.
+`_docs.yml` builds this Sphinx site with
+`sphinx-build --fresh-env --fail-on-warning`, so any Sphinx warning fails
+the build. A page missing from every `toctree` is a warning.
 
-Key details:
+- **Versioned directories.** Each build goes in a directory named after the
+  ref, with characters other than letters, digits, `.`, `_` and `-`
+  replaced by `_`. Tags keep their name unchanged, so tag `1.2.3` is
+  published under `1.2.3/`, and `main` under `main/`.
+- **Version switcher.** `.github/pages/make_switcher.py` adds the version to
+  `switcher.json`, which drives the site's version drop-down.
+- **Publishing.** Only builds for tags and `main` are pushed to the
+  `gh-pages` branch. Pull requests build the docs but do not publish them.
+- **Tag pushes** wait 60 seconds before checking out, to avoid a git
+  conflict on `gh-pages` with a branch push made at the same time.
 
-- **Tag conflict avoidance** -- when a tag is pushed, the docs job
-  sleeps 60 seconds before checkout to avoid git conflicts with a
-  simultaneous branch push.
-- **Versioned directories** -- each build is placed under a sanitized
-  ref name (e.g. `main`, `1.2.3`), so multiple versions coexist on
-  the Pages site.
-- **Version switcher** -- a `make_switcher.py` script updates
-  `switcher.json` so the docs site can offer a version dropdown.
-- **Publish condition** -- docs are only published for tags and the
-  `main` branch, not for pull requests.
+## Releases
+
+To release, a maintainer pushes a tag:
+
+```bash
+git tag 1.2.3 && git push origin 1.2.3
+```
+
+The tag runs the whole pipeline. If `check`, `container` and `helm` all
+succeed:
+
+- the image is pushed to GHCR as `1.2.3` and `latest`;
+- the chart is pushed as version `1.2.3`;
+- the docs are published under `1.2.3/` (whether or not the other jobs
+  succeed);
+- `_release.yml` downloads the workflow artifacts and creates a **GitHub
+  Release** with release notes generated from the merged pull requests.
+  The artifacts, currently `values.schema.json`, are attached to the
+  release. A tag name containing `a`, `b` or `rc` anywhere (for example
+  `1.2.0-beta.1`) marks the release as a pre-release.
+
+## Supply-chain hardening
+
+Several settings reduce the risk from a compromised dependency:
+
+- **No install scripts.** `.npmrc` sets `ignore-scripts=true`, so
+  `npm install` and `npm ci` never run package lifecycle scripts, and the
+  image build runs `npm ci --ignore-scripts`.
+- **Signature checks.** `.npmrc` also sets `audit-signatures=true`, and CI
+  runs `npm audit signatures`.
+- **Dependabot with a cooldown.** `.github/dependabot.yml` checks npm, pip,
+  GitHub Actions and the Docker base images weekly, but proposes a version
+  only once it has been published for 30 days (60 for a major version).
+  This gives the ecosystem time to spot a malicious release first. Minor
+  and patch npm updates are grouped into one pull request.
+- **CODEOWNERS.** `.github/CODEOWNERS` requires a maintainer's review for
+  changes to the dependency manifests and lock files, `.npmrc`, the
+  workflows, `docker/` and `helm/`.
+- **Pinned actions.** The third-party actions that publish (docs and
+  releases) are pinned to a commit SHA rather than a tag.
 
 ## Pre-commit hooks
 
-The `.pre-commit-config.yaml` file defines hooks that run automatically
-on every `git commit`:
+`.pre-commit-config.yaml` defines hooks that run on `git commit`:
 
 | Hook | Source | Purpose |
 |------|--------|---------|
-| `check-added-large-files` | pre-commit-hooks | Prevent accidental large file commits |
+| `check-added-large-files` | pre-commit-hooks | Prevent accidental commits of large files |
 | `check-yaml` | pre-commit-hooks | Validate YAML syntax (Helm templates excluded) |
 | `check-merge-conflict` | pre-commit-hooks | Catch unresolved merge markers |
 | `end-of-file-fixer` | pre-commit-hooks | Ensure files end with a newline |
-| `eslint` | local | Lint and auto-fix JS/TS files |
-| `tsc` | local | TypeScript type checking |
-| `conventional-pre-commit` | compilerla | Validate conventional commit message format |
+| `eslint` | local | Lint and auto-fix JS and TS files |
+| `tsc` | local | TypeScript type check |
+| `helm-schema` | helm-values-schema-json | Regenerate `values.schema.json` from the `@schema` annotations in `values.yaml` |
 | `gitleaks` | gitleaks | Scan for accidentally committed secrets |
+| `conventional-pre-commit` | compilerla | Check the commit message follows Conventional Commits (a `commit-msg` hook) |
 
-These hooks catch common issues before code reaches CI, reducing
-round-trip time.
+The `helm-schema` hook keeps the committed schema in step with
+`values.yaml`. Edit the annotations in `values.yaml`, never the schema
+file; if the hook rewrites the schema, stage it and commit again.
 
-## The release process
+`conventional-pre-commit` runs at the `commit-msg` stage, which
+`pre-commit install` does not set up by default. Run
+`pre-commit install --hook-type commit-msg` once to enable it.
 
-Releases follow this workflow:
-
-1. A maintainer pushes a git tag (e.g. `git tag v1.2.3 && git push origin v1.2.3`).
-2. The tag push triggers the CI pipeline.
-3. Because the ref is a tag:
-   - The container image is built with `VITE_APP_VERSION=v1.2.3` and
-     pushed to GHCR with both the version tag and `latest`.
-   - The Helm chart is packaged as version `1.2.3` and pushed to the
-     OCI chart registry.
-   - Documentation is built and published under the version directory.
-4. The `_release.yml` workflow creates a **GitHub Release** with
-   auto-generated release notes from merged PRs. Tags containing `a`,
-   `b`, or `rc` are marked as pre-releases.
+CI does not run pre-commit. The overlap with `just check` is deliberate:
+the hooks check each commit's staged files and fix what they can, while
+`just check` validates the whole project, including tests and the docs
+build, without changing anything.
