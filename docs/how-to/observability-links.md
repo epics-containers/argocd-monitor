@@ -58,15 +58,15 @@ Data source explorer role.
    links for that cluster.
 4. Otherwise `{cluster}` in `urlTemplate` is replaced with the cluster name.
 
-For example, `destination: {name: prod, namespace: shop}` with
+For example, `destination: {name: b01-1, namespace: b01-1-beamline}` with
 `urlTemplate: https://k8s-{cluster}-grafana.example.com` links to
-`https://k8s-prod-grafana.example.com`.
+`https://k8s-b01-1-grafana.example.com`.
 
 ## Configure Grafana
 
-Put the settings in a values file rather than using `--set`, and install
-with `helm upgrade --install ... -f observability.yaml`. Regular expressions
-and URLs with braces or commas are awkward to escape on the command line.
+Put the settings in a values file rather than using `--set`. Regular
+expressions and URLs with braces or commas are awkward to escape on the
+command line.
 
 ```yaml
 grafana:
@@ -93,7 +93,7 @@ use `{node}:9100`.
 
 For Applications that identify their cluster only by API server URL, set
 `clusterPattern` to extract the name. For example, this pattern maps
-`https://api.k8s-prod.example.com:6443` to `prod`:
+`https://api.k8s-i15.example.com:6443` to `i15`:
 
 ```yaml
 grafana:
@@ -133,8 +133,8 @@ recreated. So that one search finds the logs of the workload's current and
 past pods, each **Graylog** button runs a regular expression over the pod-name
 field. Lucene regular expressions must match the whole value, so the pattern
 spells out the suffix each controller adds to the workload name. This stops a
-workload such as `web` from matching the pods of a sibling such as
-`web-oauth2`:
+workload such as `i15-1-blueapi` from matching the pods of a sibling such as
+`i15-1-blueapi-oauth2`:
 
 | Workload kind | Pod name | Query |
 |---|---|---|
@@ -144,9 +144,9 @@ workload such as `web` from matching the pods of a sibling such as
 | Pod with no owner | `<name>` | `pod_name:"<name>"` |
 
 Characters in the name that have a meaning in regular expressions, such as `.`,
-are escaped. For example, the StatefulSet `web` gets the query
-`pod_name:/web-[0-9]+/`, and the Deployment `web-oauth2` gets
-`pod_name:/web-oauth2-[a-z0-9]{1,10}-[a-z0-9]{5}/`.
+are escaped. For example, the StatefulSet `i15-1-blueapi` gets the query
+`pod_name:/i15-1-blueapi-[0-9]+/`, and the Deployment `i15-1-blueapi-oauth2`
+gets `pod_name:/i15-1-blueapi-oauth2-[a-z0-9]{1,10}-[a-z0-9]{5}/`.
 
 The patterns cannot tell every pair of names apart. A Deployment named `x`
 also matches the pods of a DaemonSet named `x-<word>` when the word is at most
@@ -157,6 +157,15 @@ the same name in other namespaces also match.
 Regular expression queries only work when the pod-name field is a keyword
 (non-analyzed) field in Graylog's index. On an analyzed text field, Graylog
 splits the pod name into tokens and the regular expression matches nothing.
+```
+
+## Example values file
+
+Install with `helm upgrade --install ... -f observability.yaml`. The DLS test
+deployment uses `scripts/observability.yaml`:
+
+```{literalinclude} ../../scripts/observability.yaml
+:language: yaml
 ```
 
 ## How the frontend gets the config

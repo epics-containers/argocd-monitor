@@ -6,8 +6,7 @@ that you set on each ArgoCD Application. Applications without one show a dash.
 ## Set the annotation
 
 Add the annotation `epics-containers.github.io/description` to the
-Application resource. The annotation key is fixed; argocd-monitor reads no
-other key:
+Application resource:
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -16,7 +15,7 @@ metadata:
   name: my-service
   namespace: argocd
   annotations:
-    epics-containers.github.io/description: Order-processing API
+    epics-containers.github.io/description: Motion controller for the sample stage
 spec:
   # ...
 ```
