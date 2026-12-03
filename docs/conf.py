@@ -1,10 +1,12 @@
 """Configuration file for the Sphinx documentation builder."""
 
+import json
 import sys
 from pathlib import Path
 from subprocess import CalledProcessError, check_output
 
 import requests
+import yaml
 
 # -- General configuration ------------------------------------------------
 
@@ -44,7 +46,7 @@ nitpicky = True
 
 master_doc = "index"
 
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", "_generated"]
 
 pygments_style = "sphinx"
 
@@ -59,7 +61,10 @@ html_theme = "pydata_sphinx_theme"
 github_repo = "argocd-monitor"
 github_user = "epics-containers"
 switcher_json = f"https://{github_user}.github.io/{github_repo}/switcher.json"
-switcher_exists = requests.get(switcher_json).ok
+try:
+    switcher_exists = requests.get(switcher_json, timeout=5).ok
+except requests.RequestException:
+    switcher_exists = False
 if not switcher_exists:
     print(
         "*** Can't read version switcher, is GitHub pages enabled? \n"
@@ -89,7 +94,8 @@ html_theme_options = {
 html_context = {
     "github_user": github_user,
     "github_repo": github_repo,
-    "github_version": version,
+    # Edit links always point at main: tag and branch builds may not exist there.
+    "github_version": "main",
     "doc_path": "docs",
 }
 
@@ -100,3 +106,46 @@ html_show_copyright = False
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 html_favicon = "_static/favicon.svg"
+
+
+# -- Generated Helm values reference -------------------------------------------
+
+CHART = root / "helm" / "argocd-monitor"
+GENERATED = Path(__file__).parent / "_generated" / "helm-values.md"
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
+def _rows(values: dict, schema: dict, prefix: str = ""):
+    """Yield (key, default, description) for each leaf of values.yaml."""
+    props = schema.get("properties", {})
+    for key, value in values.items():
+        path = f"{prefix}{key}"
+        node = props.get(key, {})
+        if isinstance(value, dict) and value:
+            yield from _rows(value, node, f"{path}.")
+            continue
+        desc = node.get("description", "")
+        if "enum" in node:
+            desc = desc.rstrip(".") + ". One of: " + ", ".join(f"`{e}`" for e in node["enum"]) + "."
+        yield path, json.dumps(value), desc
+
+
+def write_helm_values(app) -> None:
+    """Render values.yaml defaults and values.schema.json descriptions as a table."""
+    values = yaml.safe_load((CHART / "values.yaml").read_text())
+    schema = json.loads((CHART / "values.schema.json").read_text())
+    lines = ["| Value | Default | Description |", "|---|---|---|"]
+    for path, default, desc in _rows(values, schema):
+        lines.append(f"| `{path}` | `{_cell(default)}` | {_cell(desc)} |")
+    text = "\n".join(lines) + "\n"
+    GENERATED.parent.mkdir(exist_ok=True)
+    # Only rewrite on change, so sphinx-autobuild does not loop.
+    if not GENERATED.exists() or GENERATED.read_text() != text:
+        GENERATED.write_text(text)
+
+
+def setup(app):
+    app.connect("builder-inited", write_helm_values)
