@@ -61,4 +61,3 @@ describe("LogViewer", () => {
     expect(marks.join("")).toBe("WARNING");
   });
 });
-
