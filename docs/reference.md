@@ -6,4 +6,5 @@
 reference/environment-variables
 reference/helm-values
 reference/http-endpoints
+reference/view-config
 ```

@@ -1,0 +1,25 @@
+{
+ "_comment": "stdout messages captured from i15-1-blueapi-0 through ArgoCD /terminal on 2026-12-09, running wrapExecSources() with the {git-status} snippet over /workspace",
+ "root": "/workspace",
+ "chunks": [
+  "export GIT_OPTIONAL_LOCKS=0; printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do [ -e \"$r.git\" ] || continue; printf '@@%s %s\\n' REPO \"$r\"; git -c safe.directory='*' -C \"$r\" status --porcelain=v2 --branch 2>&1; git -c safe.directory='*' -C \"$r\" log -1 --format='@@HEAD %H %cI %s' 2>&1; git -c safe.directory='*' -C \"$r\" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'; done ) 2>&1; printf '@@%s %s\\n' END repos; printf '@@%s\\n' DONE; exit\r\n",
+  "\u001b[?2004h\u001b]0;ubuntu@i15-k8s-serv-01: /app/.venv/lib\u0007ubuntu@i15-k8s-serv-01:/app/.venv/lib$ ",
+  "export GIT_OPTIONAL_LOCKS=0; printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do [ -e \"$r.git\" ] || continue; printf '@@%s %s\\n' REPO \"$r\"; git -c safe.directory='*' -C \"$r\" status --porcelain=v2 --branch 2>&1; git -c safe.directory='*' -C \"$r\" log -1 --format='@@HEAD %H %cI %s' 2>&1; git -c safe.directory='*' -C \"$r\" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'; done ) 2>&1; printf '@@%s %s\\n' END repos; printf '@@%s\\n' DONE; exit\r\n\u001b[?2004l\r@@BEGIN repos\r\n",
+  "@@REPO /workspace/crystallography-bluesky/\r\n",
+  "# branch.oid 61b610115568718bfdc15e6fff83c15a5f5c94e2\r\n# branch.head hotfix_branch\r\n",
+  "1 .M N... 100644 100644 100644 d1d623591f14adee8f6346c596e9af5d0ddf7c09 d1d623591f14adee8f6346c596e9af5d0ddf7c09 src/crystallography_bluesky/i15_1/plans/__init__.py\r\n1 .M N... 100644 100644 100644 e582c97083e6301c5ffee7dcca4df3b391518782 e582c97083e6301c5ffee7dcca4df3b391518782 src/crystallography_bluesky/i15_1/plans/generic_collection.py\r\n1 .M N... 100644 100644 100644 dfb1032b194cc260a260357e8a383f915e2bd0ab dfb1032b194cc260a260357e8a383f915e2bd0ab src/crystallography_bluesky/i15_1/plans/robot.py\r\n1 .M N... 100644 100644 100644 3f30c05e9d6be745054789540d985ed45a38fa29 3f30c05e9d6be745054789540d985ed45a38fa29 src/crystallography_bluesky/i15_1/plans/single_temperature_collection.py\r\n1 .M N... 100644 100644 100644 4af6d0e997699e9f47e0ad859de4e7c695ee9125 4af6d0e997699e9f47e0ad859de4e7c695ee9125 src/crystallography_bluesky/i15_1/plans/wait_for_beam.py\r\n? src/crystallography_bluesky/i15_1/plans/eiger_utils.py\r\n",
+  "@@HEAD 61b610115568718bfdc15e6fff83c15a5f5c94e2 2026-11-27T16:25:51Z Dont raise error if centring fails (#227)\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/crystallography-bluesky.git\r\n",
+  "@@REPO /workspace/dodal/\r\n",
+  "# branch.oid cf60e520a91845d955c72cac3d618935e56a4978\r\n# branch.head xtal_bluesky_180_robot_program_fix\r\n",
+  "# branch.upstream origin/xtal_bluesky_180_robot_program_fix\r\n# branch.ab +0 -0\r\n1 .M N... 100644 100644 100644 5d91cbe349f6b9013e9fd2d9688e4fabd5321ccf 5d91cbe349f6b9013e9fd2d9688e4fabd5321ccf src/dodal/devices/beamlines/i15_1/attenuators.py\r\n1 .M N... 100644 100644 100644 c123a886539fbac466c23083cf6739e858610e5a c123a886539fbac466c23083cf6739e858610e5a src/dodal/devices/beamlines/i15_1/robot.py\r\n",
+  "@@HEAD cf60e520a91845d955c72cac3d618935e56a4978 2026-11-10T11:25:03Z Add test\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/dodal.git\r\n",
+  "@@REPO /workspace/ophyd-async/\r\n",
+  "# branch.oid 066ed067135a90e1d1ea33e556e83d6f393f76cb\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n1 .M N... 100644 100644 100644 b6b96210b0bcd6b76ff1679eac7398199e587c43 b6b96210b0bcd6b76ff1679eac7398199e587c43 src/ophyd_async/fastcs/eiger/_io.py\r\n1 .M N... 100644 100644 100644 e4f7a14c57e3944d838a5596cce57a3e57292cc4 e4f7a14c57e3944d838a5596cce57a3e57292cc4 src/ophyd_async/fastcs/eiger/_trigger_logic.py\r\n",
+  "@@HEAD 066ed067135a90e1d1ea33e556e83d6f393f76cb 2026-11-10T11:05:20Z Narrow gather_dict to Mapping[T, Awaitable[V]] so awaited types are inferred (#1473)\r\n",
+  "@@REMOTE https://github.com/bluesky/ophyd-async.git\r\n",
+  "@@END repos\r\n@@DONE\r\nexit\r\n"
+ ]
+}

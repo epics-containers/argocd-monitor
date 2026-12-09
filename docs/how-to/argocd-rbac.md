@@ -22,6 +22,7 @@ That depends on the authentication mode (see {doc}`authentication-modes`):
 | Pod logs | `GET /api/v1/applications/<app>/logs` | `logs, get` (see below) |
 | Restart a pod, **Restart all** | `DELETE /api/v1/applications/<app>/resource?kind=Pod...` | `applications, delete`, or a fine-grained `delete/...` action (see below) |
 | **Stop** / **Start** | `GET /api/v1/applications/<parent>` and `PUT /api/v1/applications/<parent>/spec` | `applications, get` and `applications, update` on the parent (see below) |
+| Views with `exec` sources | `/terminal` (WebSocket), `.../resource-tree`, `.../resource` | `applications, get` and `exec, create` (see below) |
 | User name in the header | `GET /api/v1/session/userinfo` | None |
 | Token refresh (manual mode) | `POST /api/v1/session` | None |
 
@@ -60,6 +61,17 @@ to the Application's spec, so narrow the object to the parents you want users
 to stop and start. Despite the name, ArgoCD's `override` action does not cover
 this Helm parameter override: it governs syncing with local manifests or a
 different revision.
+
+### Views with exec sources
+
+A view's `exec` source runs a fixed command in a pod through ArgoCD's pod
+terminal (see {doc}`views`). ArgoCD allows that only when `exec.enabled` is
+`"true"` in `argocd-cm` and the user's role has `exec, create` on the
+Application, for example `p, role:x, exec, create, */*, allow`. Without it
+the view's rows say the source is unavailable and why; the rest of
+argocd-monitor is unaffected. `exec, create` lets the user open any shell in
+those pods through the ArgoCD UI too, so grant it only where that is wanted.
+Views with only `http` sources need no extra permission.
 
 ## Example policy
 

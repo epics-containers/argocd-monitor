@@ -1,0 +1,31 @@
+{
+ "_comment": "stdout messages captured from i22-blueapi-0 through ArgoCD /terminal on 2026-12-09, running wrapExecSources() with the {git-status} snippet over /workspace",
+ "root": "/workspace",
+ "chunks": [
+  "export GIT_OPTIONAL_LOCKS=0; printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do [ -e \"$r.git\" ] || continue; printf '@@%s %s\\n",
+  "' REPO \"$r\"; git -c safe.directory='*' -C \"$r\" status --porcelain=v2 --branch 2>&1; git -c safe.directory='*' -C \"$r\" log -1 --format='@@HEAD %H %cI %s' 2>&1; git -c safe.directory='*' -C \"$r\" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'; done ) 2>&1; printf '@@%s %s\\n' END repos; printf '@@%s\\n' DONE; exit\r\n",
+  "\u001b[?2004h\u001b]0;ubuntu@i22-k8s-serv-01: /app/.venv/lib\u0007ubuntu@i22-k8s-serv-01:/app/.venv/lib$ ",
+  "export GIT_OPTIONAL_LOCKS=0; printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do [ -e \"$r.git\" ] || continue; printf '@@%s %s\\n' REPO \"$r\"; git -c safe.directory='*' -C \"$r\" status --porcelain=v2 --branch 2>&1; git -c safe.directory='*' -C \"$r\" log -1 --format='@@HEAD %H %cI %s' 2>&1; git -c safe.directory='*' -C \"$r\" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'; done ) 2>&1; printf '@@%s %s\\n' END repos; printf '@@%s\\n' DONE; exit\r\n\u001b[?2004l\r@@BEGIN repos\r\n",
+  "@@REPO /workspace/daq-config-server/\r\n",
+  "# branch.oid 7e82dc42cdb0e56a3c8df26255945e9d72624f21\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n",
+  "@@HEAD 7e82dc42cdb0e56a3c8df26255945e9d72624f21 2026-10-28T16:44:36Z Add i19 beamline parameters to converter map (#219)\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/daq-config-server.git\r\n",
+  "@@REPO /workspace/dodal/\r\n",
+  "# branch.oid 31999b071471887a4f0469702c9a5e8f2b70a406\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n",
+  "@@HEAD 31999b071471887a4f0469702c9a5e8f2b70a406 2026-10-29T10:19:12Z I11-1: add base device to i11-1 (#2249)\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/dodal.git\r\n",
+  "@@REPO /workspace/ophyd_async/\r\n",
+  "# branch.oid 0f8a029c58078ba4d741d3561b2f87899f9e19f1\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n",
+  "@@HEAD 0f8a029c58078ba4d741d3561b2f87899f9e19f1 2026-10-28T12:55:36Z Bump example-services to main and fail loudly when compose up fails (#1470)\r\n",
+  "@@REMOTE https://github.com/bluesky/ophyd-async.git\r\n",
+  "@@REPO /workspace/saxs_bluesky/\r\n",
+  "# branch.oid 0c3f446799022ba22adca95296a7edac504a8e2e\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n1 .M N... 100644 100644 100644 698191064cd666513fb426d384dbaaa1ec400c9c 698191064cd666513fb426d384dbaaa1ec400c9c src/saxs_bluesky/plans/ncd_panda.py\r\n1 .M N... 100644 100644 100644 26b64d5bff84429a146718efab7d87e0b574f30a 26b64d5bff84429a146718efab7d87e0b574f30a src/saxs_bluesky/stubs/panda_stubs.py\r\n1 .M N... 100644 100644 100644 56694706c4ee9aeed53bf96ecc8a138038038597 56694706c4ee9aeed53bf96ecc8a138038038597 src/saxs_bluesky/utils/profile_groups.py\r\n",
+  "@@HEAD 0c3f446799022ba22adca95296a7edac504a8e2e 2026-09-03T15:43:02+01:00 Merge pull request #108 from DiamondLightSource/unpin_dodal\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/saxs-bluesky.git\r\n",
+  "@@END repos\r\n@@DONE\r\nexit\r\n"
+ ]
+}

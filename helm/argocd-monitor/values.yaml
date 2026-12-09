@@ -139,3 +139,11 @@ graylog:
   # @schema description: Replacement Graylog queries, first match wins. Each entry is {match, query}. match is a JavaScript regex over the whole workload (or bare pod) name. In query, {podQuery} is replaced with the default pod-name query, {name} with the workload (or bare pod) name and {<group>} with each named capture group of match
   # @schema type: array
   queryOverrides: []
+
+# Views: extra pages, each listing the pods of matching workloads with data
+# read from an HTTP endpoint or by a fixed command run in the pod. Served at
+# GET /api/views-config. See the "Add a view" how-to for the format.
+
+# @schema description: Config-driven pages (views). Each entry has path, title, target, poll, sources and columns. Empty adds no pages
+# @schema type: array
+views: []

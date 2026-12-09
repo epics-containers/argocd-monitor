@@ -11,4 +11,5 @@ how-to/namespace-auto-filter
 how-to/observability-links
 how-to/stoppable-services
 how-to/application-description
+how-to/views
 ```

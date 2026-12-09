@@ -43,6 +43,7 @@ export interface PodResource {
     nodeName?: string;
     hostNetwork?: boolean;
     volumes?: PodVolume[];
+    containers?: PodContainer[];
   };
   status: {
     phase: string;
@@ -50,6 +51,12 @@ export interface PodResource {
     containerStatuses?: ContainerStatus[];
     initContainerStatuses?: ContainerStatus[];
   };
+}
+
+export interface PodContainer {
+  name: string;
+  image?: string;
+  volumeMounts?: { name: string; mountPath: string }[];
 }
 
 export interface PodVolume {

@@ -1,3 +1,12 @@
+# ArgoCD's pod terminal (/terminal) accepts the token only as the argocd.token
+# cookie. Behind an auth proxy that sends "Authorization: Bearer <token>", build
+# that cookie from the header. Without the header, pass the browser's own
+# cookies through (the manual-token mode sets argocd.token itself).
+map $http_authorization $argocd_terminal_cookie {
+    "~*^Bearer\s+(\S+)$" "argocd.token=$1";
+    default $http_cookie;
+}
+
 server {
     listen 8080;
     root /usr/share/nginx/html;
@@ -26,6 +35,12 @@ server {
     location = /api/observability-config {
         default_type application/json;
         return 200 '{"grafana":{"enabled":false},"graylog":{"enabled":false}}';
+    }
+
+    # Views stub: views come from the Helm chart's views value.
+    location = /api/views-config {
+        default_type application/json;
+        return 200 '{"views":[]}';
     }
 
     # Dedicated location for log streaming — must be above /api/ catch-all
@@ -60,6 +75,21 @@ server {
         proxy_set_header Connection "";
         proxy_buffering off;
         proxy_cache off;
+    }
+
+    # ArgoCD pod terminal (exec) WebSocket, used by views that read state
+    # from a pod. Must be above the SPA fallback.
+    location /terminal {
+        proxy_pass $argocd_url;
+        proxy_ssl_verify off;
+        proxy_ssl_server_name on;
+        proxy_set_header Host ${ARGOCD_HOST};
+        proxy_set_header Cookie $argocd_terminal_cookie;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 300s;
     }
 
     # Proxy ArgoCD login/auth

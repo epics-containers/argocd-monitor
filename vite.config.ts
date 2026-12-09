@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
       changeOrigin: true,
       secure: false,
       configure: (proxy: any) => {
-        proxy.on('proxyReq', (proxyReq: any, req: any) => {
+        const setHeaders = (proxyReq: any, req: any) => {
           proxyReq.setHeader('Host', 'argocd.diamond.ac.uk');
           // Forward browser cookies, with env token as fallback
           const browserCookies = req.headers.cookie || '';
@@ -55,7 +55,10 @@ export default defineConfig(({ mode }) => {
           if (cookieHeader) {
             proxyReq.setHeader('Cookie', cookieHeader);
           }
-        });
+        }
+        proxy.on('proxyReq', setHeaders);
+        // The pod terminal (/terminal) is a WebSocket.
+        proxy.on('proxyReqWs', setHeaders);
         proxy.on('error', (err: any) => {
           console.error('[proxy error]', err.message);
         });
@@ -169,8 +172,22 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  // Dev-only middleware mirroring the chart's /api/views-config endpoint.
+  // DEV_VIEWS_JSON names a JSON file holding {"views": [...]}, e.g. the
+  // blueapi view converted from scripts/views/blueapi.yaml. Unset = no views.
+  const devViewsConfigPlugin = {
+    name: 'dev-views-config',
+    configureServer(server: any) {
+      server.middlewares.use('/api/views-config', (_req: any, res: any) => {
+        const file = env.DEV_VIEWS_JSON
+        res.setHeader('Content-Type', 'application/json')
+        res.end(file ? fs.readFileSync(path.resolve(__dirname, file), 'utf8') : '{"views":[]}')
+      })
+    },
+  }
+
   return {
-    plugins: [react(), tailwindcss(), devSpoofIpPlugin, devClientIpPlugin, devCidrBeamlinePlugin, devBeamlinePlugin, devObservabilityConfigPlugin],
+    plugins: [react(), tailwindcss(), devSpoofIpPlugin, devClientIpPlugin, devCidrBeamlinePlugin, devBeamlinePlugin, devObservabilityConfigPlugin, devViewsConfigPlugin],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
@@ -180,6 +197,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': createProxyConfig(),
         '/auth': createProxyConfig(),
+        '/terminal': { ...createProxyConfig(), ws: true },
       },
     },
   }

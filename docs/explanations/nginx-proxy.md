@@ -26,7 +26,10 @@ nginx has three jobs:
    plus `/healthz`, are answered by nginx itself and never reach ArgoCD.
    They are listed [below](#nginx-local-endpoints).
 3. **Reverse-proxy ArgoCD.** All other requests under `/api/`, plus
-   `/login` and `/auth/`, go to the upstream ArgoCD server. The browser only
+   `/login`, `/auth/` and the pod terminal WebSocket `/terminal`, go to the
+   upstream ArgoCD server. For `/terminal`, nginx turns an
+   `Authorization: Bearer` header into the `argocd.token` cookie, the only
+   form ArgoCD's terminal accepts; see {doc}`/reference/http-endpoints`. The browser only
    ever talks to the nginx origin, so there are no CORS issues and the
    ArgoCD session cookies are first-party cookies.
 
@@ -44,6 +47,7 @@ so the app can be developed without nginx.
 | `/api/client-ip` | `$remote_addr` and `X-Forwarded-For` | Same | Middleware returning the socket address and `X-Forwarded-For` |
 | `/api/beamline` | Namespace from a `geo` map of client IP ranges when `namespaceMap.enabled`, else empty | Always empty (no auto-filter) | `VITE_DEV_BEAMLINE`, or a CIDR match of `DEV_CLIENT_IP` against `scripts/beamline-namespaces.yaml` |
 | `/api/observability-config` | JSON rendered from the `grafana` and `graylog` values | Both disabled | Built from the `DEV_GRAFANA_*` and `DEV_GRAYLOG_*` variables |
+| `/api/views-config` | JSON rendered from the `views` value | No views | The file named by `DEV_VIEWS_JSON`, else no views |
 | `/healthz` | `200 ok`, used by the liveness and readiness probes | `200 ok` | Not present |
 
 When `namespaceMap.enabled` is set, the chart also configures nginx's
