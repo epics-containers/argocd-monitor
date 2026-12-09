@@ -157,28 +157,37 @@ export async function pollTarget(
   const resolve = placeholderResolver(target, container);
   const sources: Record<string, SourceResult> = {};
 
+  // Read nothing from a pod that is not running and ready (starting up,
+  // crash-looping): a terminal session would only fail. Its cells stay empty.
+  const ready = pod.status?.containerStatuses?.find((c) => c.name === container?.name)?.ready;
+  const notReady = !container
+    ? "no container matches target.container"
+    : pod.status?.phase !== "Running"
+      ? `pod is ${pod.status?.phase ?? "not running"}`
+      : !ready
+        ? `container ${container.name} is not ready`
+        : undefined;
+  if (!container || notReady) {
+    for (const s of view.sources) sources[s.name] = { error: notReady };
+    return { pod: podNode.name, argocd, sources, updatedAt: updatedAt() };
+  }
+
   const execSources = view.sources.filter((s): s is ExecSource => s.type === "exec");
   const tasks: Promise<void>[] = [];
   if (execSources.length) {
-    if (!container) {
-      for (const s of execSources) sources[s.name] = { error: "no container matches target.container" };
-    } else if (pod.status?.phase !== "Running") {
-      for (const s of execSources) sources[s.name] = { error: `pod is ${pod.status?.phase ?? "not running"}` };
-    } else {
-      const terminal: TerminalTarget = {
-        appName: target.appName,
-        appNamespace: target.appNamespace,
-        projectName: target.project,
-        namespace: podNode.namespace,
-        pod: podNode.name,
-        container: container.name,
-      };
-      tasks.push(
-        readExecSources(execSources, terminal, resolve, acquire, signal).then((r) => {
-          Object.assign(sources, r);
-        }),
-      );
-    }
+    const terminal: TerminalTarget = {
+      appName: target.appName,
+      appNamespace: target.appNamespace,
+      projectName: target.project,
+      namespace: podNode.namespace,
+      pod: podNode.name,
+      container: container.name,
+    };
+    tasks.push(
+      readExecSources(execSources, terminal, resolve, acquire, signal).then((r) => {
+        Object.assign(sources, r);
+      }),
+    );
   }
   for (const source of view.sources) {
     if (source.type !== "http") continue;

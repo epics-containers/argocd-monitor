@@ -135,11 +135,36 @@ describe("pollTarget", () => {
     expect(r.sources.repos.error).toBe("pod is Pending");
   });
 
+  it("reads no source from a running pod whose container is not ready, but keeps the ArgoCD fields", async () => {
+    const crashing = pod();
+    crashing.status.containerStatuses = [
+      { name: "blueapi", ready: false, restartCount: 7, state: { waiting: { reason: "CrashLoopBackOff" } } },
+    ];
+    vi.mocked(getPodResource).mockResolvedValue(crashing);
+    const view = viewWith({
+      sources: [
+        BLUEAPI_VIEW.sources[0],
+        { name: "info", type: "http", url: "https://{beamline}-blueapi.example.com/info", parser: "json" },
+      ],
+    });
+    const [t] = findTargets(view, [app]);
+    const r = await pollTarget(view, t, acquire);
+    expect(runInTerminal).not.toHaveBeenCalled();
+    expect(fetchHttpSource).not.toHaveBeenCalled();
+    expect(lanes).toEqual(["api", "api"]);
+    expect(r.sources.repos.records).toBeUndefined();
+    expect(r.sources.info.records).toBeUndefined();
+    expect(r.argocd?.status).toBe("CrashLoopBackOff");
+    expect(r.argocd?.restarts).toBe(7);
+  });
+
   it("marks the row unavailable when there is no pod or no permission", async () => {
     const view = viewWith();
     const [t] = findTargets(view, [app]);
     vi.mocked(getResourceTree).mockResolvedValue({ nodes: [tree.nodes[0]] });
     expect((await pollTarget(view, t, acquire)).error).toBe("p47-blueapi has no pod");
+    expect(getPodResource).not.toHaveBeenCalled();
+    expect(runInTerminal).not.toHaveBeenCalled();
     vi.mocked(getResourceTree).mockRejectedValue(new ApiError(403, "denied"));
     expect((await pollTarget(view, t, acquire)).error).toBe("no permission to read the resource tree");
   });

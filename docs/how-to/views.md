@@ -119,8 +119,16 @@ to ArgoCD.
 
 ## Troubleshooting
 
-When a row says **ArgoCD refused the pod terminal (exec may be disabled)**,
-the WebSocket was closed before it opened. Check, in order:
+When a row's source cells stay empty, the view could not read them: the
+workload has no pod, its pod is not running and ready, or the source failed.
+The page shows no error text; click the workload's name to see its pod in
+argocd-monitor, or check the application in ArgoCD. argocd-monitor does not
+open a terminal or send a request to a pod that is not running and ready, so
+the ArgoCD columns (status, restarts) still show while it crash-loops.
+
+When the pod is running and ready but the cells stay empty for an exec source,
+ArgoCD may have refused the pod terminal: the WebSocket was closed before it
+opened. Check, in order:
 
 - **ArgoCD**: `exec.enabled` in `argocd-cm`, and the user's `exec, create`
   permission ({doc}`argocd-rbac`).

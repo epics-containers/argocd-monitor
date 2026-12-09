@@ -96,14 +96,6 @@ function DetailValue({ value }: { value: FieldValue }) {
   return <span className="font-mono text-xs break-all">{String(value)}</span>;
 }
 
-function rowProblems(view: ViewConfig, result?: PollResult): string[] {
-  if (!result) return [];
-  if (result.error) return [`unavailable: ${result.error}`];
-  return view.sources
-    .filter((s) => result.sources[s.name]?.error)
-    .map((s) => `${s.name} unavailable: ${result.sources[s.name].error}`);
-}
-
 function TargetRows({
   view,
   target,
@@ -122,7 +114,6 @@ function TargetRows({
   const [expanded, setExpanded] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const subRows = useMemo(() => buildSubRows(view, target, result), [view, target, result]);
-  const problems = rowProblems(view, result);
   const hasDetails = subRows.some((r) => r.details.length > 0);
   const span = view.columns.length + 2;
 
@@ -182,16 +173,6 @@ function TargetRows({
           </TableCell>
         </TableRow>
       ))}
-      {problems.length > 0 && (
-        <TableRow className="border-t-0 hover:bg-transparent">
-          <TableCell />
-          <TableCell colSpan={span - 1} className="pt-0 text-xs text-destructive">
-            {problems.map((p) => (
-              <div key={p}>{p}</div>
-            ))}
-          </TableCell>
-        </TableRow>
-      )}
       {expanded && (
         <TableRow className="bg-muted/30 hover:bg-muted/30">
           <TableCell />

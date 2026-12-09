@@ -104,9 +104,8 @@ describe("view page", () => {
     expect(within(p47).getByText("b012bbb")).toBeInTheDocument();
     expect(screen.getByText("htss")).toBeInTheDocument();
     expect(screen.getByText("dirty")).toBeInTheDocument();
-    expect(
-      screen.getByText("repos unavailable: your ArgoCD role does not allow exec into this application"),
-    ).toBeInTheDocument();
+    // A row whose sources failed shows no error text: its cells stay empty.
+    expect(screen.queryByText(/unavailable|does not allow exec/)).not.toBeInTheDocument();
 
     fireEvent.click(within(p47).getByRole("button", { name: "Expand" }));
     expect(screen.getByText("https://github.com/x/dodal.git")).toBeInTheDocument();
