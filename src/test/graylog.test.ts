@@ -206,12 +206,13 @@ describe("buildGraylogLinks (i15-1-blueapi)", () => {
       urlTemplate: GRAYLOG_CONFIG.urlTemplate!,
       queryOverrides: [
         { match: "[", query: "ignored: invalid regex" },
-        { match: ".*-blueapi", query: "{podQuery} AND process_name:SpawnPoolWorker*" },
+        { match: "(?<beamline>.*)-blueapi", query: "{podQuery} AND beamline:{beamline} {name} {x}" },
       ],
       nodes: I15_NODES,
     });
     expect(workloads.map((g) => g.links[0].query)).toEqual([
-      "pod_name:/i15-1-blueapi-[0-9]+/ AND process_name:SpawnPoolWorker*",
+      // Unknown placeholders such as {x} are left as written.
+      "pod_name:/i15-1-blueapi-[0-9]+/ AND beamline:i15-1 i15-1-blueapi {x}",
       // The match is anchored, so i15-1-blueapi-oauth2 keeps the default.
       "pod_name:/i15-1-blueapi-oauth2-[a-z0-9]{1,10}-[a-z0-9]{5}/",
     ]);

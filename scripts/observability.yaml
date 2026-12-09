@@ -21,12 +21,13 @@ graylog:
   urlTemplate: https://graylog.diamond.ac.uk/search/68b837590236942c70cfdf96?q={query}&rangetype=relative&from=7200
   podField: pod_name
   # Per-service searches for the services every beamline runs (e.g.
-  # i15-1-blueapi). {podQuery} selects the workload's pods, so the queries
-  # need no beamline or source clause.
+  # i15-1-blueapi). blueapi and the queuing service send their logs straight to
+  # Graylog, so those messages have no pod_name: blueapi's are found by the
+  # beamline field, and the queuing service's by source (the pod name).
   queryOverrides:
-    - match: ".*-blueapi"
-      query: '{podQuery} AND process_name:SpawnPoolWorker* AND NOT facility:opentelemetry.attributes AND NOT file:\/app\/.venv\/lib\/python3.*\/site\-packages\/httpx\/_client.py'
+    - match: "(?<beamline>.*)-blueapi"
+      query: 'beamline:{beamline} AND process_name:SpawnPoolWorker* AND NOT facility:opentelemetry.attributes AND NOT file:\/app\/.venv\/lib\/python3.*\/site\-packages\/httpx\/_client.py'
     - match: ".*-daq-queuing-service"
-      query: '{podQuery} AND NOT message:"GET /*" AND NOT message:"[Queue]: DEBUG:"'
+      query: 'source:{name}* AND NOT message:"GET /*" AND NOT message:"[Queue]: DEBUG:"'
     - match: ".*-daq-config-server"
       query: '{podQuery} AND NOT message:"GET /healthz"'

@@ -5,7 +5,6 @@ import type { ResourceNode } from "@/types/resource";
 
 const DEFAULT_POD_FIELD = "pod_name";
 const QUERY_PLACEHOLDER = "{query}";
-const POD_QUERY_PLACEHOLDER = "{podQuery}";
 
 /** Pod-name suffix each controller appends to the workload name, as a Lucene
  *  regex fragment. Lucene regexes match the whole term, so the pattern must
@@ -62,6 +61,24 @@ function compileOverrides(
     }
   }
   return compiled;
+}
+
+/** The first matching override's query with its placeholders filled in:
+ *  `{podQuery}`, `{name}` (the workload name) and each named capture group of
+ *  `match` (e.g. `{beamline}` for `(?<beamline>.*)-blueapi`). Null when no
+ *  override matches. */
+function overrideQuery(
+  overrides: { re: RegExp; query: string }[],
+  name: string,
+  podQuery: string,
+): string | null {
+  for (const o of overrides) {
+    const m = o.re.exec(name);
+    if (!m) continue;
+    const values: Record<string, string> = { ...m.groups, name, podQuery };
+    return o.query.replace(/\{(\w+)\}/g, (p, k: string) => values[k] ?? p);
+  }
+  return null;
 }
 
 /** Substitute the URL-encoded query into the Graylog URL template. */
@@ -135,8 +152,7 @@ export function buildGraylogLinks({
   const linkFor = (n: ResourceNode): ObservabilityLink | null => {
     const podQuery = graylogPodQuery(n.kind, n.name, field);
     if (!podQuery) return null;
-    const override = overrides.find((o) => o.re.test(n.name));
-    const query = override ? override.query.replaceAll(POD_QUERY_PLACEHOLDER, podQuery) : podQuery;
+    const query = overrideQuery(overrides, n.name, podQuery) ?? podQuery;
     return { kind: "logs", label: "Graylog", url: graylogUrl(urlTemplate, query), query, range };
   };
 

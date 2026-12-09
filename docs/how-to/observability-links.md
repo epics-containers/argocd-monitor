@@ -167,8 +167,12 @@ regular expression. Each entry has two keys:
 
 - `match`: a JavaScript regular expression that must match the whole workload
   name (or the name of a pod with no owner).
-- `query`: the Lucene query to use instead. `{podQuery}` in it is replaced with
-  the query from the table above.
+- `query`: the Lucene query to use instead. These placeholders in it are
+  filled in:
+  - `{podQuery}`: the query from the table above.
+  - `{name}`: the workload name.
+  - `{<group>}`: the text matched by each named group `(?<group>...)` in
+    `match`.
 
 The first matching entry wins. An entry with an invalid regular expression is
 ignored. For example, this applies to the `blueapi` StatefulSet of every
@@ -178,7 +182,18 @@ beamline, but not to `i15-1-blueapi-oauth2`:
 graylog:
   queryOverrides:
     - match: ".*-blueapi"
-      query: '{podQuery} AND process_name:SpawnPoolWorker* AND NOT facility:opentelemetry.attributes'
+      query: '{podQuery} AND NOT facility:opentelemetry.attributes'
+```
+
+Some applications send their logs straight to Graylog instead of writing them
+to the pod's output. Those messages have no pod-name field, so `{podQuery}`
+finds none of them. Select them by a field they do have instead. For example,
+this selects blueapi's messages by beamline, taken from the workload name
+(`i15-1` for `i15-1-blueapi`):
+
+```yaml
+    - match: "(?<beamline>.*)-blueapi"
+      query: 'beamline:{beamline} AND process_name:SpawnPoolWorker*'
 ```
 
 Use single quotes around a query that contains backslashes, so that YAML keeps

@@ -43,7 +43,9 @@ export interface GraylogConfig {
 export interface GraylogQueryOverride {
   /** JavaScript regex that must match the whole workload or bare-pod name. */
   match: string;
-  /** Lucene query. `{podQuery}` is replaced with the default pod-name query. */
+  /** Lucene query. `{podQuery}` is replaced with the default pod-name query,
+   *  `{name}` with the workload name and `{<group>}` with each named capture
+   *  group of `match`. */
   query: string;
 }
 
