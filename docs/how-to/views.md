@@ -117,6 +117,20 @@ To try a view with `just dev`, convert it to JSON (`{"views": [...]}`) and set
 `DEV_VIEWS_JSON` to the file's path. The dev server proxies the pod terminal
 to ArgoCD.
 
+## Troubleshooting
+
+When a row says **ArgoCD refused the pod terminal (exec may be disabled)**,
+the WebSocket was closed before it opened. Check, in order:
+
+- **ArgoCD**: `exec.enabled` in `argocd-cm`, and the user's `exec, create`
+  permission ({doc}`argocd-rbac`).
+- **argocd-monitor's nginx**: it answers `403` to `/terminal` when the
+  browser's `Origin` does not match the `Host` it received, and the browser
+  reports that the same way. If the ArgoCD UI's **Terminal** tab works for the
+  same user and pod but the view does not, check that the ingress and
+  oauth2-proxy pass the original `Host` header through, and look for `403`s
+  on `/terminal` in the nginx log.
+
 (load-and-auditing)=
 ## Load and auditing
 

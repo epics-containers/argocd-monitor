@@ -10,7 +10,8 @@ const NS = "p47-beamline";
 
 async function mockArgocd(page: Page, views: unknown[]) {
   const json = (body: unknown) => ({ contentType: "application/json", body: JSON.stringify(body) });
-  await page.route("**/api/**", (route) => route.fulfill({ status: 404, body: "" }));
+  // Only the app's own /api/ paths: Vite serves source modules under /src/api/.
+  await page.route((url) => url.pathname.startsWith("/api/"), (route) => route.fulfill({ status: 404, body: "" }));
   await page.route("**/api/auth-mode", (route) => route.fulfill(json({ mode: "anonymous" })));
   await page.route("**/api/views-config", (route) => route.fulfill(json({ views })));
   await page.route("**/api/v1/applications?**", (route) => route.fulfill(json(appList)));
@@ -80,7 +81,7 @@ test("a view lists matching workloads with data read through the pod terminal", 
   });
 
   await page.goto("/");
-  await page.getByRole("link", { name: "blueapi" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "blueapi", exact: true }).click();
   await expect(page).toHaveURL(/\/blueapi$/);
 
   const row = page.getByTestId("view-row-p47-blueapi");
