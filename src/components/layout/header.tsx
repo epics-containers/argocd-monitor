@@ -41,9 +41,9 @@ export function Header() {
           className="flex items-center gap-2 hover:opacity-80"
         >
           <Activity className="h-5 w-5 text-primary" />
-          <h1 className="text-lg font-semibold">
+          <h1 className="whitespace-nowrap text-lg font-semibold">
             ArgoCD Monitor{" "}
-            <span className="text-sm font-normal text-muted-foreground">
+            <span className="hidden text-sm font-normal text-muted-foreground sm:inline">
               {(import.meta.env.VITE_APP_VERSION as string) || "dev"}
             </span>
           </h1>
@@ -68,12 +68,12 @@ export function Header() {
         )}
         <div className="ml-auto flex items-center gap-3">
           {(user?.email || user?.username) && (
-            <span className="text-sm text-muted-foreground">
+            <span className="hidden text-sm text-muted-foreground lg:inline">
               {user.email ? (user.username ? `${user.email} (${user.username})` : user.email) : user.username}
             </span>
           )}
           {ip && (
-            <span className="text-sm text-muted-foreground" title="Client IP">
+            <span className="hidden text-sm text-muted-foreground sm:inline" title="Client IP">
               {ip}
             </span>
           )}
