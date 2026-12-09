@@ -1,17 +1,21 @@
 import { useSyncExternalStore } from "react";
-import { useNavigate } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { Moon, Sun, Activity, LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useClientIp } from "@/hooks/use-client-ip";
 import { useTheme } from "@/hooks/use-theme";
+import { useViewsConfig } from "@/hooks/use-views-config";
+import { PATH_RE } from "@/api/views-config";
+import { cn } from "@/lib/utils";
 import { clearStoredToken, subscribeAuthMode, getAuthModeSnapshot } from "@/lib/auth-token";
 
 export function Header() {
   const { user } = useAuth();
   const { ip } = useClientIp();
   const { theme, toggleTheme } = useTheme();
+  const views = useViewsConfig().data?.filter((v) => PATH_RE.test(v.path));
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const authMode = useSyncExternalStore(subscribeAuthMode, getAuthModeSnapshot);
@@ -27,7 +31,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
         <button
           type="button"
           onClick={() => {
@@ -44,7 +48,25 @@ export function Header() {
             </span>
           </h1>
         </button>
-        <div className="flex items-center gap-3">
+        {views && views.length > 0 && (
+          <nav className="flex items-center gap-1">
+            {views.map((v) => (
+              <NavLink
+                key={v.path}
+                to={v.path}
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-md px-3 py-1.5 text-sm hover:bg-muted",
+                    isActive ? "font-medium text-foreground" : "text-muted-foreground",
+                  )
+                }
+              >
+                {v.title}
+              </NavLink>
+            ))}
+          </nav>
+        )}
+        <div className="ml-auto flex items-center gap-3">
           {(user?.email || user?.username) && (
             <span className="text-sm text-muted-foreground">
               {user.email ? (user.username ? `${user.email} (${user.username})` : user.email) : user.username}

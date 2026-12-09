@@ -315,6 +315,10 @@
         "tolerations": {
             "description": "Tolerations for pod scheduling",
             "type": "array"
+        },
+        "views": {
+            "description": "Config-driven pages (views). Each entry has path, title, target, poll, sources and columns. Empty adds no pages",
+            "type": "array"
         }
     },
     "additionalProperties": false

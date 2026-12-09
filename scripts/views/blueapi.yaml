@@ -1,0 +1,38 @@
+# The /blueapi view: every beamline's blueapi and the git state of the repos
+# in its scratch area. Pass with `helm upgrade -f scripts/views/blueapi.yaml`.
+#
+# blueapi has no open endpoint for this yet, so the repos source is `exec`:
+# each poll runs the command below in the blueapi container through ArgoCD's
+# pod terminal, as the signed-in user. Every poll is a pod exec and shows in
+# the ArgoCD and Kubernetes audit logs. Switch it to an `http` source once
+# blueapi serves the scratch git state as JSON.
+views:
+  - path: /blueapi
+    title: blueapi
+    target:
+      kind: StatefulSet
+      workload: "(?<beamline>.*)-blueapi"
+      container: blueapi
+    poll:
+      interval: 5m
+    sources:
+      - name: repos
+        type: exec
+        # {mount:scratch} is the blueapi container's scratch volume mount
+        # (/workspace on most beamlines, /workspaces on some). {git-status}
+        # is the built-in read-only per-repo git snippet for $r.
+        command: "for r in {mount:scratch}/*/; do {git-status}; done"
+        parser: git-status
+        rows: true
+    columns:
+      - {title: Beamline, value: "{beamline}"}
+      - {title: Version, from: argocd, field: image.tag}
+      - {title: Pod, from: argocd, field: status, render: badge}
+      - {title: Restarts, from: argocd, field: restarts}
+      - {title: Repo, from: repos, field: name}
+      - {title: Branch, from: repos, field: branch}
+      - {title: Commit, from: repos, field: commit, render: short-sha}
+      - {title: Committed, from: repos, field: commitDate, render: date}
+      - {title: State, from: repos, field: state, render: badge}
+      - {title: Untracked, from: repos, field: untracked, render: count}
+      - {title: Ahead/behind, from: repos, field: aheadBehind}

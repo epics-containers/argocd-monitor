@@ -2,6 +2,7 @@ import type { GraylogConfig, GraylogQueryOverride } from "@/api/observability-co
 import { isHttpUrl } from "@/lib/grafana";
 import type { ObservabilityLink, LinkGroup } from "@/lib/observability";
 import type { ResourceNode } from "@/types/resource";
+import { fillFromMap, wholeNameRegex } from "@/lib/placeholders";
 
 const DEFAULT_POD_FIELD = "pod_name";
 const QUERY_PLACEHOLDER = "{query}";
@@ -55,7 +56,7 @@ function compileOverrides(
   const compiled: { re: RegExp; query: string }[] = [];
   for (const o of overrides ?? []) {
     try {
-      compiled.push({ re: new RegExp(`^(?:${o.match})$`), query: o.query });
+      compiled.push({ re: wholeNameRegex(o.match), query: o.query });
     } catch {
       console.warn(`Ignoring Graylog query override with invalid regex: ${o.match}`);
     }
@@ -76,7 +77,7 @@ function overrideQuery(
     const m = o.re.exec(name);
     if (!m) continue;
     const values: Record<string, string> = { ...m.groups, name, podQuery };
-    return o.query.replace(/\{(\w+)\}/g, (p, k: string) => values[k] ?? p);
+    return fillFromMap(o.query, values);
   }
   return null;
 }

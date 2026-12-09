@@ -1,0 +1,22 @@
+{
+ "_comment": "stdout messages captured from p47-blueapi-0 through ArgoCD /terminal on 2026-12-09, running wrapExecSources() with the {git-status} snippet over /workspaces",
+ "root": "/workspaces",
+ "chunks": [
+  "export GIT_OPTIONAL_LOCKS=0; printf '@@%s %s\\n' BEGIN repos; ( for r in /workspaces/*/; do [ -e \"$r.git\" ] || continue; printf '@@%s %s\\n' REPO \"$r\"; git -c safe.directory='*' -C \"$r\" status --porcelain=v2 --branch 2>&1; git -c safe.directory='*' -C \"$r\"",
+  " log -1 --format='@@HEAD %H %cI %s' 2>&1; git -c safe.directory='*' -C \"$r\" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'; done ) 2>&1; printf '@@%s %s\\n' END repos; printf '@@%s\\n' DONE; exit\r\n",
+  "\u001b[?2004h\u001b]0;ubuntu@p47-blueapi-0: /app/.venv/lib\u0007ubuntu@p47-blueapi-0:/app/.venv/lib$ ",
+  "export GIT_OPTIONAL_LOCKS=0; printf '@@%s %s\\n' BEGIN repos; ( for r in /workspaces/*/; do [ -e \"$r.git\" ] || continue; printf '@@%s %s\\n' REPO \"$r\"; git -c safe.directory='*' -C \"$r\" status --porcelain=v2 --branch 2>&1; git -c safe.directory='*' -C \"$r\" log -1 --format='@@HEAD %H %cI %s' 2>&1; git -c safe.directory='*' -C \"$r\" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'; done ) 2>&1; printf '@@%s %s\\n' END repos; printf '@@%s\\n' DONE; exit\r\n\u001b[?2004l\r",
+  "@@BEGIN repos\r\n",
+  "@@REPO /workspaces/dodal/\r\n",
+  "# branch.oid b012bbb9d29dc176b287eee4ca3e0d7894a8c839\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n",
+  "@@HEAD b012bbb9d29dc176b287eee4ca3e0d7894a8c839 2026-07-21T14:57:01+01:00 Tighten up I19 Attenuator related definitions (#2125)\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/dodal.git\r\n",
+  "@@REPO /workspaces/htss-rig-bluesky/\r\n",
+  "# branch.oid e45ee73395c48808c6fa411538db6f5fb8b93247\r\n# branch.head main\r\n",
+  "# branch.upstream origin/main\r\n# branch.ab +0 -0\r\n",
+  "@@HEAD e45ee73395c48808c6fa411538db6f5fb8b93247 2026-02-02T06:07:17Z Lock file maintenance (#97)\r\n",
+  "@@REMOTE https://github.com/DiamondLightSource/htss-rig-bluesky.git\r\n",
+  "@@END repos\r\n@@DONE\r\nexit\r\n"
+ ]
+}

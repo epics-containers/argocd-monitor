@@ -23,6 +23,17 @@ jobs:
       - name: Lint chart
         run: helm lint helm/argocd-monitor
 
+      - name: Test the chart's /terminal passes the token to ArgoCD as a cookie
+        run: |
+          helm template test helm/argocd-monitor --show-only templates/configmap.yaml \
+            --set argocd.url=http://127.0.0.1:9000 \
+            | yq '.data["default.conf"]' > "$RUNNER_TEMP/default.conf"
+          docker run -d --name terminal_test --network host \
+            -v "$RUNNER_TEMP/default.conf:/etc/nginx/conf.d/default.conf:ro" nginx:alpine
+          sleep 2
+          docker/test-terminal-proxy.sh http://localhost:8080 || { docker logs terminal_test; exit 1; }
+          docker rm -f terminal_test
+
       - name: Derive version from git tag
         id: version
         run: echo "chart_version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
