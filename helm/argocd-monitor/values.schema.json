@@ -81,7 +81,7 @@
                     "type": "string"
                 },
                 "queryOverrides": {
-                    "description": "Replacement Graylog queries, first match wins. Each entry is {match, query}. match is a JavaScript regex over the whole workload (or bare pod) name, In query, {podQuery} is replaced with the default pod-name query, {name} with the workload name and {<group>} with each named capture group of match",
+                    "description": "Replacement Graylog queries, first match wins. Each entry is {match, query}. match is a JavaScript regex over the whole workload (or bare pod) name. In query, {podQuery} is replaced with the default pod-name query, {name} with the workload (or bare pod) name and {<group>} with each named capture group of match",
                     "type": "array"
                 },
                 "urlTemplate": {
