@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Add a view &#8212; argocd-monitor 1.5.0-beta.1 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f4a142f8" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=c344bd85"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/views';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://epics-containers.github.io/argocd-monitor/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Explanations" href="../explanations.html" />
+    <link rel="prev" title="Add a description to an application" href="application-description.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">argocd-monitor</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="helm-deployment.html">Deploy with Helm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authentication-modes.html">Choose an authentication mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="keycloak-authentication.html">Single sign-on with oauth2-proxy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="argocd-rbac.html">Grant ArgoCD permissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="namespace-auto-filter.html">Set up the namespace auto-filter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="observability-links.html">Observability Links</a></li>
+<li class="toctree-l1"><a class="reference internal" href="stoppable-services.html">Make a service stoppable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="application-description.html">Add a description to an application</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Add a view</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../how-to.html" class="nav-link">How-to Guides</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Add a view</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="add-a-view">
+<h1>Add a view<a class="headerlink" href="#add-a-view" title="Link to this heading">#</a></h1>
+<p>A view is an extra page, with a link in the header, that lists the pods of
+the workloads matching a pattern and shows data read from each pod. The
+view’s path, which pods it shows, where its data comes from and its columns
+are all set in the Helm chart’s <code class="docutils literal notranslate"><span class="pre">views</span></code> value. No code changes are needed.</p>
+<p><a class="reference internal" href="../reference/view-config.html"><span class="doc">View config</span></a> lists every setting. This page walks through
+writing one, using the <code class="docutils literal notranslate"><span class="pre">/blueapi</span></code> view that DLS runs as the example: every
+beamline’s blueapi, and the git state of the repos in its scratch area.</p>
+<p>The chart default is <code class="docutils literal notranslate"><span class="pre">views:</span> <span class="pre">[]</span></code>, which adds no pages and leaves argocd-monitor
+exactly as it was.</p>
+<section id="choose-where-the-data-comes-from">
+<h2>Choose where the data comes from<a class="headerlink" href="#choose-where-the-data-comes-from" title="Link to this heading">#</a></h2>
+<p>Each view reads one or more <strong>sources</strong> per pod. There are two types.</p>
+<section id="http-sources-preferred">
+<h3><code class="docutils literal notranslate"><span class="pre">http</span></code> sources (preferred)<a class="headerlink" href="#http-sources-preferred" title="Link to this heading">#</a></h3>
+<p>The browser fetches a URL, built from the pod’s placeholders, for example
+<code class="docutils literal notranslate"><span class="pre">https://{beamline}-blueapi.example.com/api/scratch_status</span></code>. This is the
+preferred way: it is cheap for the target service, needs no pod exec, and is
+the same for everyone.</p>
+<ul class="simple">
+<li><p>The request is made <strong>by the browser, directly</strong> to the service, without
+cookies or credentials. argocd-monitor does not proxy it.</p></li>
+<li><p>So the endpoint must be readable without signing in, and must send CORS
+headers (<code class="docutils literal notranslate"><span class="pre">Access-Control-Allow-Origin</span></code>) that allow argocd-monitor’s address.
+If it does not, the row shows <code class="docutils literal notranslate"><span class="pre">blocked</span> <span class="pre">by</span> <span class="pre">CORS</span> <span class="pre">or</span> <span class="pre">unreachable</span></code>. The browser
+does not say which of the two it was; its developer console does.</p></li>
+<li><p>The response is parsed with one of the built-in parsers, normally <code class="docutils literal notranslate"><span class="pre">json</span></code>.</p></li>
+</ul>
+</section>
+<section id="exec-sources-fallback">
+<h3><code class="docutils literal notranslate"><span class="pre">exec</span></code> sources (fallback)<a class="headerlink" href="#exec-sources-fallback" title="Link to this heading">#</a></h3>
+<p>When a service has no such endpoint yet, an <code class="docutils literal notranslate"><span class="pre">exec</span></code> source runs a fixed command
+in the pod’s container through ArgoCD’s pod terminal, the same as the
+<strong>Terminal</strong> tab in the ArgoCD UI, and parses what it prints.</p>
+<ul class="simple">
+<li><p>The command comes only from the Helm values. The page never builds or
+edits a command, and nothing a user types is sent to a pod.</p></li>
+<li><p>It runs as the signed-in user, so it works only where that user’s ArgoCD
+role allows <code class="docutils literal notranslate"><span class="pre">exec</span></code> and ArgoCD has the terminal turned on; see
+<a class="reference internal" href="argocd-rbac.html"><span class="doc">Grant ArgoCD permissions</span></a>. Where it is not allowed, the row says why.</p></li>
+<li><p>argocd-monitor wraps the command: it sets <code class="docutils literal notranslate"><span class="pre">GIT_OPTIONAL_LOCKS=0</span></code>, prints
+markers around each source’s output and ends the session with <code class="docutils literal notranslate"><span class="pre">exit</span></code>.
+All of a view’s exec sources for one pod run in one terminal session per
+poll.</p></li>
+<li><p>Every poll is a pod exec, recorded in the audit logs (see
+<a class="reference internal" href="#load-and-auditing">Load and auditing</a>).</p></li>
+</ul>
+<p>Never put secrets in a view’s URLs or commands. The views config is served to
+every browser that opens argocd-monitor, and exec commands are visible to
+anyone who can list processes in the pod.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">exec</span></code> only until the service can serve the data itself, then switch
+the source to <code class="docutils literal notranslate"><span class="pre">http</span></code>. That needs only a values change, not a new
+argocd-monitor release.</p>
+</section>
+</section>
+<section id="write-the-view">
+<h2>Write the view<a class="headerlink" href="#write-the-view" title="Link to this heading">#</a></h2>
+<p>The blueapi view lives in <code class="docutils literal notranslate"><span class="pre">scripts/views/blueapi.yaml</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># The /blueapi view: every beamline&#39;s blueapi and the git state of the repos</span>
+<span class="c1"># in its scratch area. Pass with `helm upgrade -f scripts/views/blueapi.yaml`.</span>
+<span class="c1">#</span>
+<span class="c1"># blueapi has no open endpoint for this yet, so the repos source is `exec`:</span>
+<span class="c1"># each poll runs the command below in the blueapi container through ArgoCD&#39;s</span>
+<span class="c1"># pod terminal, as the signed-in user. Every poll is a pod exec and shows in</span>
+<span class="c1"># the ArgoCD and Kubernetes audit logs. Switch it to an `http` source once</span>
+<span class="c1"># blueapi serves the scratch git state as JSON.</span>
+<span class="nt">views</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/blueapi</span>
+<span class="w">    </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">blueapi</span>
+<span class="w">    </span><span class="nt">target</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StatefulSet</span>
+<span class="w">      </span><span class="nt">workload</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;(?&lt;beamline&gt;.*)-blueapi&quot;</span>
+<span class="w">      </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">blueapi</span>
+<span class="w">    </span><span class="nt">poll</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+<span class="w">    </span><span class="nt">sources</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">repos</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exec</span>
+<span class="w">        </span><span class="c1"># {mount:scratch} is the blueapi container&#39;s scratch volume mount</span>
+<span class="w">        </span><span class="c1"># (/workspace on most beamlines, /workspaces on some). {git-status}</span>
+<span class="w">        </span><span class="c1"># is the built-in read-only per-repo git snippet for $r.</span>
+<span class="w">        </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;for</span><span class="nv"> </span><span class="s">r</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">{mount:scratch}/*/;</span><span class="nv"> </span><span class="s">do</span><span class="nv"> </span><span class="s">{git-status};</span><span class="nv"> </span><span class="s">done&quot;</span>
+<span class="w">        </span><span class="nt">parser</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git-status</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">columns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Beamline</span><span class="p p-Indicator">,</span><span class="nt"> value</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;{beamline}&quot;</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Version</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">argocd</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">image.tag</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Pod</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">argocd</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">status</span><span class="p p-Indicator">,</span><span class="nt"> render</span><span class="p">:</span><span class="w"> </span><span class="nv">badge</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Restarts</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">argocd</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">restarts</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Repo</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">name</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Branch</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">branch</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Commit</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">commit</span><span class="p p-Indicator">,</span><span class="nt"> render</span><span class="p">:</span><span class="w"> </span><span class="nv">short-sha</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Committed</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">commitDate</span><span class="p p-Indicator">,</span><span class="nt"> render</span><span class="p">:</span><span class="w"> </span><span class="nv">date</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">State</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">state</span><span class="p p-Indicator">,</span><span class="nt"> render</span><span class="p">:</span><span class="w"> </span><span class="nv">badge</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Untracked</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">untracked</span><span class="p p-Indicator">,</span><span class="nt"> render</span><span class="p">:</span><span class="w"> </span><span class="nv">count</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Ahead/behind</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">repos</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">aheadBehind</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<p>Taking it a part at a time:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">path</span></code> and <code class="docutils literal notranslate"><span class="pre">title</span></code></strong>: the page is at <code class="docutils literal notranslate"><span class="pre">/blueapi</span></code>, and the header link
+says <code class="docutils literal notranslate"><span class="pre">blueapi</span></code>.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">target</span></code></strong> picks the rows. Every workload of kind <code class="docutils literal notranslate"><span class="pre">StatefulSet</span></code>, in any
+Application the user can see, whose whole name matches
+<code class="docutils literal notranslate"><span class="pre">(?&lt;beamline&gt;.*)-blueapi</span></code>, becomes a row. The named group <code class="docutils literal notranslate"><span class="pre">beamline</span></code> becomes
+the <code class="docutils literal notranslate"><span class="pre">{beamline}</span></code> placeholder (<code class="docutils literal notranslate"><span class="pre">i15-1</span></code> for <code class="docutils literal notranslate"><span class="pre">i15-1-blueapi</span></code>). The view reads
+the workload’s first pod, and the container whose name matches <code class="docutils literal notranslate"><span class="pre">blueapi</span></code>.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">sources</span></code></strong>: one <code class="docutils literal notranslate"><span class="pre">exec</span></code> source called <code class="docutils literal notranslate"><span class="pre">repos</span></code>. <code class="docutils literal notranslate"><span class="pre">{mount:scratch}</span></code> is
+replaced with the mount path of the container’s first volume mount whose
+name contains <code class="docutils literal notranslate"><span class="pre">scratch</span></code>, read from the live pod (<code class="docutils literal notranslate"><span class="pre">/workspace</span></code> on most
+beamlines, <code class="docutils literal notranslate"><span class="pre">/workspaces</span></code> on some). <code class="docutils literal notranslate"><span class="pre">{git-status}</span></code> is a built-in read-only
+snippet that prints the git state of the repo in <code class="docutils literal notranslate"><span class="pre">$r</span></code>; the <code class="docutils literal notranslate"><span class="pre">git-status</span></code>
+parser reads it. <code class="docutils literal notranslate"><span class="pre">rows:</span> <span class="pre">true</span></code> makes each repo a sub-row of the pod’s row.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">columns</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">Beamline</span></code> is a template; <code class="docutils literal notranslate"><span class="pre">Version</span></code>, <code class="docutils literal notranslate"><span class="pre">Pod</span></code> and <code class="docutils literal notranslate"><span class="pre">Restarts</span></code>
+come from ArgoCD (<code class="docutils literal notranslate"><span class="pre">from:</span> <span class="pre">argocd</span></code>); the rest are fields of each <code class="docutils literal notranslate"><span class="pre">repos</span></code>
+record. Clicking the arrow at the start of a row shows the fields no column
+shows, here the changed and untracked files, the commit subject and the
+remote.</p></li>
+</ul>
+<p>Once blueapi serves its scratch git state as JSON, the source becomes:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="nt">sources</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">repos</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http</span>
+<span class="w">        </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://{beamline}-blueapi.diamond.ac.uk/api/v1/scratch_status&quot;</span>
+<span class="w">        </span><span class="nt">parser</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">json</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+</div>
+<p>The columns stay the same as long as the JSON uses the same field names.</p>
+</section>
+<section id="deploy-it">
+<h2>Deploy it<a class="headerlink" href="#deploy-it" title="Link to this heading">#</a></h2>
+<p>Pass the file to Helm with <code class="docutils literal notranslate"><span class="pre">-f</span></code>, as the other values files:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>helm<span class="w"> </span>upgrade<span class="w"> </span>--install<span class="w"> </span>argocd-monitor<span class="w"> </span>oci://ghcr.io/epics-containers/charts/argocd-monitor<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span>scripts/views/blueapi.yaml<span class="w"> </span>...
+</pre></div>
+</div>
+<p>argocd-monitor checks the view when the page loads. If anything is wrong, for
+example an unknown source type or a column naming a source that does not
+exist, the view’s page shows a banner listing the problems. Other views and
+pages keep working.</p>
+<p>To try a view with <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">dev</span></code>, convert it to JSON (<code class="docutils literal notranslate"><span class="pre">{&quot;views&quot;:</span> <span class="pre">[...]}</span></code>) and set
+<code class="docutils literal notranslate"><span class="pre">DEV_VIEWS_JSON</span></code> to the file’s path. The dev server proxies the pod terminal
+to ArgoCD.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h2>
+<p>When a row says <strong>ArgoCD refused the pod terminal (exec may be disabled)</strong>,
+the WebSocket was closed before it opened. Check, in order:</p>
+<ul class="simple">
+<li><p><strong>ArgoCD</strong>: <code class="docutils literal notranslate"><span class="pre">exec.enabled</span></code> in <code class="docutils literal notranslate"><span class="pre">argocd-cm</span></code>, and the user’s <code class="docutils literal notranslate"><span class="pre">exec,</span> <span class="pre">create</span></code>
+permission (<a class="reference internal" href="argocd-rbac.html"><span class="doc">Grant ArgoCD permissions</span></a>).</p></li>
+<li><p><strong>argocd-monitor’s nginx</strong>: it answers <code class="docutils literal notranslate"><span class="pre">403</span></code> to <code class="docutils literal notranslate"><span class="pre">/terminal</span></code> when the
+browser’s <code class="docutils literal notranslate"><span class="pre">Origin</span></code> does not match the <code class="docutils literal notranslate"><span class="pre">Host</span></code> it received, and the browser
+reports that the same way. If the ArgoCD UI’s <strong>Terminal</strong> tab works for the
+same user and pod but the view does not, check that the ingress and
+oauth2-proxy pass the original <code class="docutils literal notranslate"><span class="pre">Host</span></code> header through, and look for <code class="docutils literal notranslate"><span class="pre">403</span></code>s
+on <code class="docutils literal notranslate"><span class="pre">/terminal</span></code> in the nginx log.</p></li>
+</ul>
+</section>
+<section id="load-and-auditing">
+<span id="id1"></span><h2>Load and auditing<a class="headerlink" href="#load-and-auditing" title="Link to this heading">#</a></h2>
+<p>Polling limits are fixed in the code, so no config mistake can flood the pods:</p>
+<ul class="simple">
+<li><p>each row is polled every <code class="docutils literal notranslate"><span class="pre">poll.interval</span></code> (5 minutes by default), and never
+more often than every 2 minutes;</p></li>
+<li><p>only rows on screen are polled, and nothing is polled while the browser tab
+is hidden;</p></li>
+<li><p>at most 4 terminal sessions, 8 HTTP requests and 8 ArgoCD API calls run at
+once from one tab;</p></li>
+<li><p>the refresh button of a row works at most once every 30 seconds.</p></li>
+</ul>
+<p>Each open tab still polls on its own. With an <code class="docutils literal notranslate"><span class="pre">exec</span></code> source, every poll from
+every tab is a pod exec. ArgoCD runs the exec with its own credentials, so the
+Kubernetes audit log most likely attributes it to the <code class="docutils literal notranslate"><span class="pre">argocd-server</span></code> service
+account, not to the person. ArgoCD’s server logs record which user opened
+each terminal session. Tell whoever watches those logs before deploying an
+exec view.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="application-description.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Add a description to an application</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../explanations.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Explanations</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-where-the-data-comes-from">Choose where the data comes from</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#http-sources-preferred"><code class="docutils literal notranslate"><span class="pre">http</span></code> sources (preferred)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#exec-sources-fallback"><code class="docutils literal notranslate"><span class="pre">exec</span></code> sources (fallback)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#write-the-view">Write the view</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deploy-it">Deploy it</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting">Troubleshooting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#load-and-auditing">Load and auditing</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/epics-containers/argocd-monitor/edit/main/docs/how-to/views.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/how-to/views.md.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
