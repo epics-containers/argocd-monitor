@@ -35,10 +35,12 @@ just e2e           # Playwright end-to-end smoke tests
 `just test` prints a coverage table showing which source files are tested
 and which lines are missed.
 
-`just e2e` is not part of `just check` and does not run in CI. It
-installs Chromium and its system libraries first (a large download on the
-first run), then runs the tests in `e2e/`. Playwright starts its own dev
-server on port 5173, or reuses one that is already running there.
+`just e2e` is not part of `just check`; CI runs the same tests in a
+separate `e2e` job. It installs Chromium and its system libraries first
+(a large download on the first run), then runs the tests in `e2e/`. It
+skips the install when `PLAYWRIGHT_BROWSERS_PATH` is set, for
+environments with browsers already installed there. Playwright starts its
+own dev server on port 5173, or reuses one that is already running there.
 
 ## Pre-commit hooks
 
