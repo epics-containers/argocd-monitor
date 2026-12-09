@@ -38,7 +38,7 @@ export function wideApplications(count = 60) {
 }
 
 /** Serve a mocked ArgoCD API: anonymous auth and a wide application list. */
-export async function mockApi(page: Page, apps = wideApplications()) {
+export async function mockApi(page: Page, apps: unknown[] = wideApplications()) {
   const api = (path: string) => (url: URL) => url.pathname === path;
   // Match on pathname: a "**/api/**" glob would also catch Vite's /src/api/*.ts.
   await page.route(

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { BLUEAPI_VIEW } from "../src/test/fixtures/blueapi-view";
+import { mockApi } from "./mock-api";
 import p47 from "../src/test/fixtures/terminal-p47.json" with { type: "json" };
 
 // A /blueapi view against a mocked ArgoCD: the applications list, the
@@ -9,16 +10,18 @@ import p47 from "../src/test/fixtures/terminal-p47.json" with { type: "json" };
 const NS = "p47-beamline";
 
 async function mockArgocd(page: Page, views: unknown[]) {
-  const json = (body: unknown) => ({ contentType: "application/json", body: JSON.stringify(body) });
-  // Only the app's own /api/ paths: Vite serves source modules under /src/api/.
-  await page.route((url) => url.pathname.startsWith("/api/"), (route) => route.fulfill({ status: 404, body: "" }));
-  await page.route("**/api/auth-mode", (route) => route.fulfill(json({ mode: "anonymous" })));
-  await page.route("**/api/views-config", (route) => route.fulfill(json({ views })));
-  await page.route("**/api/v1/applications?**", (route) => route.fulfill(json(appList)));
-  await page.route("**/api/v1/applications", (route) => route.fulfill(json(appList)));
-  await page.route("**/api/v1/applications/p47-blueapi/resource-tree?**", (route) => route.fulfill(json(tree)));
-  await page.route("**/api/v1/applications/p47-blueapi/resource?**", (route) =>
-    route.fulfill(json({ manifest: JSON.stringify(pod) })),
+  await mockApi(page, appList.items);
+  await page.route(
+    (url) => url.pathname === "/api/views-config",
+    (route) => route.fulfill({ json: { views } }),
+  );
+  await page.route(
+    (url) => url.pathname === "/api/v1/applications/p47-blueapi/resource-tree",
+    (route) => route.fulfill({ json: tree }),
+  );
+  await page.route(
+    (url) => url.pathname === "/api/v1/applications/p47-blueapi/resource",
+    (route) => route.fulfill({ json: { manifest: JSON.stringify(pod) } }),
   );
 }
 
