@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
+  GIT_STATUS_SNIPPET,
   isComplete,
   parseGitStatus,
   parseSourceOutput,
   splitExecOutputs,
   stripTerminal,
+  stripUserinfo,
   wrapExecSources,
 } from "@/lib/view-sources";
 import i151 from "./fixtures/terminal-i15-1.json";
@@ -30,7 +32,7 @@ describe("wrapExecSources", () => {
 
   it("puts each source between its own markers, then DONE and exit", () => {
     expect(cmd).toBe(
-      "export GIT_OPTIONAL_LOCKS=0; " +
+      "unset HISTFILE; export GIT_OPTIONAL_LOCKS=0; " +
         "printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do {x}; done ) 2>&1; printf '@@%s %s\\n' END repos; " +
         "printf '@@%s %s\\n' BEGIN uptime; ( cat /proc/uptime ) 2>&1; printf '@@%s %s\\n' END uptime; " +
         "printf '@@%s\\n' DONE; exit\n",
@@ -40,6 +42,12 @@ describe("wrapExecSources", () => {
   it("never contains a marker literally, so the terminal echo cannot match", () => {
     expect(cmd).not.toMatch(/@@(BEGIN|END|DONE)/);
     expect(isComplete(cmd)).toBe(false);
+  });
+
+  it("disables fsmonitor hooks in every git call of the snippet", () => {
+    const calls = GIT_STATUS_SNIPPET.match(/\bgit -c/g) ?? [];
+    expect(calls).toHaveLength(3);
+    expect(GIT_STATUS_SNIPPET.match(/-c core\.fsmonitor=false -C/g)).toHaveLength(3);
   });
 });
 
@@ -193,6 +201,38 @@ describe("git-status parser edge cases", () => {
       "git config --global --add safe.directory /workspace/dodal",
     ]);
     expect(ok.state).toBe("clean");
+  });
+
+  it("an upstream branch that was deleted, and an unmerged file", () => {
+    const [r] = reposOf(
+      session([
+        "@@REPO /workspace/r/",
+        "# branch.oid 0a425b718372661d89f3b1e35d100ee531173a5e",
+        "# branch.head feature",
+        "# branch.upstream origin/feature",
+        "u UU N... 100644 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 3333333333333333333333333333333333333333 src/conflicted file.py",
+      ]),
+    );
+    expect(r).toMatchObject({
+      upstream: "origin/feature",
+      aheadBehind: "upstream gone",
+      changed: ["src/conflicted file.py"],
+      state: "dirty",
+    });
+  });
+
+  it("drops credentials from the remote URL", () => {
+    const [r] = reposOf(
+      session([
+        "@@REPO /workspace/r/",
+        "# branch.oid 0a425b718372661d89f3b1e35d100ee531173a5e",
+        "# branch.head main",
+        "@@REMOTE https://someone:ghp_secret@github.com/org/repo.git",
+      ]),
+    );
+    expect(r.remote).toBe("https://github.com/org/repo.git");
+    expect(stripUserinfo("ssh://git@github.com/org/repo.git")).toBe("ssh://github.com/org/repo.git");
+    expect(stripUserinfo("git@github.com:org/repo.git")).toBe("git@github.com:org/repo.git");
   });
 
   it("no repos in the scratch area", () => {

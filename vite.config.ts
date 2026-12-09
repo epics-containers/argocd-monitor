@@ -57,8 +57,21 @@ export default defineConfig(({ mode }) => {
           }
         }
         proxy.on('proxyReq', setHeaders);
-        // The pod terminal (/terminal) is a WebSocket.
-        proxy.on('proxyReqWs', setHeaders);
+        // The pod terminal (/terminal) is a WebSocket. Refuse upgrades from
+        // pages on other origins (cross-site WebSocket hijacking).
+        proxy.on('proxyReqWs', (proxyReq: any, req: any, socket: any) => {
+          let originHost = ''
+          try {
+            originHost = new URL(String(req.headers.origin ?? '')).host
+          } catch {
+            // no or malformed Origin
+          }
+          if (!originHost || originHost !== req.headers.host) {
+            socket.destroy()
+            return
+          }
+          setHeaders(proxyReq, req)
+        });
         proxy.on('error', (err: any) => {
           console.error('[proxy error]', err.message);
         });

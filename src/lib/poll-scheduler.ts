@@ -3,19 +3,21 @@
 // - each key is polled at most every `intervalMs`, never faster than 2 minutes;
 // - only keys whose rows are on screen are polled;
 // - nothing starts while the browser tab is hidden;
-// - at most 4 exec (terminal) sessions and 8 HTTP requests run at once;
+// - at most 4 exec (terminal) sessions, 8 HTTP requests and 8 ArgoCD API
+//   calls run at once;
 // - a manual refresh of one key is allowed once per 30 seconds.
 
 import { POLL_FLOOR_MS } from "@/api/views-config";
 
-export const MAX_CONCURRENT = { exec: 4, http: 8 } as const;
+export const MAX_CONCURRENT = { exec: 4, http: 8, api: 8 } as const;
 export const MANUAL_COOLDOWN_MS = 30_000;
 
 export type Lane = keyof typeof MAX_CONCURRENT;
 export type Acquire = (lane: Lane) => Promise<() => void>;
 
 /** Runs one poll of `key`. It must call `acquire(lane)` before each exec
- *  session or HTTP request and the returned release function afterwards. */
+ *  session, HTTP request or ArgoCD API call, and the returned release
+ *  function afterwards. */
 export type PollFn = (key: string, acquire: Acquire) => Promise<void>;
 
 /** A counting semaphore that grants nothing while paused. */
@@ -78,6 +80,7 @@ export class PollScheduler {
     this.limiters = {
       exec: new Limiter(MAX_CONCURRENT.exec, isPaused),
       http: new Limiter(MAX_CONCURRENT.http, isPaused),
+      api: new Limiter(MAX_CONCURRENT.api, isPaused),
     };
   }
 
@@ -98,8 +101,7 @@ export class PollScheduler {
   setPaused(paused: boolean) {
     this.paused = paused;
     if (!paused) {
-      this.limiters.exec.pump();
-      this.limiters.http.pump();
+      for (const l of Object.values(this.limiters)) l.pump();
     }
     this.check();
   }

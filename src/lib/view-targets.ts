@@ -79,16 +79,23 @@ export function placeholderResolver(
   };
 }
 
-/** Mount paths are spliced into shell commands; allow only plain paths. */
+// Placeholder values are spliced into shell commands and URLs, and some come
+// from cluster data (workload names, mount paths). Allow only plain values.
 const SAFE_PATH = /^\/[\w./-]*$/;
+const SAFE_VALUE = /^[\w.-]+$/;
+
+function isSafe(key: string, value: string): boolean {
+  if (key === "git-status") return true; // the built-in snippet
+  return key.startsWith("mount:") ? SAFE_PATH.test(value) : SAFE_VALUE.test(value);
+}
 
 /** Fill a command or URL; throws naming the placeholders that did not
- *  resolve, so the source is reported unavailable and nothing is run. */
+ *  resolve, or resolved to anything but a plain value, so the source is
+ *  reported unavailable and nothing is run. */
 export function resolveTemplate(template: string, resolve: (key: string) => string | undefined): string {
   const { text, missing } = fillPlaceholders(template, (key) => {
     const v = resolve(key);
-    if (v !== undefined && key.startsWith("mount:") && !SAFE_PATH.test(v)) return undefined;
-    return v;
+    return v !== undefined && isSafe(key, v) ? v : undefined;
   });
   if (missing.length) {
     throw new Error(`unresolved placeholder ${missing.map((k) => `{${k}}`).join(", ")}`);

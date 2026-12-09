@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -122,5 +122,50 @@ describe("view page", () => {
     fireEvent.click(button);
     expect(pollTarget).toHaveBeenCalledTimes(1);
     expect(button).toHaveAttribute("title", expect.stringMatching(/^Refreshed recently: try again in \d+ s$/));
+  });
+
+  it("keeps polling a pod while any of its sub-rows is on screen", async () => {
+    let report: (entries: { target: Element; isIntersecting: boolean }[]) => void = () => {};
+    const observed: Element[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: typeof report) {
+          report = cb;
+        }
+        observe(el: Element) {
+          observed.push(el);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    try {
+      mockViews([BLUEAPI_VIEW]);
+      vi.mocked(pollTarget).mockResolvedValue({
+        sources: { repos: { records: [{ name: "a" }, { name: "b" }, { name: "c" }] } },
+        updatedAt: 0,
+      });
+      renderAt("/blueapi?ns=p47-beamline");
+      // Nothing is on screen yet, so nothing is polled.
+      await new Promise((r) => setTimeout(r, 0));
+      expect(pollTarget).not.toHaveBeenCalled();
+      // The pod's only row comes on screen: polled, and it grows sub-rows.
+      act(() => report([{ target: observed[0], isIntersecting: true }]));
+      await waitFor(() => expect(screen.getByText("c")).toBeInTheDocument());
+      expect(observed.length).toBe(3);
+      // Scrolled so only the last sub-row shows: the pod is still on screen.
+      act(() =>
+        report([
+          { target: observed[0], isIntersecting: false },
+          { target: observed[2], isIntersecting: true },
+        ]),
+      );
+      expect(pollTarget).toHaveBeenCalledTimes(1);
+      const refresh = screen.getByRole("button", { name: "Refresh p47-blueapi" });
+      expect(refresh).not.toBeDisabled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

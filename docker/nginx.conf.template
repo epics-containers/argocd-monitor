@@ -7,6 +7,15 @@ map $http_authorization $argocd_terminal_cookie {
     default $http_cookie;
 }
 
+# Reject cross-origin WebSocket upgrades to /terminal (cross-site WebSocket
+# hijacking): every *.diamond.ac.uk page is same-site, so the session cookie
+# would ride a WebSocket opened by another site's page. The Origin's host:port
+# must equal the Host the browser asked for.
+map "$http_origin|$http_host" $terminal_origin_ok {
+    "~^https?://([^/|]+)\|\1$" 1;
+    default 0;
+}
+
 server {
     listen 8080;
     root /usr/share/nginx/html;
@@ -79,7 +88,10 @@ server {
 
     # ArgoCD pod terminal (exec) WebSocket, used by views that read state
     # from a pod. Must be above the SPA fallback.
-    location /terminal {
+    location = /terminal {
+        if ($terminal_origin_ok = 0) {
+            return 403;
+        }
         proxy_pass $argocd_url;
         proxy_ssl_verify off;
         proxy_ssl_server_name on;

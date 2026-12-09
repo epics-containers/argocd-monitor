@@ -46,8 +46,12 @@ in the pod's container through ArgoCD's pod terminal, the same as the
   markers around each source's output and ends the session with `exit`.
   All of a view's exec sources for one pod run in one terminal session per
   poll.
-- Every poll is a pod exec. Each one is recorded in ArgoCD's and Kubernetes'
-  audit logs (see [Load and auditing](#load-and-auditing)).
+- Every poll is a pod exec, recorded in the audit logs (see
+  [Load and auditing](#load-and-auditing)).
+
+Never put secrets in a view's URLs or commands. The views config is served to
+every browser that opens argocd-monitor, and exec commands are visible to
+anyone who can list processes in the pod.
 
 Use `exec` only until the service can serve the data itself, then switch
 the source to `http`. That needs only a values change, not a new
@@ -122,9 +126,13 @@ Polling limits are fixed in the code, so no config mistake can flood the pods:
   more often than every 2 minutes;
 - only rows on screen are polled, and nothing is polled while the browser tab
   is hidden;
-- at most 4 terminal sessions and 8 HTTP requests run at once from one tab;
+- at most 4 terminal sessions, 8 HTTP requests and 8 ArgoCD API calls run at
+  once from one tab;
 - the refresh button of a row works at most once every 30 seconds.
 
 Each open tab still polls on its own. With an `exec` source, every poll from
-every tab is a pod exec by that user, recorded in ArgoCD's and Kubernetes'
-audit logs. Tell whoever watches those logs before deploying an exec view.
+every tab is a pod exec. ArgoCD runs the exec with its own credentials, so the
+Kubernetes audit log most likely attributes it to the `argocd-server` service
+account, not to the person. ArgoCD's server logs record which user opened
+each terminal session. Tell whoever watches those logs before deploying an
+exec view.

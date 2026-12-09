@@ -44,9 +44,30 @@ check() {
     fi
 }
 
-ws=(-H "Connection: Upgrade" -H "Upgrade: websocket")
+# The browser's Origin for a page served by this nginx.
+origin="${nginx_url%/}"
+ws=(-H "Connection: Upgrade" -H "Upgrade: websocket" -H "Origin: $origin")
 check "bearer header becomes the cookie" "argocd.token=abc.def" \
     "${ws[@]}" -H "Authorization: Bearer abc.def" -H "Cookie: _oauth2_proxy=x"
 check "cookies pass through without a header" "argocd.token=xyz; other=1" \
     "${ws[@]}" -H "Cookie: argocd.token=xyz; other=1"
+
+# Cross-site WebSocket hijacking: a page on another origin must be refused.
+status() {
+    local name="$1" want="$2"
+    shift 2
+    local got
+    got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@" "$nginx_url/terminal?pod=p-0&container=c")
+    if [ "$got" = "$want" ]; then
+        echo "ok: $name"
+    else
+        echo "FAIL: $name: HTTP $got, want $want"
+        fail=1
+    fi
+}
+status "foreign Origin is refused" 403 \
+    -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Origin: https://evil.example.com" \
+    -H "Authorization: Bearer abc.def"
+status "missing Origin is refused" 403 -H "Authorization: Bearer abc.def"
+status "same Origin passes" 200 "${ws[@]}" -H "Authorization: Bearer abc.def"
 exit $fail

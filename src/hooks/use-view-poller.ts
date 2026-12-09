@@ -5,8 +5,9 @@ import { PollScheduler } from "@/lib/poll-scheduler";
 import type { ViewTarget } from "@/lib/view-targets";
 
 /**
- * Poll a view's rows under the PollScheduler's limits. Rows report whether
- * they are on screen through `rowRef(key)`; the tab's visibility pauses
+ * Poll a view's rows under the PollScheduler's limits. Every table row of a
+ * pod (its sub-rows too) takes `rowRef(key)`, and the pod counts as on screen
+ * while any of them is; the tab's visibility pauses
  * polling. Results survive re-polls, so a row keeps its last data while a
  * new poll runs.
  */
@@ -19,9 +20,18 @@ export function useViewPoller(view: ViewConfig, targets: ViewTarget[]) {
   const schedulerRef = useRef<PollScheduler | null>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const elements = useRef(new Map<Element, string>());
+  const onScreen = useRef(new Set<Element>());
+
+  /** Tell the scheduler whether any element of `key` is on screen. */
+  const report = useCallback((key: string) => {
+    let visible = false;
+    for (const [el, k] of elements.current) if (k === key && onScreen.current.has(el)) visible = true;
+    schedulerRef.current?.setVisible(key, visible);
+  }, []);
 
   useEffect(() => {
     const abort = new AbortController();
+    const screen = onScreen.current;
     const mark = (key: string, on: boolean) =>
       setRunning((prev) => {
         const next = new Set(prev);
@@ -52,15 +62,22 @@ export function useViewPoller(view: ViewConfig, targets: ViewTarget[]) {
     let observer: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined") {
       observer = new IntersectionObserver((entries) => {
+        const keys = new Set<string>();
         for (const e of entries) {
+          if (e.isIntersecting) onScreen.current.add(e.target);
+          else onScreen.current.delete(e.target);
           const key = elements.current.get(e.target);
-          if (key) scheduler.setVisible(key, e.isIntersecting);
+          if (key) keys.add(key);
         }
+        keys.forEach(report);
       });
       for (const el of elements.current.keys()) observer.observe(el);
     } else {
       // No IntersectionObserver (old browsers, tests): every row counts as visible.
-      for (const key of elements.current.values()) scheduler.setVisible(key, true);
+      for (const [el, key] of elements.current) {
+        onScreen.current.add(el);
+        scheduler.setVisible(key, true);
+      }
     }
     observerRef.current = observer;
 
@@ -69,34 +86,39 @@ export function useViewPoller(view: ViewConfig, targets: ViewTarget[]) {
       scheduler.dispose();
       observer?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      screen.clear();
       schedulerRef.current = null;
       observerRef.current = null;
       setRunning(new Set());
     };
-  }, [view]);
+  }, [view, report]);
 
-  // Stable ref callbacks, one per row key.
-  const refs = useRef(new Map<string, (el: Element | null) => void>());
-  const rowRef = useCallback((key: string) => {
-    let cb = refs.current.get(key);
-    if (!cb) {
-      let current: Element | null = null;
-      cb = (el: Element | null) => {
-        if (current) {
-          elements.current.delete(current);
-          observerRef.current?.unobserve(current);
-          schedulerRef.current?.setVisible(key, false);
-        }
-        current = el;
-        if (!el) return;
-        elements.current.set(el, key);
-        if (observerRef.current) observerRef.current.observe(el);
-        else if (typeof IntersectionObserver === "undefined") schedulerRef.current?.setVisible(key, true);
-      };
-      refs.current.set(key, cb);
-    }
-    return cb;
-  }, []);
+  // Stable ref callbacks, one per pod key, shared by all of the pod's rows.
+  // Each returns a cleanup (React 19), so one callback can track many rows.
+  const refs = useRef(new Map<string, (el: Element | null) => (() => void) | undefined>());
+  const rowRef = useCallback(
+    (key: string) => {
+      let cb = refs.current.get(key);
+      if (!cb) {
+        cb = (el: Element | null) => {
+          if (!el) return undefined;
+          elements.current.set(el, key);
+          if (observerRef.current) observerRef.current.observe(el);
+          else if (typeof IntersectionObserver === "undefined") onScreen.current.add(el);
+          report(key);
+          return () => {
+            elements.current.delete(el);
+            onScreen.current.delete(el);
+            observerRef.current?.unobserve(el);
+            report(key);
+          };
+        };
+        refs.current.set(key, cb);
+      }
+      return cb;
+    },
+    [report],
+  );
 
   /** Manual refresh; false when refused (within 30 s of the last poll). */
   const refresh = useCallback((key: string) => schedulerRef.current?.refresh(key) ?? false, []);

@@ -47,6 +47,8 @@ describe("validateView", () => {
   it.each([
     ["bad path", { path: "blueapi" }, /path must look like/],
     ["reserved path", { path: "/apps" }, /used by argocd-monitor/],
+    ["the terminal path", { path: "/terminal" }, /used by argocd-monitor/],
+    ["the oauth2 path", { path: "/oauth2" }, /used by argocd-monitor/],
     ["missing workload", { target: {} }, /target.workload is required/],
     ["bad regex", { target: { workload: "(" } }, /not a valid regex/],
     ["bad interval", { poll: { interval: "soon" } }, /poll.interval/],

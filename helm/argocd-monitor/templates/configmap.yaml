@@ -36,7 +36,17 @@ data:
         {{- end }}
     }
   {{- end }}
+  {{- /* Views with exec sources need the /terminal proxy; without them it is left out. */}}
+  {{- $execViews := false }}
+  {{- range .Values.views }}
+  {{- range (get (. | default dict) "sources" | default list) }}
+  {{- if eq (toString (get (. | default dict) "type")) "exec" }}
+  {{- $execViews = true }}
+  {{- end }}
+  {{- end }}
+  {{- end }}
   default.conf: |
+    {{- if $execViews }}
     # ArgoCD's pod terminal (/terminal) accepts the token only as the argocd.token
     # cookie. Behind an auth proxy that sends "Authorization: Bearer <token>", build
     # that cookie from the header. Without the header, pass the browser's own
@@ -45,6 +55,16 @@ data:
         "~*^Bearer\s+(\S+)$" "argocd.token=$1";
         default $http_cookie;
     }
+
+    # Reject cross-origin WebSocket upgrades to /terminal (cross-site WebSocket
+    # hijacking): every *.diamond.ac.uk page is same-site, so the session cookie
+    # would ride a WebSocket opened by another site's page. The Origin's host:port
+    # must equal the Host the browser asked for.
+    map "$http_origin|$http_host" $terminal_origin_ok {
+        "~^https?://([^/|]+)\|\1$" 1;
+        default 0;
+    }
+    {{- end }}
 
     server {
         listen 8080;
@@ -158,9 +178,13 @@ data:
             proxy_cache off;
         }
 
+        {{- if $execViews }}
         # ArgoCD pod terminal (exec) WebSocket, used by views that read state
         # from a pod. The Cookie comes from $argocd_terminal_cookie above.
-        location /terminal {
+        location = /terminal {
+            if ($terminal_origin_ok = 0) {
+                return 403;
+            }
             proxy_pass {{ .Values.argocd.url }};
             proxy_ssl_verify off;
             proxy_ssl_server_name on;
@@ -172,6 +196,7 @@ data:
             proxy_buffering off;
             proxy_read_timeout 300s;
         }
+        {{- end }}
 
         location /login {
             proxy_pass {{ .Values.argocd.url }}/login;

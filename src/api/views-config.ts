@@ -64,7 +64,8 @@ export interface ViewEntry {
 /** A view path: one lower-case segment. Only these get a route and a link. */
 export const PATH_RE = /^\/[a-z0-9][a-z0-9-]*$/;
 const NAME_RE = /^[a-z][a-z0-9-]*$/;
-const RESERVED_PATHS = new Set(["/apps"]);
+// Paths argocd-monitor, nginx or oauth2-proxy already use.
+const RESERVED_PATHS = new Set(["/apps", "/api", "/auth", "/login", "/terminal", "/healthz", "/oauth2"]);
 
 const obj = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
