@@ -64,9 +64,9 @@ function compileOverrides(
 }
 
 /** The first matching override's query with its placeholders filled in:
- *  `{podQuery}`, `{name}` (the workload name) and each named capture group of
- *  `match` (e.g. `{beamline}` for `(?<beamline>.*)-blueapi`). Null when no
- *  override matches. */
+ *  `{podQuery}`, `{name}` (the workload or bare pod name) and each named
+ *  capture group of `match` (e.g. `{beamline}` for `(?<beamline>.*)-blueapi`).
+ *  Null when no override matches. */
 function overrideQuery(
   overrides: { re: RegExp; query: string }[],
   name: string,
