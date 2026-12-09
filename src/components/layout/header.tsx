@@ -26,8 +26,8 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
+    <header className="sticky top-0 z-50 col-span-full grid grid-cols-subgrid border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="col-start-2 flex h-14 min-w-0 items-center justify-between px-4">
         <button
           type="button"
           onClick={() => {
