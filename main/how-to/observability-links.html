@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Observability Links &#8212; argocd-monitor 1.3.0-35-g4c12fc2 documentation</title>
+    <title>Observability Links &#8212; argocd-monitor 1.4.0-beta.2-1-g6815c99 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=806a4262"></script>
+    <script src="../_static/documentation_options.js?v=9679a07e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -629,6 +629,45 @@ the same name in other namespaces also match.</p>
 splits the pod name into tokens and the regular expression matches nothing.</p>
 </div>
 </section>
+<section id="override-the-query-for-some-workloads">
+<h3>Override the query for some workloads<a class="headerlink" href="#override-the-query-for-some-workloads" title="Link to this heading">#</a></h3>
+<p>Some workloads need a different search, for example to hide noisy loggers.
+<code class="docutils literal notranslate"><span class="pre">queryOverrides</span></code> replaces the query of every workload whose name matches a
+regular expression. Each entry has two keys:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">match</span></code>: a JavaScript regular expression that must match the whole workload
+name (or the name of a pod with no owner).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">query</span></code>: the Lucene query to use instead. These placeholders in it are
+filled in:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">{podQuery}</span></code>: the query from the table above.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">{name}</span></code>: the workload name.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">{&lt;group&gt;}</span></code>: the text matched by each named group <code class="docutils literal notranslate"><span class="pre">(?&lt;group&gt;...)</span></code> in
+<code class="docutils literal notranslate"><span class="pre">match</span></code>.</p></li>
+</ul>
+</li>
+</ul>
+<p>The first matching entry wins. An entry with an invalid regular expression is
+ignored. For example, this applies to the <code class="docutils literal notranslate"><span class="pre">blueapi</span></code> StatefulSet of every
+beamline, but not to <code class="docutils literal notranslate"><span class="pre">i15-1-blueapi-oauth2</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">graylog</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">queryOverrides</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">match</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;.*-blueapi&quot;</span>
+<span class="w">      </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;{podQuery}</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">facility:opentelemetry.attributes&#39;</span>
+</pre></div>
+</div>
+<p>Some applications send their logs straight to Graylog instead of writing them
+to the pod’s output. Those messages have no pod-name field, so <code class="docutils literal notranslate"><span class="pre">{podQuery}</span></code>
+finds none of them. Select them by a field they do have instead. For example,
+this selects blueapi’s messages by beamline, taken from the workload name
+(<code class="docutils literal notranslate"><span class="pre">i15-1</span></code> for <code class="docutils literal notranslate"><span class="pre">i15-1-blueapi</span></code>):</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">match</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;(?&lt;beamline&gt;.*)-blueapi&quot;</span>
+<span class="w">      </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;beamline:{beamline}</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">process_name:SpawnPoolWorker*&#39;</span>
+</pre></div>
+</div>
+<p>Use single quotes around a query that contains backslashes, so that YAML keeps
+them as written.</p>
+</section>
 </section>
 <section id="example-values-file">
 <h2>Example values file<a class="headerlink" href="#example-values-file" title="Link to this heading">#</a></h2>
@@ -656,6 +695,17 @@ deployment uses <code class="docutils literal notranslate"><span class="pre">scr
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">urlTemplate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://graylog.diamond.ac.uk/search/68b837590236942c70cfdf96?q={query}&amp;rangetype=relative&amp;from=7200</span>
 <span class="w">  </span><span class="nt">podField</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pod_name</span>
+<span class="w">  </span><span class="c1"># Per-service searches for the services every beamline runs (e.g.</span>
+<span class="w">  </span><span class="c1"># i15-1-blueapi). blueapi and the queuing service send their logs straight to</span>
+<span class="w">  </span><span class="c1"># Graylog, so those messages have no pod_name: blueapi&#39;s are found by the</span>
+<span class="w">  </span><span class="c1"># beamline field, and the queuing service&#39;s by source (the pod name).</span>
+<span class="w">  </span><span class="nt">queryOverrides</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">match</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;(?&lt;beamline&gt;.*)-blueapi&quot;</span>
+<span class="w">      </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;beamline:{beamline}</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">process_name:SpawnPoolWorker*</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">facility:opentelemetry.attributes</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">file:\/app\/.venv\/lib\/python3.*\/site\-packages\/httpx\/_client.py&#39;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">match</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;.*-daq-queuing-service&quot;</span>
+<span class="w">      </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;source:{name}*</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">message:&quot;GET</span><span class="nv"> </span><span class="s">/*&quot;</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">message:&quot;[Queue]:</span><span class="nv"> </span><span class="s">DEBUG:&quot;&#39;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">match</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;.*-daq-config-server&quot;</span>
+<span class="w">      </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;{podQuery}</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">message:&quot;GET</span><span class="nv"> </span><span class="s">/healthz&quot;&#39;</span>
 </pre></div>
 </div>
 </section>
@@ -755,6 +805,7 @@ enable Graylog links, and optionally <code class="docutils literal notranslate">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-grafana">Configure Grafana</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-graylog">Configure Graylog</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#query-patterns">Query patterns</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#override-the-query-for-some-workloads">Override the query for some workloads</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-values-file">Example values file</a></li>

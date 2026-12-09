@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Helm values &#8212; argocd-monitor 1.3.0-35-g4c12fc2 documentation</title>
+    <title>Helm values &#8212; argocd-monitor 1.4.0-beta.2-1-g6815c99 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=806a4262"></script>
+    <script src="../_static/documentation_options.js?v=9679a07e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -630,6 +630,10 @@ chart in this version of the docs.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">graylog.podField</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;pod_name&quot;</span></code></p></td>
 <td><p>Graylog message field holding the pod name. Must be a keyword (non-analyzed) field for regex queries</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">graylog.queryOverrides</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Replacement Graylog queries, first match wins. Each entry is {match, query}. match is a JavaScript regex over the whole workload (or bare pod) name, In query, {podQuery} is replaced with the default pod-name query, {name} with the workload name and {<group>} with each named capture group of match</p></td>
 </tr>
 </tbody>
 </table>
