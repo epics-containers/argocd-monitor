@@ -34,6 +34,19 @@ export interface GraylogConfig {
   urlTemplate?: string;
   /** Graylog message field holding the pod name. */
   podField?: string;
+  /** Replacement queries for matching workloads, first match wins. */
+  queryOverrides?: GraylogQueryOverride[];
+}
+
+/** Replaces the default Graylog query of the workloads (and bare pods) whose
+ *  name matches `match`. */
+export interface GraylogQueryOverride {
+  /** JavaScript regex that must match the whole workload or bare-pod name. */
+  match: string;
+  /** Lucene query. `{podQuery}` is replaced with the default pod-name query,
+   *  `{name}` with the workload name and `{<group>}` with each named capture
+   *  group of `match`. */
+  query: string;
 }
 
 const DISABLED: ObservabilityConfig = {
@@ -67,7 +80,18 @@ function parseGrafana(v: unknown): GrafanaConfig {
 function parseGraylog(v: unknown): GraylogConfig {
   const data = obj(v);
   if (!data || data.enabled !== true) return { enabled: false };
-  return { enabled: true, urlTemplate: str(data.urlTemplate), podField: str(data.podField) };
+  const queryOverrides: GraylogQueryOverride[] = [];
+  for (const o of Array.isArray(data.queryOverrides) ? data.queryOverrides : []) {
+    const match = str(obj(o)?.match);
+    const query = str(obj(o)?.query);
+    if (match && query) queryOverrides.push({ match, query });
+  }
+  return {
+    enabled: true,
+    urlTemplate: str(data.urlTemplate),
+    podField: str(data.podField),
+    queryOverrides: queryOverrides.length ? queryOverrides : undefined,
+  };
 }
 
 /** Fetch the observability link config. A 404 (images without the endpoint)

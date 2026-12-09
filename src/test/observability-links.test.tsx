@@ -284,7 +284,12 @@ describe("getObservabilityConfig", () => {
           overrides: { a: "https://a", b: 1 },
           datasourceUid: "prom",
         },
-        graylog: { enabled: true, urlTemplate: "https://g/?q={query}", podField: 7 },
+        graylog: {
+          enabled: true,
+          urlTemplate: "https://g/?q={query}",
+          podField: 7,
+          queryOverrides: [{ match: "a.*", query: "q" }, { match: "b" }, "c"],
+        },
       }),
     );
     await expect(getObservabilityConfig()).resolves.toEqual({
@@ -296,7 +301,12 @@ describe("getObservabilityConfig", () => {
         datasourceUid: "prom",
         exploreLinks: false,
       },
-      graylog: { enabled: true, urlTemplate: "https://g/?q={query}", podField: undefined },
+      graylog: {
+        enabled: true,
+        urlTemplate: "https://g/?q={query}",
+        podField: undefined,
+        queryOverrides: [{ match: "a.*", query: "q" }],
+      },
     } satisfies ObservabilityConfig);
     expect(mockFetch).toHaveBeenCalledWith("/api/observability-config");
   });

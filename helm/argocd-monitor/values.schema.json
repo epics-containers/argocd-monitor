@@ -80,6 +80,10 @@
                     "description": "Graylog message field holding the pod name. Must be a keyword (non-analyzed) field for regex queries",
                     "type": "string"
                 },
+                "queryOverrides": {
+                    "description": "Replacement Graylog queries, first match wins. Each entry is {match, query}. match is a JavaScript regex over the whole workload (or bare pod) name, In query, {podQuery} is replaced with the default pod-name query, {name} with the workload name and {<group>} with each named capture group of match",
+                    "type": "array"
+                },
                 "urlTemplate": {
                     "description": "Graylog search URL. {query} is replaced with the URL-encoded Lucene query (e.g. https://graylog.example.com/search?q={query})",
                     "type": "string"

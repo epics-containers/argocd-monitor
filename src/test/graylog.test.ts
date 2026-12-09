@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   buildGraylogLinks,
   escapeLuceneRegex,
@@ -198,5 +198,25 @@ describe("buildGraylogLinks (i15-1-blueapi)", () => {
     }).workloads;
     expect(g.links[0].query).toBe("pod_name:/i15-1-blueapi-[0-9]+/");
     expect(g.links[0].range).toBeUndefined();
+  });
+
+  it("replaces the query of workloads whose whole name matches an override", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { workloads } = buildGraylogLinks({
+      urlTemplate: GRAYLOG_CONFIG.urlTemplate!,
+      queryOverrides: [
+        { match: "[", query: "ignored: invalid regex" },
+        { match: "(?<beamline>.*)-blueapi", query: "{podQuery} AND beamline:{beamline} {name} {x}" },
+      ],
+      nodes: I15_NODES,
+    });
+    expect(workloads.map((g) => g.links[0].query)).toEqual([
+      // Unknown placeholders such as {x} are left as written.
+      "pod_name:/i15-1-blueapi-[0-9]+/ AND beamline:i15-1 i15-1-blueapi {x}",
+      // The match is anchored, so i15-1-blueapi-oauth2 keeps the default.
+      "pod_name:/i15-1-blueapi-oauth2-[a-z0-9]{1,10}-[a-z0-9]{5}/",
+    ]);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
