@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ChevronDown, ChevronRight, RefreshCw, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LoadingSpinner } from "@/components/shared/loading-spinner";
 import { useApplications } from "@/hooks/use-applications";
-import { useBeamlineNamespace } from "@/hooks/use-beamline-namespace";
+import { useBeamlineAutoFilter } from "@/hooks/use-beamline-auto-filter";
 import { useViewsConfig } from "@/hooks/use-views-config";
 import { useViewPoller } from "@/hooks/use-view-poller";
 import type { PollResult } from "@/api/view-poll";
@@ -116,7 +116,7 @@ function TargetRows({
   target: ViewTarget;
   result?: PollResult;
   running: boolean;
-  rowRef: (el: Element | null) => void;
+  rowRef: (el: Element | null) => (() => void) | undefined;
   onRefresh: () => string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -131,7 +131,7 @@ function TargetRows({
       {subRows.map((sub, i) => (
         <TableRow
           key={i}
-          ref={i === 0 ? rowRef : undefined}
+          ref={rowRef}
           data-testid={i === 0 ? `view-row-${target.workload.name}` : undefined}
           className={cn(i > 0 && "border-t-0")}
         >
@@ -223,13 +223,14 @@ export function ViewPage({ view }: { view: ViewConfig }) {
   const project = (import.meta.env.VITE_ARGOCD_PROJECT as string) || undefined;
   const { data: apps, isLoading, error } = useApplications(project);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: beamlineNamespace } = useBeamlineNamespace();
   const nsFilter = searchParams.get("ns") ?? "";
 
   const allTargets = useMemo(() => findTargets(view, apps ?? []), [view, apps]);
+  // The filtered namespace stays in the menu even with no rows, so the
+  // filter can always be cleared.
   const namespaces = useMemo(
-    () => [...new Set(allTargets.map((t) => t.destNamespace))].sort(),
-    [allTargets],
+    () => [...new Set([...allTargets.map((t) => t.destNamespace), ...(nsFilter ? [nsFilter] : [])])].sort(),
+    [allTargets, nsFilter],
   );
   const targets = useMemo(
     () => (nsFilter ? allTargets.filter((t) => t.destNamespace === nsFilter) : allTargets),
@@ -237,15 +238,8 @@ export function ViewPage({ view }: { view: ViewConfig }) {
   );
   const { results, running, rowRef, refresh, refreshWait } = useViewPoller(view, targets);
 
-  // Same beamline auto-filter as the applications list: once per mount.
-  const autoNsApplied = useRef(false);
-  useEffect(() => {
-    if (autoNsApplied.current || !beamlineNamespace || searchParams.get("ns")) return;
-    autoNsApplied.current = true;
-    const next = new URLSearchParams(searchParams);
-    next.set("ns", beamlineNamespace);
-    setSearchParams(next, { replace: true });
-  }, [beamlineNamespace, searchParams, setSearchParams]);
+  // Same beamline auto-filter as the applications list.
+  useBeamlineAutoFilter();
 
   if (isLoading) return <LoadingSpinner message="Loading applications..." />;
   if (error) {
@@ -262,7 +256,7 @@ export function ViewPage({ view }: { view: ViewConfig }) {
             Rows on screen refresh every {minutes} minute{minutes === 1 ? "" : "s"} while this tab is visible.
           </p>
         </div>
-        {namespaces.length > 1 && (
+        {(namespaces.length > 1 || nsFilter) && (
           <Select
             value={nsFilter}
             onValueChange={(value) => {
@@ -291,8 +285,8 @@ export function ViewPage({ view }: { view: ViewConfig }) {
           <TableHeader>
             <TableRow>
               <TableHead className="w-8" />
-              {view.columns.map((c) => (
-                <TableHead key={c.title}>{c.title}</TableHead>
+              {view.columns.map((c, i) => (
+                <TableHead key={i}>{c.title}</TableHead>
               ))}
               <TableHead className="w-28 text-right">Updated</TableHead>
             </TableRow>

@@ -123,6 +123,13 @@ describe("placeholders", () => {
     expect(() => resolveTemplate("ls {mount:scratch}", noContainer)).toThrow(/unresolved/);
   });
 
+  it("refuses placeholder values that are not plain", () => {
+    const odd = placeholderResolver({ ...target, values: { name: "x;reboot", beamline: "a b" } }, container);
+    expect(() => resolveTemplate("echo {name}", odd)).toThrow("unresolved placeholder {name}");
+    expect(() => resolveTemplate("https://{beamline}.example.com", odd)).toThrow("unresolved placeholder {beamline}");
+    expect(resolveTemplate("{git-status}", odd)).toBe(GIT_STATUS_SNIPPET);
+  });
+
   it("refuses a mount path that is not a plain path", () => {
     const odd = placeholderResolver(target, { name: "blueapi", volumeMounts: [{ name: "scratch", mountPath: "/a b;rm -rf /" }] });
     expect(() => resolveTemplate("ls {mount:scratch}", odd)).toThrow(/unresolved placeholder \{mount:scratch\}/);

@@ -40,6 +40,17 @@ export interface PollResult {
   updatedAt: number;
 }
 
+/** Run one ArgoCD API call in the scheduler's api lane, so a page of rows
+ *  coming due together does not fire every call at once. */
+async function limited<T>(acquire: Acquire, call: () => Promise<T>): Promise<T> {
+  const release = await acquire("api");
+  try {
+    return await call();
+  } finally {
+    release();
+  }
+}
+
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 function apiReason(err: unknown, what: string): string {
@@ -126,7 +137,7 @@ export async function pollTarget(
   const updatedAt = () => Date.now();
   let podNode;
   try {
-    const tree = await getResourceTree(target.appName, target.appNamespace);
+    const tree = await limited(acquire, () => getResourceTree(target.appName, target.appNamespace));
     podNode = pickPod(target, tree.nodes ?? []);
   } catch (err) {
     return { sources: {}, error: apiReason(err, "the resource tree"), updatedAt: updatedAt() };
@@ -136,7 +147,8 @@ export async function pollTarget(
   }
   let pod;
   try {
-    pod = await getPodResource(target.appName, podNode.name, podNode.namespace, target.appNamespace);
+    const { name, namespace } = podNode;
+    pod = await limited(acquire, () => getPodResource(target.appName, name, namespace, target.appNamespace));
   } catch (err) {
     return { pod: podNode.name, sources: {}, error: apiReason(err, `pod ${podNode.name}`), updatedAt: updatedAt() };
   }

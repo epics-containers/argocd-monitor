@@ -21,7 +21,7 @@ import { fetchHttpSource, HttpSourceError } from "@/api/http-source";
 import { pollTarget } from "@/api/view-poll";
 import { validateView, type ViewConfig } from "@/api/views-config";
 import { findTargets } from "@/lib/view-targets";
-import type { Acquire } from "@/lib/poll-scheduler";
+import { MAX_CONCURRENT, PollScheduler, type Acquire } from "@/lib/poll-scheduler";
 import type { Application } from "@/types/application";
 import type { PodResource } from "@/types/resource";
 import { BLUEAPI_VIEW } from "./fixtures/blueapi-view";
@@ -97,7 +97,7 @@ describe("pollTarget", () => {
       container: "blueapi",
     });
     expect(vi.mocked(runInTerminal).mock.calls[0][1]).toContain("for r in /workspaces/*/; do [ -e");
-    expect(lanes).toEqual(["exec"]);
+    expect(lanes).toEqual(["api", "api", "exec"]);
     expect(r.error).toBeUndefined();
     expect(r.argocd?.["image.tag"]).toBe("1.0");
     expect(r.sources.repos.records?.map((x) => x.name)).toEqual(["dodal", "htss-rig-bluesky"]);
@@ -144,6 +144,43 @@ describe("pollTarget", () => {
     expect((await pollTarget(view, t, acquire)).error).toBe("no permission to read the resource tree");
   });
 
+  it("runs at most 8 ArgoCD API calls at once however many rows are due", async () => {
+    vi.useFakeTimers();
+    try {
+      let active = 0;
+      let peak = 0;
+      vi.mocked(getResourceTree).mockImplementation(async () => {
+        active++;
+        peak = Math.max(peak, active);
+        await new Promise((r) => setTimeout(r, 1000));
+        active--;
+        return { nodes: [] };
+      });
+      const view = viewWith();
+      const apps = Array.from({ length: 30 }, (_, i) => ({
+        ...app,
+        metadata: { name: `bl${i}-blueapi`, namespace: `bl${i}-beamline` },
+        status: { ...app.status, resources: [{ kind: "StatefulSet", name: `bl${i}-blueapi`, namespace: "x", version: "v1" }] },
+      }));
+      const targets = new Map(findTargets(view, apps).map((t) => [t.key, t]));
+      let done = 0;
+      const s = new PollScheduler({
+        intervalMs: view.pollIntervalMs,
+        poll: async (key, acq) => {
+          await pollTarget(view, targets.get(key)!, acq);
+          done++;
+        },
+      });
+      for (const key of targets.keys()) s.setVisible(key, true);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(done).toBe(30);
+      expect(peak).toBe(MAX_CONCURRENT.api);
+      s.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe("http sources", () => {
     const view = () =>
       viewWith({
@@ -155,7 +192,7 @@ describe("pollTarget", () => {
       const [t] = findTargets(view(), [app]);
       const r = await pollTarget(view(), t, acquire);
       expect(vi.mocked(fetchHttpSource).mock.calls[0][0]).toBe("https://p47-blueapi.example.com/scratch");
-      expect(lanes).toEqual(["http"]);
+      expect(lanes).toEqual(["api", "api", "http"]);
       expect(runInTerminal).not.toHaveBeenCalled();
       expect(r.sources.repos.records).toEqual([{ name: "dodal", branch: "main" }]);
     });

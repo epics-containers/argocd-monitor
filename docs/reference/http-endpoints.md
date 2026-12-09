@@ -38,7 +38,7 @@ match neither this table nor the proxied paths below serve the single-page app
 | `/api/v1/applications/<app>/logs` | Proxied to `argocd.url` without buffering, for log streaming | Proxied to `ARGOCD_URL`, same | Proxied by the `/api` rule below |
 | Any other `/api/...` | Proxied to `argocd.url` | Proxied to `ARGOCD_URL` | Proxied to the ArgoCD host hard-coded in `vite.config.ts`, adding `ARGOCD_AUTH_TOKEN` as the `argocd.token` cookie |
 | `/auth/...` | Proxied to `argocd.url` | Proxied to `ARGOCD_URL` | Proxied |
-| `/terminal` | WebSocket proxied to `argocd.url`, with the `Cookie` header set as below | Proxied to `ARGOCD_URL`, same | Proxied, adding `ARGOCD_AUTH_TOKEN` as for `/api` |
+| `/terminal` | Only when a view has an `exec` source: WebSocket proxied to `argocd.url`, with the `Cookie` header set as below | Proxied to `ARGOCD_URL`, same | Proxied, adding `ARGOCD_AUTH_TOKEN` as for `/api` |
 | `/login` | Proxied to `argocd.url` | Proxied to `ARGOCD_URL` | Not proxied |
 
 nginx forwards the browser's cookies, and with oauth2-proxy also the
@@ -50,9 +50,13 @@ verify ArgoCD's TLS certificate (`proxy_ssl_verify off`).
 `argocd.token` cookie. So when the request has an `Authorization: Bearer
 <token>` header (oauth2-proxy mode), nginx replaces the `Cookie` header with
 `argocd.token=<token>`. Without that header it passes the browser's cookies
-unchanged, which carry `argocd.token` in manual mode. CI checks both cases
-against the Docker image and the chart's rendered config
-(`docker/test-terminal-proxy.sh`).
+unchanged, which carry `argocd.token` in manual mode.
+
+nginx answers `403` unless the request's `Origin` names the same host and
+port as its `Host`, so a page on another site cannot open a terminal with the
+user's cookies (cross-site WebSocket hijacking). The dev server refuses such
+upgrades too. CI checks the cookie and the `Origin` rule against the Docker
+image and the chart's rendered config (`docker/test-terminal-proxy.sh`).
 
 ## ArgoCD API calls
 

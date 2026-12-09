@@ -21,14 +21,15 @@ export interface ExecSpec {
  * Per-repo snippet behind the `{git-status}` placeholder. It expects `$r` to
  * hold a directory with a trailing slash (from `for r in <dir>/*\/`) and skips
  * directories that are not git repos. Read-only: `safe.directory` avoids the
- * dubious-ownership refusal without writing git config, and the wrapper sets
- * GIT_OPTIONAL_LOCKS=0 so `git status` does not even refresh the index.
+ * dubious-ownership refusal without writing git config, core.fsmonitor=false
+ * stops a repo's own config from running an fsmonitor hook, and the wrapper
+ * sets GIT_OPTIONAL_LOCKS=0 so `git status` does not even refresh the index.
  */
 export const GIT_STATUS_SNIPPET =
   `[ -e "$r.git" ] || continue; printf '@@%s %s\\n' REPO "$r"; ` +
-  `git -c safe.directory='*' -C "$r" status --porcelain=v2 --branch 2>&1; ` +
-  `git -c safe.directory='*' -C "$r" log -1 --format='@@HEAD %H %cI %s' 2>&1; ` +
-  `git -c safe.directory='*' -C "$r" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'`;
+  `git -c safe.directory='*' -c core.fsmonitor=false -C "$r" status --porcelain=v2 --branch 2>&1; ` +
+  `git -c safe.directory='*' -c core.fsmonitor=false -C "$r" log -1 --format='@@HEAD %H %cI %s' 2>&1; ` +
+  `git -c safe.directory='*' -c core.fsmonitor=false -C "$r" remote get-url origin 2>&1 | sed 's/^/@@REMOTE /'`;
 
 /**
  * The single line sent to the pod's shell: every exec source, each between its own
@@ -36,7 +37,8 @@ export const GIT_STATUS_SNIPPET =
  * `printf '%s'` so the terminal's echo of this line never contains them.
  */
 export function wrapExecSources(sources: ExecSpec[]): string {
-  const parts = ["export GIT_OPTIONAL_LOCKS=0"];
+  // No history file: nothing of the session is written to the pod.
+  const parts = ["unset HISTFILE", "export GIT_OPTIONAL_LOCKS=0"];
   for (const s of sources) {
     parts.push(
       `printf '@@%s %s\\n' BEGIN ${s.name}`,
@@ -151,6 +153,11 @@ function changedPath(line: string): string {
   return path.split("\t")[0];
 }
 
+/** A URL without its `user:password@` part. */
+export function stripUserinfo(url: string): string {
+  return url.replace(/^(\w[\w+.-]*:\/\/)[^@/]+@/, "$1");
+}
+
 /** Records from the `{git-status}` snippet's output, one per repo. */
 export function parseGitStatus(lines: string[]): ViewRecord[] {
   const repos: GitRepo[] = [];
@@ -179,7 +186,8 @@ export function parseGitStatus(lines: string[]): ViewRecord[] {
       const v = line.slice(9).trim();
       // A missing origin is normal for a local repo, not an error.
       if (/^error: No such remote/.test(v)) continue;
-      if (!cur.remote && v && !/\s/.test(v) && !/^(fatal|error):/.test(v)) cur.remote = v;
+      // Drop credentials from URLs such as https://user:token@host/repo.
+      if (!cur.remote && v && !/\s/.test(v) && !/^(fatal|error):/.test(v)) cur.remote = stripUserinfo(v);
       else addError(v);
     } else if (line.startsWith("# branch.oid ")) {
       cur.oid = line.slice(13);
@@ -216,8 +224,13 @@ export function parseGitStatus(lines: string[]): ViewRecord[] {
       upstream: r.upstream,
       ahead: r.ahead,
       behind: r.behind,
+      // An upstream with no ahead/behind counts is a deleted remote branch.
       aheadBehind:
-        r.ahead === undefined ? "no upstream" : `+${r.ahead} -${r.behind ?? 0}`,
+        r.ahead !== undefined
+          ? `+${r.ahead} -${r.behind ?? 0}`
+          : r.upstream
+            ? "upstream gone"
+            : "no upstream",
       dirty: r.changed.length > 0,
       state: r.errors.length && !commit ? "error" : r.changed.length ? "dirty" : "clean",
       changed: r.changed,

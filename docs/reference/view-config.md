@@ -11,7 +11,7 @@ errors instead of the table.
 
 | Key | Required | Meaning |
 |---|---|---|
-| `path` | Yes | The page's address, one segment such as `/blueapi`: lower-case letters, digits and `-`. It must not be `/apps` or another view's path. |
+| `path` | Yes | The page's address, one segment such as `/blueapi`: lower-case letters, digits and `-`. It must not be another view's path, or one argocd-monitor uses: `/apps`, `/api`, `/auth`, `/login`, `/terminal`, `/healthz` or `/oauth2`. |
 | `title` | No | The page heading and header link text. Defaults to the path without `/`. |
 | `target.workload` | Yes | JavaScript regex that must match the whole workload name. Its named groups (`(?<beamline>...)`) become placeholders. |
 | `target.kind` | No | Workload kind, for example `StatefulSet` (the default) or `Deployment`. |
@@ -44,8 +44,8 @@ headers.
 
 An `exec` source runs through ArgoCD's pod terminal as the signed-in user,
 only in a running pod found under a matching workload, with a 30 second
-timeout for the whole session. argocd-monitor adds `GIT_OPTIONAL_LOCKS=0`,
-the markers around each source's output, and `exit`.
+timeout for the whole session. argocd-monitor adds `unset HISTFILE`,
+`GIT_OPTIONAL_LOCKS=0`, the markers around each source's output, and `exit`.
 
 ### Placeholders
 
@@ -53,11 +53,13 @@ the markers around each source's output, and `exit`.
 |---|---|
 | `{name}` | The workload name. |
 | `{<group>}` | Each named group of `target.workload`. |
-| `{mount:<text>}` | The `mountPath` of the container's first volume mount whose name contains `<text>`, from the live pod. Only plain paths (letters, digits, `_`, `.`, `-`, `/`) are used. |
+| `{mount:<text>}` | The `mountPath` of the container's first volume mount whose name contains `<text>`, from the live pod. |
 | `{git-status}` | `exec` only: the built-in git snippet; see below. |
 
-If a placeholder of a source cannot be filled for a pod, that source shows
-`unresolved placeholder` for the row and nothing is run. A shell variable
+Placeholder values must be plain: letters, digits, `_`, `.` and `-`, plus `/`
+for mount paths. If a placeholder of a source cannot be filled for a pod, or
+its value is anything else, that source shows `unresolved placeholder` for
+the row and nothing is run. A shell variable
 written `${var}` looks like a placeholder; write `$var` instead.
 
 ### Parsers
@@ -72,8 +74,8 @@ written `${var}` looks like a placeholder; write `$var` instead.
 `{git-status}` prints the state of the git repo in the shell variable `$r`,
 which must end in `/`, and skips directories that are not repos. Use it in a
 loop such as `for r in {mount:scratch}/*/; do {git-status}; done`. It only
-reads: it passes `safe.directory` on the command line instead of changing git
-config, and makes no network calls, so `behind` counts against the pod's last
+reads: it passes `safe.directory` and `core.fsmonitor=false` on the command
+line instead of changing git config, and makes no network calls, so `behind` counts against the pod's last
 fetch. Its records have these fields:
 
 | Field | Value |
@@ -83,11 +85,11 @@ fetch. Its records have these fields:
 | `detached` | `true` for a detached HEAD. |
 | `commit`, `commitDate`, `subject` | The HEAD commit. |
 | `upstream`, `ahead`, `behind` | The upstream branch and the counts against it. |
-| `aheadBehind` | `+<ahead> -<behind>`, or `no upstream`. |
+| `aheadBehind` | `+<ahead> -<behind>`, `no upstream`, or `upstream gone` when the upstream branch no longer exists. |
 | `state` | `clean`, `dirty` (tracked files changed) or `error` (git could not read the repo). |
 | `dirty` | `true` when tracked files changed. |
 | `changed`, `untracked` | Lists of file paths. |
-| `remote` | The `origin` URL. |
+| `remote` | The `origin` URL, without any `user:password@`. |
 | `errors` | Messages git printed, such as `detected dubious ownership`. |
 
 (view-columns)=
@@ -125,4 +127,5 @@ These are fixed in the code and cannot be configured:
 | Rows polled | Only those on screen, and none while the tab is hidden |
 | Concurrent terminal sessions | 4 per tab |
 | Concurrent HTTP requests | 8 per tab |
+| Concurrent ArgoCD API calls for views | 8 per tab |
 | Manual refresh | Once per 30 seconds per row |
