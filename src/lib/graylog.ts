@@ -1,10 +1,11 @@
-import type { GraylogConfig } from "@/api/observability-config";
+import type { GraylogConfig, GraylogQueryOverride } from "@/api/observability-config";
 import { isHttpUrl } from "@/lib/grafana";
 import type { ObservabilityLink, LinkGroup } from "@/lib/observability";
 import type { ResourceNode } from "@/types/resource";
 
 const DEFAULT_POD_FIELD = "pod_name";
 const QUERY_PLACEHOLDER = "{query}";
+const POD_QUERY_PLACEHOLDER = "{podQuery}";
 
 /** Pod-name suffix each controller appends to the workload name, as a Lucene
  *  regex fragment. Lucene regexes match the whole term, so the pattern must
@@ -44,6 +45,23 @@ export function graylogPodQuery(
   const suffix = POD_SUFFIX[kind];
   if (!suffix) return null;
   return `${podField}:/${escapeLuceneRegex(name)}${suffix}/`;
+}
+
+/** Compile the overrides' `match` regexes, anchored to the whole name.
+ *  Invalid regexes are dropped (with a console warning) so one typo doesn't
+ *  hide every Graylog link. */
+function compileOverrides(
+  overrides: GraylogQueryOverride[] | undefined,
+): { re: RegExp; query: string }[] {
+  const compiled: { re: RegExp; query: string }[] = [];
+  for (const o of overrides ?? []) {
+    try {
+      compiled.push({ re: new RegExp(`^(?:${o.match})$`), query: o.query });
+    } catch {
+      console.warn(`Ignoring Graylog query override with invalid regex: ${o.match}`);
+    }
+  }
+  return compiled;
 }
 
 /** Substitute the URL-encoded query into the Graylog URL template. */
@@ -102,18 +120,23 @@ export interface GraylogLinkSet {
 export function buildGraylogLinks({
   urlTemplate,
   podField,
+  queryOverrides,
   nodes,
 }: {
   urlTemplate: string;
   podField?: string;
+  queryOverrides?: GraylogQueryOverride[];
   nodes: ResourceNode[];
 }): GraylogLinkSet {
   const field = podField?.trim() || DEFAULT_POD_FIELD;
+  const overrides = compileOverrides(queryOverrides);
   const range = graylogRangeLabel(urlTemplate) ?? undefined;
   const sorted = [...nodes].sort((a, b) => a.name.localeCompare(b.name));
   const linkFor = (n: ResourceNode): ObservabilityLink | null => {
-    const query = graylogPodQuery(n.kind, n.name, field);
-    if (!query) return null;
+    const podQuery = graylogPodQuery(n.kind, n.name, field);
+    if (!podQuery) return null;
+    const override = overrides.find((o) => o.re.test(n.name));
+    const query = override ? override.query.replaceAll(POD_QUERY_PLACEHOLDER, podQuery) : podQuery;
     return { kind: "logs", label: "Graylog", url: graylogUrl(urlTemplate, query), query, range };
   };
 

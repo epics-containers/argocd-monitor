@@ -48,6 +48,7 @@ export function useObservabilityLinks(
   const baseUrl = resolveGrafanaBaseUrl(destination, config?.grafana);
   const graylogTemplate = resolveGraylogTemplate(config?.graylog);
   const graylogPodField = config?.graylog.podField;
+  const graylogOverrides = config?.graylog.queryOverrides;
   const datasourceUid = config?.grafana.datasourceUid;
   const exploreLinks = config?.grafana.exploreLinks;
   const nodeInstanceTemplate = config?.grafana.nodeInstanceTemplate;
@@ -68,7 +69,12 @@ export function useObservabilityLinks(
         })
       : { app: [], workloads: [], pods: [], nodes: [] };
     const graylog = graylogTemplate
-      ? buildGraylogLinks({ urlTemplate: graylogTemplate, podField: graylogPodField, nodes })
+      ? buildGraylogLinks({
+          urlTemplate: graylogTemplate,
+          podField: graylogPodField,
+          queryOverrides: graylogOverrides,
+          nodes,
+        })
       : { workloads: [], pods: [] };
 
     const workloads = new Map<string, ObservabilityLink[]>();
@@ -106,6 +112,7 @@ export function useObservabilityLinks(
     baseUrl,
     graylogTemplate,
     graylogPodField,
+    graylogOverrides,
     datasourceUid,
     nodeInstanceTemplate,
     exploreLinks,

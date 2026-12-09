@@ -136,3 +136,6 @@ graylog:
   urlTemplate: ""
   # @schema description: Graylog message field holding the pod name. Must be a keyword (non-analyzed) field for regex queries
   podField: pod_name
+  # @schema description: Replacement Graylog queries, first match wins. Each entry is {match, query}. match is a JavaScript regex over the whole workload (or bare pod) name, and {podQuery} in query is replaced with the default pod-name query
+  # @schema type: array
+  queryOverrides: []

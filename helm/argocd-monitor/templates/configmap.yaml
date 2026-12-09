@@ -17,7 +17,7 @@ data:
     {{- $l := .Values.graylog }}
     {{- $graylog := dict "enabled" false }}
     {{- if $l.enabled }}
-    {{- $graylog = dict "enabled" true "urlTemplate" ($l.urlTemplate | default "") "podField" ($l.podField | default "pod_name") }}
+    {{- $graylog = dict "enabled" true "urlTemplate" ($l.urlTemplate | default "") "podField" ($l.podField | default "pod_name") "queryOverrides" ($l.queryOverrides | default list) }}
     {{- end }}
     {{- dict "grafana" $grafana "graylog" $graylog | toJson | nindent 4 }}
   {{- if .Values.namespaceMap.enabled }}

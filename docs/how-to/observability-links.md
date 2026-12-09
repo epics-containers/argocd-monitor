@@ -159,6 +159,31 @@ Regular expression queries only work when the pod-name field is a keyword
 splits the pod name into tokens and the regular expression matches nothing.
 ```
 
+### Override the query for some workloads
+
+Some workloads need a different search, for example to hide noisy loggers.
+`queryOverrides` replaces the query of every workload whose name matches a
+regular expression. Each entry has two keys:
+
+- `match`: a JavaScript regular expression that must match the whole workload
+  name (or the name of a pod with no owner).
+- `query`: the Lucene query to use instead. `{podQuery}` in it is replaced with
+  the query from the table above.
+
+The first matching entry wins. An entry with an invalid regular expression is
+ignored. For example, this applies to the `blueapi` StatefulSet of every
+beamline, but not to `i15-1-blueapi-oauth2`:
+
+```yaml
+graylog:
+  queryOverrides:
+    - match: ".*-blueapi"
+      query: '{podQuery} AND process_name:SpawnPoolWorker* AND NOT facility:opentelemetry.attributes'
+```
+
+Use single quotes around a query that contains backslashes, so that YAML keeps
+them as written.
+
 ## Example values file
 
 Install with `helm upgrade --install ... -f observability.yaml`. The DLS test
