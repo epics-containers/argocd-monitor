@@ -67,6 +67,8 @@ export default defineConfig(({ mode }) => {
             // no or malformed Origin
           }
           if (!originHost || originHost !== req.headers.host) {
+            // Drop both sides, so nothing reaches ArgoCD.
+            proxyReq.destroy()
             socket.destroy()
             return
           }

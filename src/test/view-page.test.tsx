@@ -140,6 +140,8 @@ describe("view page", () => {
         disconnect() {}
       },
     );
+    vi.useFakeTimers();
+    const flush = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
     try {
       mockViews([BLUEAPI_VIEW]);
       vi.mocked(pollTarget).mockResolvedValue({
@@ -147,24 +149,31 @@ describe("view page", () => {
         updatedAt: 0,
       });
       renderAt("/blueapi?ns=p47-beamline");
+      await flush();
       // Nothing is on screen yet, so nothing is polled.
-      await new Promise((r) => setTimeout(r, 0));
       expect(pollTarget).not.toHaveBeenCalled();
       // The pod's only row comes on screen: polled, and it grows sub-rows.
       act(() => report([{ target: observed[0], isIntersecting: true }]));
-      await waitFor(() => expect(screen.getByText("c")).toBeInTheDocument());
-      expect(observed.length).toBe(3);
-      // Scrolled so only the last sub-row shows: the pod is still on screen.
+      await flush();
+      expect(pollTarget).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("c")).toBeInTheDocument();
+      expect(observed).toHaveLength(3);
+      // Scrolled so only the last sub-row shows. The entry saying the first
+      // row left comes last in the batch, so "last entry wins" would fail.
       act(() =>
         report([
-          { target: observed[0], isIntersecting: false },
           { target: observed[2], isIntersecting: true },
+          { target: observed[0], isIntersecting: false },
         ]),
       );
-      expect(pollTarget).toHaveBeenCalledTimes(1);
-      const refresh = screen.getByRole("button", { name: "Refresh p47-blueapi" });
-      expect(refresh).not.toBeDisabled();
+      await flush(5 * 60_000);
+      expect(pollTarget).toHaveBeenCalledTimes(2);
+      // Every row off screen: no more polls.
+      act(() => report([{ target: observed[2], isIntersecting: false }]));
+      await flush(20 * 60_000);
+      expect(pollTarget).toHaveBeenCalledTimes(2);
     } finally {
+      vi.useRealTimers();
       vi.unstubAllGlobals();
     }
   });
