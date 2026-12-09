@@ -170,7 +170,7 @@ regular expression. Each entry has two keys:
 - `query`: the Lucene query to use instead. These placeholders in it are
   filled in:
   - `{podQuery}`: the query from the table above.
-  - `{name}`: the workload name.
+  - `{name}`: the workload name (or the pod name, for a pod with no owner).
   - `{<group>}`: the text matched by each named group `(?<group>...)` in
     `match`.
 
@@ -192,6 +192,8 @@ this selects blueapi's messages by beamline, taken from the workload name
 (`i15-1` for `i15-1-blueapi`):
 
 ```yaml
+graylog:
+  queryOverrides:
     - match: "(?<beamline>.*)-blueapi"
       query: 'beamline:{beamline} AND process_name:SpawnPoolWorker*'
 ```
