@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Exploring an application &#8212; argocd-monitor 1.4.0-beta.1 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f4a142f8" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=495c0f3b"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/exploring-an-application';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://epics-containers.github.io/argocd-monitor/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Set up a Development Environment" href="dev-environment.html" />
+    <link rel="prev" title="Getting started with ArgoCD Monitor" href="getting-started.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">argocd-monitor</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Using ArgoCD Monitor</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="getting-started.html">Getting started with ArgoCD Monitor</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Exploring an application</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dev-environment.html">Set up a Development Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="developer-workflow.html">Developer Workflow</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tutorials.html" class="nav-link">Tutorials</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Exploring an application</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="exploring-an-application">
+<h1>Exploring an application<a class="headerlink" href="#exploring-an-application" title="Link to this heading">#</a></h1>
+<p>This page walks you through the page for one application. You see its pods,
+read their logs and open their dashboards. You can also restart pods, and stop
+or start the application. To get here, click an application’s name in the
+applications list (see <a class="reference internal" href="getting-started.html"><span class="doc">Getting started with ArgoCD Monitor</span></a>).</p>
+<section id="the-top-of-the-page">
+<h2>The top of the page<a class="headerlink" href="#the-top-of-the-page" title="Link to this heading">#</a></h2>
+<a class="reference external image-reference" href="../_images/tutorial-app-01-overview.png"><img alt="The top of an application page" src="../_images/tutorial-app-01-overview.png" />
+</a>
+<p>The top of the page shows:</p>
+<ul class="simple">
+<li><p><strong>Applications / <em>name</em></strong>. Click <strong>Applications</strong> to go back to the list,
+with your filters kept.</p></li>
+<li><p>The application name. A grey <strong>Stopped</strong> badge follows it when the
+application is stopped.</p></li>
+<li><p>Health and sync status, as a dot and a word. The colours match the badges
+in the applications list. A hollow ring means Progressing or Unknown.</p></li>
+<li><p>The ArgoCD project and the namespace the application deploys into.</p></li>
+<li><p>The <strong>Restart all</strong>, <strong>Stop</strong> or <strong>Start</strong> buttons, when they apply. The
+sections below explain them.</p></li>
+</ul>
+<p>Two cards sit below:</p>
+<ul class="simple">
+<li><p><strong>Source</strong>: the git repository (a link when it is a web address), the
+revision ArgoCD deploys and the path inside the repository.</p></li>
+<li><p><strong>Deployment</strong>: the destination cluster and namespace, the result and age of
+the last sync, and when the application was created. Hover over a time to see
+the exact date.</p></li>
+</ul>
+<p>The page refreshes itself every 15 seconds.</p>
+</section>
+<section id="the-pods-table">
+<h2>The pods table<a class="headerlink" href="#the-pods-table" title="Link to this heading">#</a></h2>
+<p>The <strong>Pods</strong> table lists every pod in the application. The number next to the
+heading is the pod count.</p>
+<a class="reference external image-reference" href="../_images/tutorial-app-02-pods.png"><img alt="The pods table, grouped by StatefulSet" src="../_images/tutorial-app-02-pods.png" />
+</a>
+<p>Pods are grouped under the workload that owns them: a StatefulSet, Deployment
+or DaemonSet. Each group starts with a row that shows the workload’s kind and
+name. A workload scaled to zero keeps its row and shows “No pods running.”
+Pods with no such owner, for example pods run by a Job, go under <strong>Other
+pods</strong> at the end.</p>
+<p>Each pod row has these columns:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>What it shows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Status</p></td>
+<td><p>The pod’s health: a dot and a word. Green is Healthy, red is Degraded, a blue ring is Progressing, amber is Missing and grey is Suspended.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pod</p></td>
+<td><p>The pod name. The line below it shows the reason when the pod is not running normally (for example <code class="docutils literal notranslate"><span class="pre">CrashLoopBackOff</span></code>), the container images, and the node the pod runs on. Problem reasons are amber.</p></td>
+</tr>
+<tr class="row-even"><td><p>Ready</p></td>
+<td><p>Ready containers out of all containers, for example <code class="docutils literal notranslate"><span class="pre">1/1</span></code>. Amber when some are not ready.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Restarts</p></td>
+<td><p>How many times the pod’s containers have restarted. Amber when it is more than zero.</p></td>
+</tr>
+<tr class="row-even"><td><p>Age</p></td>
+<td><p>How long ago the pod was created. Hover to see the exact time.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Actions</p></td>
+<td><p><strong>Logs</strong>, the <strong>Dashboards</strong> menu and the restart button.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To sort pods, click <strong>Status</strong>, <strong>Pod</strong> or <strong>Age</strong>. Click again to reverse the
+order. Pods are sorted within their workload group.</p>
+</section>
+<section id="read-a-pod-s-logs">
+<h2>Read a pod’s logs<a class="headerlink" href="#read-a-pod-s-logs" title="Link to this heading">#</a></h2>
+<p>To see a pod’s logs, click <strong>Logs</strong> on its row. The log page opens and streams
+new lines as the pod writes them.</p>
+<a class="reference external image-reference" href="../_images/tutorial-app-03-logs.png"><img alt="The log page for a pod" src="../_images/tutorial-app-03-logs.png" />
+</a>
+<p>The controls above the log are:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Control</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Time range</p></td>
+<td><p>Show lines from the last 5 minutes, 15 minutes, hour or 6 hours, or <strong>All time</strong> (the default).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Line count</p></td>
+<td><p>Start with the last 100 or 1000 lines (the default), or all of them.</p></td>
+</tr>
+<tr class="row-even"><td><p>Previous</p></td>
+<td><p>Show the logs of the container’s previous run. Use this after a crash, to see why it stopped.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Follow</p></td>
+<td><p>Keep the newest line in view as lines arrive. On by default.</p></td>
+</tr>
+<tr class="row-even"><td><p>Stop / Start</p></td>
+<td><p>Pause the stream, or start it again.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The page keeps the newest 10,000 lines. Colours that the program writes are
+shown.</p>
+<p>To search the log, type in <strong>Search logs</strong>. Matches are highlighted and the
+count shows the matching lines, for example <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">of</span> <span class="pre">12</span></code>. Search does not hide
+any lines.</p>
+<ul class="simple">
+<li><p>Press <strong>Enter</strong> for the next match and <strong>Shift+Enter</strong> for the previous one.</p></li>
+<li><p>Press <strong>Esc</strong> to clear the search.</p></li>
+<li><p>Click <strong>Aa</strong> to match case.</p></li>
+<li><p>Click <strong>.*</strong> to search with a regular expression.</p></li>
+</ul>
+<p>While you search, the view stays on the current match even if Follow is on.</p>
+<p>To go back to the application, click <strong>Back</strong>.</p>
+</section>
+<section id="restart-pods">
+<h2>Restart pods<a class="headerlink" href="#restart-pods" title="Link to this heading">#</a></h2>
+<p>To restart one pod, click the circular arrow at the end of its row and
+confirm. The app deletes the pod. Its workload then creates a new one in its
+place.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Pods under <strong>Other pods</strong> have no workload to replace them. Restarting a pod
+with no owner removes it for good. A Job’s pod comes back only if the Job is
+still running.</p>
+</div>
+<p>To restart every pod in the application, click <strong>Restart all</strong> and confirm.
+The app deletes all the pods at once. This covers pods owned by a
+StatefulSet, Deployment or DaemonSet. It leaves out pods run by Jobs and pods
+with no owner. The button only appears when there are at least two such pods
+and the application is not stopped.</p>
+</section>
+<section id="stop-and-start-an-application">
+<h2>Stop and start an application<a class="headerlink" href="#stop-and-start-an-application" title="Link to this heading">#</a></h2>
+<p>Some applications can be stopped and started from here. The <strong>Stop</strong> button
+appears when the application’s StatefulSet or Deployment is marked as
+stoppable (it carries an <code class="docutils literal notranslate"><span class="pre">enabled</span></code> label). epics-containers services get this
+label from their Helm chart.</p>
+<p>To stop an application, click <strong>Stop</strong> and confirm. The app tells the parent
+ArgoCD application to turn this service off. ArgoCD then scales it to zero
+pods. While this happens, the page shows <strong>Stopping…</strong> and refreshes every
+2 seconds. When ArgoCD has applied the change, the <strong>Stopped</strong> badge appears.
+The application also shows a <strong>Stopped</strong> badge in the applications list. The
+pods may take a little longer to go: check the pods table to confirm.</p>
+<a class="reference external image-reference" href="../_images/tutorial-app-04-stop.png"><img alt="The Stop Service confirmation" src="../_images/tutorial-app-04-stop.png" />
+</a>
+<p>To start it again, click <strong>Start</strong>. The page shows <strong>Starting…</strong> until
+ArgoCD has applied the change. Check the pods table to see the pods come back.</p>
+<p><strong>Stopping…</strong> and <strong>Starting…</strong> also clear if the request fails, or after
+2 minutes if ArgoCD has not applied the change by then.</p>
+<p>Stop and start change a setting on the parent application in ArgoCD, not in
+git. The setting wins over what git says, until someone changes it here or in
+ArgoCD. If the action fails, the page
+shows <strong>Stop/Start failed</strong> with the reason and the parent application it
+tried to change.</p>
+<p>To make your own services stoppable, see <a class="reference internal" href="../how-to/stoppable-services.html"><span class="doc">Make a service stoppable</span></a>.</p>
+</section>
+<section id="logs-in-graylog">
+<h2>Logs in Graylog<a class="headerlink" href="#logs-in-graylog" title="Link to this heading">#</a></h2>
+<p>Your site may send pod logs to Graylog. If so, each workload row has a
+<strong>Graylog</strong> button. It searches Graylog for the logs of all the workload’s
+pods, including pods that no longer exist. Use it to read logs from before a
+restart. Hover over the button to see the search, and the time range when
+the app can derive it from your site’s Graylog link. The search matches pod names, not
+namespaces, so it can also find a workload with the same name in another
+namespace.</p>
+<p>A pod with no owner has its <strong>Graylog</strong> link in its <strong>Dashboards</strong> menu
+instead. Pods run by Jobs have no Graylog link.</p>
+</section>
+<section id="dashboards-in-grafana">
+<h2>Dashboards in Grafana<a class="headerlink" href="#dashboards-in-grafana" title="Link to this heading">#</a></h2>
+<p>Your site may link the application’s cluster to Grafana. If so, you get these
+links. Each one opens Grafana in a new tab.</p>
+<ul class="simple">
+<li><p><strong>Resources</strong> on each workload row opens the workload’s CPU and memory
+dashboard.</p></li>
+<li><p><strong>Open Grafana</strong>, above the pods table, opens the cluster’s Grafana home
+page.</p></li>
+<li><p>Each pod’s <strong>Dashboards</strong> menu has the pod’s and its node’s dashboards. See
+below.</p></li>
+<li><p><strong>All pods in Explore</strong> shows <strong>CPU</strong>, <strong>Memory</strong> and <strong>Restarts</strong> links
+above the pods table, on sites that turn them on. Each opens a Grafana
+Explore graph with one line per pod in the application. They need Explore
+access in Grafana, which Grafana’s Viewer role does not have.</p></li>
+</ul>
+<p>Hover over a workload button to see which dashboard it opens and its time
+range.</p>
+<section id="the-pod-dashboards-menu">
+<h3>The pod Dashboards menu<a class="headerlink" href="#the-pod-dashboards-menu" title="Link to this heading">#</a></h3>
+<p>To see a pod’s dashboards, click the chart icon between <strong>Logs</strong> and the
+restart button. The menu has up to two sections. The icon is hidden when the
+menu would be empty.</p>
+<a class="reference external image-reference" href="../_images/tutorial-app-05-dashboards-menu.png"><img alt="A pod's Dashboards menu" src="../_images/tutorial-app-05-dashboards-menu.png" />
+</a>
+<p>The <strong>Pod</strong> section lists, in order:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p>Opens</p></th>
+<th class="head"><p>Shown when</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Graylog</p></td>
+<td><p>Graylog search for this pod’s logs</p></td>
+<td><p>Graylog is on and the pod has no owner.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Resources</p></td>
+<td><p>Kubernetes / Compute Resources / Pod</p></td>
+<td><p>Grafana is on for the cluster.</p></td>
+</tr>
+<tr class="row-even"><td><p>Network</p></td>
+<td><p>Kubernetes / Networking / Pod</p></td>
+<td><p>The pod has its own network. It is hidden for <code class="docutils literal notranslate"><span class="pre">hostNetwork:</span> <span class="pre">true</span></code> pods, where the counters are the whole host’s.</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>PVC name</em></p></td>
+<td><p>Kubernetes / Persistent Volumes</p></td>
+<td><p>One item for each PersistentVolumeClaim the pod mounts.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <strong>Node</strong> section is headed with the node’s short name, for example
+<strong>Node worker1</strong>. It lists:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p>Opens</p></th>
+<th class="head"><p>Shown when</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pods</p></td>
+<td><p>Kubernetes / Compute Resources / Node (Pods)</p></td>
+<td><p>Always.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hardware</p></td>
+<td><p>Node Exporter / Nodes</p></td>
+<td><p>The node’s address is known.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each item shows its time range on the right: 6h for most Grafana dashboards,
+1h for Hardware, and for Graylog the range when the app can derive it from
+your site’s Graylog link.</p>
+<p>The app reads each pod’s details from Kubernetes to build the Network, volume
+and Node items. Until that finishes, the menu shows “Loading network and
+volume links…” and has no Node section. If your account may not read the pod,
+the menu shows only Resources (and Graylog for a pod with no owner).</p>
+<p>Administrators set up these links in <a class="reference internal" href="../how-to/observability-links.html"><span class="doc">Observability Links</span></a>.</p>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="getting-started.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Getting started with ArgoCD Monitor</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="dev-environment.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Set up a Development Environment</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

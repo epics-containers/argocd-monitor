@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Developer Workflow &#8212; argocd-monitor 1.4.0-beta.1 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f4a142f8" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=495c0f3b"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/developer-workflow';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://epics-containers.github.io/argocd-monitor/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="How-to Guides" href="../how-to.html" />
+    <link rel="prev" title="Set up a Development Environment" href="dev-environment.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">argocd-monitor</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Using ArgoCD Monitor</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="getting-started.html">Getting started with ArgoCD Monitor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exploring-an-application.html">Exploring an application</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dev-environment.html">Set up a Development Environment</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Developer Workflow</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tutorials.html" class="nav-link">Tutorials</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Developer Workflow</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="developer-workflow">
+<h1>Developer Workflow<a class="headerlink" href="#developer-workflow" title="Link to this heading">#</a></h1>
+<p>This page covers the day-to-day commands for working on argocd-monitor,
+and the conventions the project follows. It assumes you have finished
+<a class="reference internal" href="dev-environment.html"><span class="doc">Set up a Development Environment</span></a>.</p>
+<p>The project uses <a class="reference external" href="https://just.systems/">just</a> as its task runner. Run
+<code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">--list</span></code> to see every recipe. The tools underneath are Node.js 22
+with npm, Vite, Vitest, ESLint and TypeScript for the app, and uv with
+Sphinx for the docs.</p>
+<section id="before-committing">
+<h2>Before committing<a class="headerlink" href="#before-committing" title="Link to this heading">#</a></h2>
+<p>Run all checks (lint, type check, unit tests and the docs build) in
+parallel:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>check
+</pre></div>
+</div>
+<p>It runs the same lint, type check and tests as CI, plus the docs build, so
+a passing <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">check</span></code> predicts a passing <code class="docutils literal notranslate"><span class="pre">check</span></code> job.
+<a class="reference internal" href="../explanations/ci-cd-pipeline.html"><span class="doc">CI/CD Pipeline</span></a> describes everything CI runs.</p>
+</section>
+<section id="code-quality">
+<h2>Code quality<a class="headerlink" href="#code-quality" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>lint<span class="w">          </span><span class="c1"># ESLint, then a full TypeScript type check</span>
+just<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># Vitest with a coverage report</span>
+just<span class="w"> </span>test-watch<span class="w">    </span><span class="c1"># Vitest in watch mode (re-runs on file change)</span>
+just<span class="w"> </span>pre-commit<span class="w">    </span><span class="c1"># Run every pre-commit hook on every file</span>
+just<span class="w"> </span>e2e<span class="w">           </span><span class="c1"># Playwright end-to-end smoke tests</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">test</span></code> prints a coverage table showing which source files are tested
+and which lines are missed.</p>
+<p><code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">e2e</span></code> is not part of <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">check</span></code> and does not run in CI. It
+installs Chromium and its system libraries first (a large download on the
+first run), then runs the tests in <code class="docutils literal notranslate"><span class="pre">e2e/</span></code>. Playwright starts its own dev
+server on port 5173, or reuses one that is already running there.</p>
+</section>
+<section id="pre-commit-hooks">
+<h2>Pre-commit hooks<a class="headerlink" href="#pre-commit-hooks" title="Link to this heading">#</a></h2>
+<p>The hooks run on <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">commit</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eslint</span></code> (with auto-fix) and <code class="docutils literal notranslate"><span class="pre">tsc</span></code> on changed JavaScript and TypeScript</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">check-yaml</span></code> (Helm templates excluded), <code class="docutils literal notranslate"><span class="pre">end-of-file-fixer</span></code>,
+<code class="docutils literal notranslate"><span class="pre">check-merge-conflict</span></code> and <code class="docutils literal notranslate"><span class="pre">check-added-large-files</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">helm-schema</span></code>, which regenerates <code class="docutils literal notranslate"><span class="pre">helm/argocd-monitor/values.schema.json</span></code>
+from the <code class="docutils literal notranslate"><span class="pre">&#64;schema</span></code> annotations in <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gitleaks</span></code>, which scans for secrets</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">conventional-pre-commit</span></code>, which checks the commit message (see
+<a class="reference internal" href="#dev-commit-messages">Commit messages</a>)</p></li>
+</ul>
+<p>If a hook changes a file (an ESLint fix, a newline, a regenerated schema),
+the commit stops: review the change, stage it, and commit again. The
+commit message check is a <code class="docutils literal notranslate"><span class="pre">commit-msg</span></code> hook, which <code class="docutils literal notranslate"><span class="pre">pre-commit</span> <span class="pre">install</span></code>
+does not set up; enable it once with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pre-commit<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>commit-msg
+</pre></div>
+</div>
+<p>(Outside the dev container, prefix it with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code>.)</p>
+</section>
+<section id="the-dev-server">
+<h2>The dev server<a class="headerlink" href="#the-dev-server" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>dev<span class="w">           </span><span class="c1"># Vite dev server on http://localhost:5173</span>
+just<span class="w"> </span>build<span class="w">         </span><span class="c1"># Production build (type check + Vite build) into dist/</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">dev</span></code> starts Vite with hot module replacement. It proxies <code class="docutils literal notranslate"><span class="pre">/api/</span></code> and
+<code class="docutils literal notranslate"><span class="pre">/auth/</span></code> to ArgoCD (see <a class="reference internal" href="dev-environment.html"><span class="doc">Set up a Development Environment</span></a> for the hard-coded target),
+and serves its own versions of the endpoints that nginx answers in
+production: <code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> and
+<code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code>. <a class="reference internal" href="../explanations/nginx-proxy.html"><span class="doc">The nginx Proxy</span></a> compares
+them.</p>
+<section id="environment-variables">
+<h3>Environment variables<a class="headerlink" href="#environment-variables" title="Link to this heading">#</a></h3>
+<p>Vite reads <code class="docutils literal notranslate"><span class="pre">.env</span></code> (copy it from <code class="docutils literal notranslate"><span class="pre">.env.example</span></code>) as well as the shell
+environment.</p>
+<p>Read by the dev server only:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ARGOCD_AUTH_TOKEN</span></code></p></td>
+<td><p>Sent to ArgoCD as the <code class="docutils literal notranslate"><span class="pre">argocd.token</span></code> cookie on proxied requests that do not already carry one. The app’s login dialog still appears until you paste a token, because it checks the browser’s own storage; the variable mainly helps requests made outside the app.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_CLIENT_IP</span></code></p></td>
+<td><p>Pretend requests come from this IP (see below)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VITE_DEV_BEAMLINE</span></code></p></td>
+<td><p>Namespace returned by <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> when <code class="docutils literal notranslate"><span class="pre">DEV_CLIENT_IP</span></code> is not set (default empty: no auto-filter)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_URL_TEMPLATE</span></code></p></td>
+<td><p>Enables Grafana links, with this URL template (for example <code class="docutils literal notranslate"><span class="pre">https://k8s-{cluster}-grafana.example.com</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_CLUSTER_PATTERN</span></code></p></td>
+<td><p>Grafana <code class="docutils literal notranslate"><span class="pre">clusterPattern</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_NODE_INSTANCE_TEMPLATE</span></code></p></td>
+<td><p>Grafana <code class="docutils literal notranslate"><span class="pre">nodeInstanceTemplate</span></code> (for example <code class="docutils literal notranslate"><span class="pre">{node}:9100</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_EXPLORE</span></code></p></td>
+<td><p>Set to <code class="docutils literal notranslate"><span class="pre">1</span></code> to show the app-wide Explore links</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_URL_TEMPLATE</span></code></p></td>
+<td><p>Enables Graylog links, with this search URL template (containing <code class="docutils literal notranslate"><span class="pre">{query}</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_POD_FIELD</span></code></p></td>
+<td><p>Graylog pod-name field (default <code class="docutils literal notranslate"><span class="pre">pod_name</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">VITE_*</span></code> variables (<code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_PROJECT</span></code>, <code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_HOST</span></code>,
+<code class="docutils literal notranslate"><span class="pre">VITE_ARGOCD_BASE_URL</span></code>, <code class="docutils literal notranslate"><span class="pre">VITE_REFRESH_INTERVAL</span></code>, <code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code>) are
+compiled into the app. They apply to the dev server and to any build you
+make yourself, but the published container image is built with only
+<code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code> set. <a class="reference internal" href="../reference/environment-variables.html"><span class="doc">Environment variables</span></a> lists
+them.</p>
+</section>
+<section id="testing-ip-dependent-features">
+<h3>Testing IP-dependent features<a class="headerlink" href="#testing-ip-dependent-features" title="Link to this heading">#</a></h3>
+<p>The namespace auto-filter depends on the client’s IP address. To try it
+from your desk, pass an IP to <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">dev</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>dev<span class="w"> </span><span class="m">172</span>.23.116.5
+</pre></div>
+</div>
+<p>This sets <code class="docutils literal notranslate"><span class="pre">DEV_CLIENT_IP</span></code>. The dev server then reports that IP from
+<code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code>, and resolves <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> by matching it against the
+CIDR ranges in <code class="docutils literal notranslate"><span class="pre">scripts/beamline-namespaces.yaml</span></code>, the same <code class="docutils literal notranslate"><span class="pre">namespaceMap</span></code>
+values fragment the Helm chart uses. The fake IP is only added to those
+two local endpoints, never to requests proxied to ArgoCD.</p>
+</section>
+</section>
+<section id="documentation">
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>docs<span class="w">          </span><span class="c1"># Build the Sphinx docs into build/html (fails on warnings)</span>
+just<span class="w"> </span>docs-watch<span class="w">    </span><span class="c1"># Rebuild and live-reload in the browser on each change</span>
+</pre></div>
+</div>
+<p>CI treats Sphinx warnings as errors, so run <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">docs</span></code> before committing
+any change under <code class="docutils literal notranslate"><span class="pre">docs/</span></code>. Every new page must be listed in a <code class="docutils literal notranslate"><span class="pre">toctree</span></code> in
+its section’s index page (for example <code class="docutils literal notranslate"><span class="pre">docs/how-to.md</span></code>), or the build
+fails.</p>
+<p>The docs follow the <a class="reference external" href="https://diataxis.fr">Diataxis</a> framework:
+tutorials (learning), how-to guides (tasks), explanations
+(understanding) and reference (facts). Put a new page in the section that
+matches what the reader is trying to do.</p>
+</section>
+<section id="helm-chart">
+<h2>Helm chart<a class="headerlink" href="#helm-chart" title="Link to this heading">#</a></h2>
+<p>Describe each value in <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code> with <code class="docutils literal notranslate"><span class="pre">&#64;schema</span></code> annotations; the
+pre-commit hook regenerates <code class="docutils literal notranslate"><span class="pre">values.schema.json</span></code> from them. Never edit the
+schema by hand, and never bump <code class="docutils literal notranslate"><span class="pre">version</span></code> in <code class="docutils literal notranslate"><span class="pre">Chart.yaml</span></code>: CI sets the
+chart version from the release tag.</p>
+<p>To render the chart locally, run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">template</span> <span class="pre">helm/argocd-monitor</span></code>
+with your values.</p>
+<section id="sealed-secrets-for-oauth2-proxy">
+<h3>Sealed secrets for oauth2-proxy<a class="headerlink" href="#sealed-secrets-for-oauth2-proxy" title="Link to this heading">#</a></h3>
+<p>Two recipes create the Kubernetes Secret that the oauth2-proxy sidecar
+needs (keys <code class="docutils literal notranslate"><span class="pre">client-secret</span></code> and <code class="docutils literal notranslate"><span class="pre">cookie-secret</span></code>), sealed with
+<a class="reference external" href="https://github.com/bitnami-labs/sealed-secrets">kubeseal</a>, and apply it to
+the cluster your <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> points at:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>seal-secret-plain<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;secret-name&gt;<span class="w">   </span><span class="c1"># prompts for the client secret</span>
+just<span class="w"> </span>seal-secret<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;secret-name&gt;<span class="w">         </span><span class="c1"># reads a PGP-encrypted client secret</span>
+</pre></div>
+</div>
+<p>Both generate a random cookie secret. <code class="docutils literal notranslate"><span class="pre">seal-secret</span></code> decrypts the pasted
+secret with your <code class="docutils literal notranslate"><span class="pre">gpg</span></code> key. Use the secret name as the chart’s
+<code class="docutils literal notranslate"><span class="pre">oauth2Proxy.existingSecret</span></code> value.</p>
+</section>
+</section>
+<section id="commit-messages">
+<span id="dev-commit-messages"></span><h2>Commit messages<a class="headerlink" href="#commit-messages" title="Link to this heading">#</a></h2>
+<p>Commit messages follow <a class="reference external" href="https://www.conventionalcommits.org/">Conventional Commits</a>,
+checked by the <code class="docutils literal notranslate"><span class="pre">conventional-pre-commit</span></code> hook. Start the summary with one
+of the types the hook accepts by default: <code class="docutils literal notranslate"><span class="pre">feat</span></code>, <code class="docutils literal notranslate"><span class="pre">fix</span></code>, <code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">chore</span></code>,
+<code class="docutils literal notranslate"><span class="pre">refactor</span></code>, <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">ci</span></code>, <code class="docutils literal notranslate"><span class="pre">perf</span></code>, <code class="docutils literal notranslate"><span class="pre">style</span></code> or <code class="docutils literal notranslate"><span class="pre">revert</span></code>, for
+example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>fix: keep the refresh token when the auth token expires
+</pre></div>
+</div>
+<p>Keep the summary line under about 70 characters and put details in the
+body.</p>
+</section>
+<section id="typical-workflow">
+<h2>Typical workflow<a class="headerlink" href="#typical-workflow" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Create a branch. Nothing is pushed directly to <code class="docutils literal notranslate"><span class="pre">main</span></code>; every change
+goes through a pull request, which is also what triggers CI.</p></li>
+<li><p>Make your changes, with <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">test-watch</span></code> or <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">docs-watch</span></code> for fast
+feedback.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">check</span></code>.</p></li>
+<li><p>Commit; the pre-commit hooks run.</p></li>
+<li><p>Push and open a pull request.</p></li>
+</ol>
+<p>Releases are made by pushing a tag; see
+<a class="reference internal" href="../explanations/ci-cd-pipeline.html"><span class="doc">CI/CD Pipeline</span></a>.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="dev-environment.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Set up a Development Environment</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../how-to.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">How-to Guides</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#before-committing">Before committing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-quality">Code quality</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pre-commit-hooks">Pre-commit hooks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-dev-server">The dev server</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#environment-variables">Environment variables</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-ip-dependent-features">Testing IP-dependent features</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation">Documentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#helm-chart">Helm chart</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sealed-secrets-for-oauth2-proxy">Sealed secrets for oauth2-proxy</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#commit-messages">Commit messages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#typical-workflow">Typical workflow</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/epics-containers/argocd-monitor/edit/main/docs/tutorials/developer-workflow.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/tutorials/developer-workflow.md.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
