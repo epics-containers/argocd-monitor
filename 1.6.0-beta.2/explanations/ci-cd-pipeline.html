@@ -1,0 +1,1257 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>CI/CD Pipeline &#8212; argocd-monitor 1.6.0-beta.2 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f4a142f8" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=b1e4e66c"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = `pre.mermaid {
+    /* Same as .mermaid-container > pre */
+    display: block;
+    width: 100%;
+}
+
+pre.mermaid > svg {
+    /* Same as .mermaid-container > pre > svg */
+    height: 500px;
+    width: 100%;
+    max-width: 100% !important;
+}`;
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = `.mermaid-container {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+}
+
+.mermaid-container > pre {
+    display: block;
+    width: 100%;
+}
+
+.mermaid-container > pre > svg {
+    height: 500px;
+    width: 100%;
+    max-width: 100% !important;
+}
+
+.mermaid-fullscreen-btn {
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    color: #333;
+}
+
+.mermaid-fullscreen-btn:hover {
+    opacity: 100% !important;
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    transform: scale(1.1);
+}
+
+.mermaid-fullscreen-btn.dark-theme {
+    background: rgba(50, 50, 50, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #e0e0e0;
+}
+
+.mermaid-fullscreen-btn.dark-theme:hover {
+    background: rgba(60, 60, 60, 1);
+    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);
+}
+
+.mermaid-fullscreen-modal {
+    display: none;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 95vw;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.98);
+    z-index: 9999;
+    padding: 20px;
+    overflow: auto;
+}
+
+.mermaid-fullscreen-modal.dark-theme {
+    background: rgba(0, 0, 0, 0.98);
+}
+
+.mermaid-fullscreen-modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mermaid-container-fullscreen {
+    position: relative;
+    width: 95vw;
+    height: 90vh;
+    max-width: 95vw;
+    max-height: 90vh;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mermaid-container-fullscreen.dark-theme {
+    background: #1a1a1a;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+}
+
+.mermaid-container-fullscreen pre.mermaid {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mermaid-container-fullscreen .mermaid svg {
+    height: 100% !important;
+    width: 100% !important;
+    cursor: grab;
+}
+
+.mermaid-fullscreen-close {
+    position: fixed !important;
+    top: 20px !important;
+    right: 20px !important;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s;
+    font-size: 24px;
+    line-height: 1;
+    color: #333;
+}
+
+.mermaid-fullscreen-close:hover {
+    background: white;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    transform: scale(1.1);
+}
+
+.mermaid-fullscreen-close.dark-theme {
+    background: rgba(50, 50, 50, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e0e0e0;
+}
+
+.mermaid-fullscreen-close.dark-theme:hover {
+    background: rgba(60, 60, 60, 1);
+    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);
+}
+
+.mermaid-fullscreen-modal .mermaid-fullscreen-btn {
+    display: none !important;
+}`;
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        all_mermaids.forEach((el) => {
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+        await mermaid.run();
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    const mermaids_processed = document.querySelectorAll(".mermaid[data-processed='true']");
+
+    if ("False" === "True") {
+        const mermaids_to_add_zoom = -1 === -1 ? all_mermaids.length : -1;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("");
+            if(all_mermaids.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            } else if(svgs.size() !== mermaids_to_add_zoom) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            } else {
+                svgs.each(function() {
+                    var svg = d3.select(this);
+                    svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+                    var inner = svg.select("g");
+                    var zoom = d3.zoom().on("zoom", function(event) {
+                        inner.attr("transform", event.transform);
+                    });
+                    svg.call(zoom);
+                });
+            }
+        }
+    } else if(all_mermaids.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if ("True" !== "True") return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    const closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = '⛶';
+        fullscreenBtn.style.opacity = '50%';
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scroll, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.sdisplay = 'block';
+
+                if ("False" === "True") {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+const load = async () => {
+    initStyles();
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...JSON.parse(
+                    `{"startOnLoad": false}`
+                ),
+                ...{ darkMode: darkTheme, theme: darkTheme ? 'dark' : 'default' },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...JSON.parse(
+        `{"startOnLoad": false}`
+    ),
+    ...{ darkMode: darkTheme, theme: darkTheme ? 'dark' : 'default' },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'explanations/ci-cd-pipeline';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://epics-containers.github.io/argocd-monitor/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reference" href="../reference.html" />
+    <link rel="prev" title="The nginx Proxy" href="nginx-proxy.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">argocd-monitor</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/epics-containers/argocd-monitor" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api-and-auth.html">API and Authentication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nginx-proxy.html">The nginx Proxy</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">CI/CD Pipeline</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../explanations.html" class="nav-link">Explanations</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">CI/CD Pipeline</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="ci-cd-pipeline">
+<h1>CI/CD Pipeline<a class="headerlink" href="#ci-cd-pipeline" title="Link to this heading">#</a></h1>
+<p>This page explains how the project’s checks, builds and releases work,
+from the pre-commit hooks on a developer’s machine to the published
+container image, Helm chart and documentation. It is the single reference
+for CI, releases and pre-commit; <a class="reference internal" href="../tutorials/developer-workflow.html"><span class="doc">Developer Workflow</span></a>
+covers the day-to-day commands.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#pipeline-overview" id="id1">Pipeline overview</a></p></li>
+<li><p><a class="reference internal" href="#check" id="id2">Check</a></p></li>
+<li><p><a class="reference internal" href="#end-to-end-tests" id="id3">End-to-end tests</a></p></li>
+<li><p><a class="reference internal" href="#container-image" id="id4">Container image</a></p></li>
+<li><p><a class="reference internal" href="#helm-chart" id="id5">Helm chart</a></p></li>
+<li><p><a class="reference internal" href="#documentation" id="id6">Documentation</a></p></li>
+<li><p><a class="reference internal" href="#releases" id="id7">Releases</a></p></li>
+<li><p><a class="reference internal" href="#supply-chain-hardening" id="id8">Supply-chain hardening</a></p></li>
+<li><p><a class="reference internal" href="#pre-commit-hooks" id="id9">Pre-commit hooks</a></p></li>
+</ul>
+</nav>
+<section id="pipeline-overview">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Pipeline overview</a><a class="headerlink" href="#pipeline-overview" title="Link to this heading">#</a></h2>
+<p>The pipeline is defined in <code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code>, which calls six
+reusable workflows (<code class="docutils literal notranslate"><span class="pre">_check.yml</span></code>, <code class="docutils literal notranslate"><span class="pre">_e2e.yml</span></code>, <code class="docutils literal notranslate"><span class="pre">_container.yml</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_helm.yml</span></code>, <code class="docutils literal notranslate"><span class="pre">_docs.yml</span></code> and <code class="docutils literal notranslate"><span class="pre">_release.yml</span></code>):</p>
+<pre  class="mermaid">
+        flowchart LR
+    check --&gt; container
+    check --&gt; helm
+    check --&gt; release
+    e2e --&gt; release
+    container --&gt; release
+    helm --&gt; release
+    docs
+    </pre><p>It runs on every push to <code class="docutils literal notranslate"><span class="pre">main</span></code>, every pull request, and every tag.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">container</span></code> and <code class="docutils literal notranslate"><span class="pre">helm</span></code> wait for <code class="docutils literal notranslate"><span class="pre">check</span></code> but run with <code class="docutils literal notranslate"><span class="pre">if:</span> <span class="pre">always()</span></code>, so
+they build even when <code class="docutils literal notranslate"><span class="pre">check</span></code> fails. That way a pull request shows image
+and chart problems alongside lint or test failures. They receive
+<code class="docutils literal notranslate"><span class="pre">publish:</span> <span class="pre">true</span></code> only when <code class="docutils literal notranslate"><span class="pre">check</span></code> succeeded.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">release</span></code> runs only for tags, and only when <code class="docutils literal notranslate"><span class="pre">check</span></code>, <code class="docutils literal notranslate"><span class="pre">e2e</span></code>, <code class="docutils literal notranslate"><span class="pre">container</span></code>
+and <code class="docutils literal notranslate"><span class="pre">helm</span></code> all succeeded.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">e2e</span></code> and <code class="docutils literal notranslate"><span class="pre">docs</span></code> run independently of the other jobs. <code class="docutils literal notranslate"><span class="pre">container</span></code> and
+<code class="docutils literal notranslate"><span class="pre">helm</span></code> do not wait for <code class="docutils literal notranslate"><span class="pre">e2e</span></code>, so a tag whose end-to-end tests fail
+still publishes its image and chart, but gets no GitHub Release.</p></li>
+</ul>
+</section>
+<section id="check">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Check</a><a class="headerlink" href="#check" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">_check.yml</span></code> installs Node 22, runs <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">ci</span></code>, then runs four checks in
+order. A failure stops the job:</p>
+<ol class="arabic simple">
+<li><p><strong>Registry signatures</strong> (<code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">audit</span> <span class="pre">signatures</span></code>) verifies the
+registry signatures and provenance attestations of every installed
+package.</p></li>
+<li><p><strong>ESLint</strong> (<code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">lint</span></code>).</p></li>
+<li><p><strong>Type check</strong> (<code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">tsc</span> <span class="pre">--noEmit</span></code>).</p></li>
+<li><p><strong>Unit tests with coverage</strong> (<code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">test:coverage</span></code>), the Vitest
+suite.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">check</span></code> runs the same lint, type check and tests locally, plus the
+docs build, but not <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">audit</span> <span class="pre">signatures</span></code>.</p>
+</section>
+<section id="end-to-end-tests">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">End-to-end tests</a><a class="headerlink" href="#end-to-end-tests" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">_e2e.yml</span></code> runs the Playwright tests in <code class="docutils literal notranslate"><span class="pre">e2e/</span></code> against the Vite dev
+server. No cluster is involved: the specs mock the API responses they
+need. It installs Node 22 and runs <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">ci</span></code>, then:</p>
+<ol class="arabic simple">
+<li><p>Restores <code class="docutils literal notranslate"><span class="pre">~/.cache/ms-playwright</span></code> from the Actions cache, keyed on the
+installed <code class="docutils literal notranslate"><span class="pre">&#64;playwright/test</span></code> version, so Chromium is downloaded only
+when Playwright is upgraded.</p></li>
+<li><p>Installs Chromium with its system libraries
+(<code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">playwright</span> <span class="pre">install</span> <span class="pre">--with-deps</span> <span class="pre">chromium</span></code>) on a cache miss, or
+just the system libraries (<code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">playwright</span> <span class="pre">install-deps</span> <span class="pre">chromium</span></code>) on a
+hit, since those are not cached.</p></li>
+<li><p>Runs <code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">playwright</span> <span class="pre">test</span></code>. With <code class="docutils literal notranslate"><span class="pre">CI</span></code> set, Playwright always starts its
+own dev server on port 5173 rather than reusing one, and a stray
+<code class="docutils literal notranslate"><span class="pre">test.only</span></code> fails the run.</p></li>
+<li><p>On failure, uploads the HTML report and the traces of failed tests as
+the <code class="docutils literal notranslate"><span class="pre">playwright-report</span></code> artifact. Open a trace with
+<code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">playwright</span> <span class="pre">show-trace</span> <span class="pre">&lt;trace.zip&gt;</span></code>.</p></li>
+</ol>
+<p>Locally, <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">e2e</span></code> runs the same suite.</p>
+</section>
+<section id="container-image">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Container image</a><a class="headerlink" href="#container-image" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">_container.yml</span></code> builds the image from <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile</span></code>, starts it,
+and checks that it answers <code class="docutils literal notranslate"><span class="pre">/healthz</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># from _container.yml</span>
+<span class="l l-Scalar l-Scalar-Plain">docker run -d --name test_container -p 8080:8080 tag_for_testing</span>
+<span class="l l-Scalar l-Scalar-Plain">sleep 2</span>
+<span class="l l-Scalar l-Scalar-Plain">docker logs test_container</span>
+<span class="l l-Scalar l-Scalar-Plain">curl -sf http://localhost:8080/healthz</span>
+</pre></div>
+</div>
+<p>The build argument <code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code> is the tag name on tag builds and
+<code class="docutils literal notranslate"><span class="pre">dev</span></code> otherwise; the app shows it in its header. It is the only <code class="docutils literal notranslate"><span class="pre">VITE_*</span></code>
+build argument CI passes, so the published image always uses the defaults
+for the other build-time <code class="docutils literal notranslate"><span class="pre">VITE_*</span></code> variables.</p>
+<p>The image is pushed to GitHub Container Registry
+(<code class="docutils literal notranslate"><span class="pre">ghcr.io/&lt;owner&gt;/&lt;repo&gt;</span></code>) only when <code class="docutils literal notranslate"><span class="pre">publish</span></code> is true <strong>and</strong> the ref is a
+tag. It is tagged with the git tag, unchanged (for example <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>), and
+<code class="docutils literal notranslate"><span class="pre">latest</span></code>.
+Pull requests and pushes to <code class="docutils literal notranslate"><span class="pre">main</span></code> build and test the image but never
+publish it.</p>
+</section>
+<section id="helm-chart">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Helm chart</a><a class="headerlink" href="#helm-chart" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">_helm.yml</span></code> lints the chart, packages it, and pushes it to an OCI
+registry.</p>
+<p>On a tag, the chart version and app version are the tag, with any
+leading <code class="docutils literal notranslate"><span class="pre">v</span></code> removed:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># from _helm.yml</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;chart_version=</span><span class="si">${</span><span class="nv">GITHUB_REF_NAME</span><span class="p">#v</span><span class="si">}</span><span class="s2">&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$GITHUB_OUTPUT</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+<p>So tag <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code> produces chart version <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code> with app version <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>.
+The chart’s default image tag is its app version, so the chart deploys
+the image built from the same tag. This only works for tags without a
+<code class="docutils literal notranslate"><span class="pre">v</span></code> prefix: the image keeps the prefix while the chart drops it, so a
+chart built from tag <code class="docutils literal notranslate"><span class="pre">v1.2.3</span></code> would look for an image <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code> that does
+not exist. Release tags are therefore plain versions such as <code class="docutils literal notranslate"><span class="pre">1.3.0</span></code>.
+On other runs the chart is packaged with the version in <code class="docutils literal notranslate"><span class="pre">Chart.yaml</span></code>,
+which is never bumped by hand.</p>
+<p>The job also uploads <code class="docutils literal notranslate"><span class="pre">helm/argocd-monitor/values.schema.json</span></code> as a
+workflow artifact. Like the image, the chart is pushed (to
+<code class="docutils literal notranslate"><span class="pre">oci://ghcr.io/&lt;owner&gt;/charts</span></code>) only when <code class="docutils literal notranslate"><span class="pre">publish</span></code> is true and the ref is
+a tag:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>helm<span class="w"> </span>install<span class="w"> </span>argocd-monitor<span class="w"> </span>oci://ghcr.io/&lt;owner&gt;/charts/argocd-monitor<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.2.3
+</pre></div>
+</div>
+</section>
+<section id="documentation">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">_docs.yml</span></code> builds this Sphinx site with
+<code class="docutils literal notranslate"><span class="pre">sphinx-build</span> <span class="pre">--fresh-env</span> <span class="pre">--fail-on-warning</span></code>, so any Sphinx warning fails
+the build. A page missing from every <code class="docutils literal notranslate"><span class="pre">toctree</span></code> is a warning.</p>
+<ul class="simple">
+<li><p><strong>Versioned directories.</strong> Each build goes in a directory named after the
+ref, with characters other than letters, digits, <code class="docutils literal notranslate"><span class="pre">.</span></code>, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>
+replaced by <code class="docutils literal notranslate"><span class="pre">_</span></code>. Tags keep their name unchanged, so tag <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code> is
+published under <code class="docutils literal notranslate"><span class="pre">1.2.3/</span></code>, and <code class="docutils literal notranslate"><span class="pre">main</span></code> under <code class="docutils literal notranslate"><span class="pre">main/</span></code>.</p></li>
+<li><p><strong>Version switcher.</strong> <code class="docutils literal notranslate"><span class="pre">.github/pages/make_switcher.py</span></code> adds the version to
+<code class="docutils literal notranslate"><span class="pre">switcher.json</span></code>, which drives the site’s version drop-down.</p></li>
+<li><p><strong>Publishing.</strong> Only builds for tags and <code class="docutils literal notranslate"><span class="pre">main</span></code> are pushed to the
+<code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch. Pull requests build the docs but do not publish them.</p></li>
+<li><p><strong>Tag pushes</strong> wait 60 seconds before checking out, to avoid a git
+conflict on <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> with a branch push made at the same time.</p></li>
+</ul>
+</section>
+<section id="releases">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Releases</a><a class="headerlink" href="#releases" title="Link to this heading">#</a></h2>
+<p>To release, a maintainer pushes a tag:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>tag<span class="w"> </span><span class="m">1</span>.2.3<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span><span class="m">1</span>.2.3
+</pre></div>
+</div>
+<p>The tag runs the whole pipeline. If <code class="docutils literal notranslate"><span class="pre">check</span></code>, <code class="docutils literal notranslate"><span class="pre">container</span></code> and <code class="docutils literal notranslate"><span class="pre">helm</span></code>
+succeed, the image and chart are published; the GitHub Release also
+needs <code class="docutils literal notranslate"><span class="pre">e2e</span></code>:</p>
+<ul class="simple">
+<li><p>the image is pushed to GHCR as <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code> and <code class="docutils literal notranslate"><span class="pre">latest</span></code>;</p></li>
+<li><p>the chart is pushed as version <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>;</p></li>
+<li><p>the docs are published under <code class="docutils literal notranslate"><span class="pre">1.2.3/</span></code> (whether or not the other jobs
+succeed);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_release.yml</span></code> downloads the workflow artifacts and creates a <strong>GitHub
+Release</strong> with release notes generated from the merged pull requests.
+The artifacts, currently <code class="docutils literal notranslate"><span class="pre">values.schema.json</span></code>, are attached to the
+release. A tag name containing <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code> or <code class="docutils literal notranslate"><span class="pre">rc</span></code> anywhere (for example
+<code class="docutils literal notranslate"><span class="pre">1.2.0-beta.1</span></code>) marks the release as a pre-release.</p></li>
+</ul>
+</section>
+<section id="supply-chain-hardening">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Supply-chain hardening</a><a class="headerlink" href="#supply-chain-hardening" title="Link to this heading">#</a></h2>
+<p>Several settings reduce the risk from a compromised dependency:</p>
+<ul class="simple">
+<li><p><strong>No install scripts.</strong> <code class="docutils literal notranslate"><span class="pre">.npmrc</span></code> sets <code class="docutils literal notranslate"><span class="pre">ignore-scripts=true</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">install</span></code> and <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">ci</span></code> never run package lifecycle scripts, and the
+image build runs <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">ci</span> <span class="pre">--ignore-scripts</span></code>.</p></li>
+<li><p><strong>Signature checks.</strong> <code class="docutils literal notranslate"><span class="pre">.npmrc</span></code> also sets <code class="docutils literal notranslate"><span class="pre">audit-signatures=true</span></code>, and CI
+runs <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">audit</span> <span class="pre">signatures</span></code>.</p></li>
+<li><p><strong>Dependabot with a cooldown.</strong> <code class="docutils literal notranslate"><span class="pre">.github/dependabot.yml</span></code> checks npm, pip,
+GitHub Actions and the base images in <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile</span></code> weekly (not
+the dev container’s <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code>), but proposes a version
+only once it has been published for 30 days (60 for a major version).
+This gives the ecosystem time to spot a malicious release first. Minor
+and patch npm updates are grouped into one pull request.</p></li>
+<li><p><strong>CODEOWNERS.</strong> <code class="docutils literal notranslate"><span class="pre">.github/CODEOWNERS</span></code> names a maintainer as owner of
+every path (<code class="docutils literal notranslate"><span class="pre">*</span></code>), and repeats it explicitly for the dependency manifests
+and lock files, <code class="docutils literal notranslate"><span class="pre">.npmrc</span></code>, <code class="docutils literal notranslate"><span class="pre">.github/</span></code>, <code class="docutils literal notranslate"><span class="pre">docker/</span></code> and <code class="docutils literal notranslate"><span class="pre">helm/</span></code>. It only
+forces a review when branch protection on <code class="docutils literal notranslate"><span class="pre">main</span></code> requires code-owner
+approval.</p></li>
+<li><p><strong>Pinned actions.</strong> The two third-party actions that publish,
+<code class="docutils literal notranslate"><span class="pre">peaceiris/actions-gh-pages</span></code> (docs) and <code class="docutils literal notranslate"><span class="pre">softprops/action-gh-release</span></code>
+(releases), are pinned to a commit SHA. The others, including
+<code class="docutils literal notranslate"><span class="pre">docker/login-action</span></code> and <code class="docutils literal notranslate"><span class="pre">docker/build-push-action</span></code>, are pinned only to
+a major-version tag.</p></li>
+</ul>
+</section>
+<section id="pre-commit-hooks">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Pre-commit hooks</a><a class="headerlink" href="#pre-commit-hooks" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">.pre-commit-config.yaml</span></code> defines hooks that run on <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">commit</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Source</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check-added-large-files</span></code></p></td>
+<td><p>pre-commit-hooks</p></td>
+<td><p>Prevent accidental commits of large files</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check-yaml</span></code></p></td>
+<td><p>pre-commit-hooks</p></td>
+<td><p>Validate YAML syntax (Helm templates excluded)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check-merge-conflict</span></code></p></td>
+<td><p>pre-commit-hooks</p></td>
+<td><p>Catch unresolved merge markers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">end-of-file-fixer</span></code></p></td>
+<td><p>pre-commit-hooks</p></td>
+<td><p>Ensure files end with a newline</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eslint</span></code></p></td>
+<td><p>local</p></td>
+<td><p>Lint and auto-fix JS and TS files</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsc</span></code></p></td>
+<td><p>local</p></td>
+<td><p>TypeScript type check</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">helm-schema</span></code></p></td>
+<td><p>helm-values-schema-json</p></td>
+<td><p>Regenerate <code class="docutils literal notranslate"><span class="pre">values.schema.json</span></code> from the <code class="docutils literal notranslate"><span class="pre">&#64;schema</span></code> annotations in <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gitleaks</span></code></p></td>
+<td><p>gitleaks</p></td>
+<td><p>Scan for accidentally committed secrets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">conventional-pre-commit</span></code></p></td>
+<td><p>compilerla</p></td>
+<td><p>Check the commit message follows Conventional Commits (a <code class="docutils literal notranslate"><span class="pre">commit-msg</span></code> hook)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">helm-schema</span></code> hook keeps the committed schema in step with
+<code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>. Edit the annotations in <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>, never the schema
+file; if the hook rewrites the schema, stage it and commit again.</p>
+<p><code class="docutils literal notranslate"><span class="pre">conventional-pre-commit</span></code> runs at the <code class="docutils literal notranslate"><span class="pre">commit-msg</span></code> stage, which
+<code class="docutils literal notranslate"><span class="pre">pre-commit</span> <span class="pre">install</span></code> does not set up by default. Run
+<code class="docutils literal notranslate"><span class="pre">pre-commit</span> <span class="pre">install</span> <span class="pre">--hook-type</span> <span class="pre">commit-msg</span></code> once to enable it.</p>
+<p>CI does not run pre-commit. The overlap with <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">check</span></code> is deliberate:
+the hooks check each commit’s staged files and fix what they can, while
+<code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">check</span></code> validates the whole project, including tests and the docs
+build, without changing anything.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="nginx-proxy.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">The nginx Proxy</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../reference.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Reference</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-overview">Pipeline overview</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check">Check</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-tests">End-to-end tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#container-image">Container image</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#helm-chart">Helm chart</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation">Documentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#releases">Releases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supply-chain-hardening">Supply-chain hardening</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pre-commit-hooks">Pre-commit hooks</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/epics-containers/argocd-monitor/edit/main/docs/explanations/ci-cd-pipeline.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/explanations/ci-cd-pipeline.md.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
