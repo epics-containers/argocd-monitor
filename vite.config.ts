@@ -34,6 +34,25 @@ function loadBeamlineRanges(): { cidr: string; namespace: string }[] {
   return ranges
 }
 
+// Parse scripts/groups.yaml, which keeps each group's namespaces as a flow list
+// on the line after its name. Same no-YAML-dep approach as above.
+function loadGroups(): { name: string; namespaces: string[] }[] {
+  const file = path.resolve(__dirname, 'scripts/groups.yaml')
+  if (!fs.existsSync(file)) return []
+  const groups: { name: string; namespaces: string[] }[] = []
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const name = line.match(/^\s*-\s*name:\s*(.+?)\s*$/)
+    const namespaces = line.match(/^\s*namespaces:\s*\[(.*)\]/)
+    if (name) groups.push({ name: name[1], namespaces: [] })
+    else if (namespaces && groups.length)
+      groups[groups.length - 1].namespaces = namespaces[1]
+        .split(',')
+        .map((n) => n.trim())
+        .filter(Boolean)
+  }
+  return groups
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -201,8 +220,22 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  // Dev-only middleware mirroring the chart's /api/groups-config endpoint.
+  // No groups (Group filter hidden) unless DEV_GROUPS=1, which serves the DLS
+  // groups from scripts/groups.yaml, e.g. `DEV_GROUPS=1 just dev`.
+  const devGroupsConfigPlugin = {
+    name: 'dev-groups-config',
+    configureServer(server: any) {
+      server.middlewares.use('/api/groups-config', (_req: any, res: any) => {
+        const groups = env.DEV_GROUPS === '1' ? loadGroups() : []
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ groups }))
+      })
+    },
+  }
+
   return {
-    plugins: [react(), tailwindcss(), devSpoofIpPlugin, devClientIpPlugin, devCidrBeamlinePlugin, devBeamlinePlugin, devObservabilityConfigPlugin, devViewsConfigPlugin],
+    plugins: [react(), tailwindcss(), devSpoofIpPlugin, devClientIpPlugin, devCidrBeamlinePlugin, devBeamlinePlugin, devObservabilityConfigPlugin, devViewsConfigPlugin, devGroupsConfigPlugin],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

@@ -91,6 +91,10 @@
             },
             "additionalProperties": false
         },
+        "groups": {
+            "description": "Named groups of namespaces for the Group filter on the applications list. Each entry is {name, namespaces}. Empty hides the filter",
+            "type": "array"
+        },
         "image": {
             "type": "object",
             "properties": {

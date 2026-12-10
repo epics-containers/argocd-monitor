@@ -37,8 +37,13 @@ export function wideApplications(count = 60) {
   });
 }
 
-/** Serve a mocked ArgoCD API: anonymous auth and a wide application list. */
-export async function mockApi(page: Page, apps: unknown[] = wideApplications()) {
+/** Serve a mocked ArgoCD API: anonymous auth and a wide application list.
+ *  `groups` is served at /api/groups-config (none by default). */
+export async function mockApi(
+  page: Page,
+  apps: unknown[] = wideApplications(),
+  groups: { name: string; namespaces: string[] }[] = [],
+) {
   const api = (path: string) => (url: URL) => url.pathname === path;
   // Match on pathname: a "**/api/**" glob would also catch Vite's /src/api/*.ts.
   await page.route(
@@ -50,6 +55,9 @@ export async function mockApi(page: Page, apps: unknown[] = wideApplications()) 
   );
   await page.route(api("/api/beamline"), (route) =>
     route.fulfill({ json: { namespace: "" } }),
+  );
+  await page.route(api("/api/groups-config"), (route) =>
+    route.fulfill({ json: { groups } }),
   );
   await page.route(api("/api/v1/applications"), (route) =>
     route.fulfill({ json: { items: apps, metadata: {} } }),

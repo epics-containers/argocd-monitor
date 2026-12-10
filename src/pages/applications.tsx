@@ -8,12 +8,14 @@ import { columns } from "@/components/app-table/columns";
 import { LoadingSpinner } from "@/components/shared/loading-spinner";
 import { useApplications } from "@/hooks/use-applications";
 import { useBeamlineAutoFilter } from "@/hooks/use-beamline-auto-filter";
+import { useGroupsConfig } from "@/hooks/use-groups-config";
 
 export function ApplicationsPage() {
   const project = (import.meta.env.VITE_ARGOCD_PROJECT as string) || undefined;
   const { data: applications, isLoading, error, dataUpdatedAt } = useApplications(project);
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
+  const { data: groups } = useGroupsConfig();
 
   useEffect(() => {
     sessionStorage.setItem("tableFilters", searchParams.toString());
@@ -57,7 +59,11 @@ export function ApplicationsPage() {
           </Button>
         </div>
       </div>
-      <DataTable columns={columns} data={applications ?? []} />
+      <DataTable
+        columns={columns}
+        data={applications ?? []}
+        groups={groups}
+      />
     </div>
   );
 }

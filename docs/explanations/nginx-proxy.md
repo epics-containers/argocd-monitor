@@ -46,6 +46,7 @@ so the app can be developed without nginx.
 | `/api/oauth2/userinfo` | Only with `oauth2Proxy.enabled`: user name and email from the headers oauth2-proxy adds | Not present | Not present |
 | `/api/client-ip` | `$remote_addr` and `X-Forwarded-For` | Same | Middleware returning the socket address and `X-Forwarded-For` |
 | `/api/beamline` | Namespace from a `geo` map of client IP ranges when `namespaceMap.enabled`, else empty | Always empty (no auto-filter) | `VITE_DEV_BEAMLINE`, or a CIDR match of `DEV_CLIENT_IP` against `scripts/beamline-namespaces.yaml` |
+| `/api/groups-config` | JSON rendered from the `groups` value | No groups | `scripts/groups.yaml` with `DEV_GROUPS=1`, else no groups |
 | `/api/observability-config` | JSON rendered from the `grafana` and `graylog` values | Both disabled | Built from the `DEV_GRAFANA_*` and `DEV_GRAYLOG_*` variables |
 | `/api/views-config` | JSON rendered from the `views` value | No views | The file named by `DEV_VIEWS_JSON`, else no views |
 | `/healthz` | `200 ok`, used by the liveness and readiness probes | `200 ok` | Not present |
@@ -190,7 +191,7 @@ of two ways:
   bind mount that overwrites the file on your host.
 
 The template answers `/api/client-ip` and serves stubs for
-`/api/beamline` and `/api/observability-config`. It has no
+`/api/beamline`, `/api/groups-config` and `/api/observability-config`. It has no
 `/api/auth-mode`, so the bare image always runs in manual token mode.
 
 ### Helm chart: a rendered ConfigMap
@@ -217,6 +218,8 @@ The ConfigMap also carries:
   `alias` at `/api/observability-config`. Keeping it in a separate file
   means regex backslashes and quotes in the Grafana `clusterPattern` need
   no nginx escaping.
+- `groups-config.json`, mounted beside it and served the same way at
+  `/api/groups-config`.
 - `geo.conf`, only when `namespaceMap.enabled`, mounted beside
   `default.conf`. nginx's main configuration includes every
   `conf.d/*.conf` file at `http` level, so the `geo` block defines

@@ -1,0 +1,27 @@
+# Science groups (formerly "villages") for the Group filter on the applications
+# list. The list matches the cluster's `*-beamline` namespaces as of 2026-12-10,
+# each in exactly one group. Infrastructure namespaces such as beamline-controls
+# and beamline-sim are deliberately left out, so they show only under
+# "All groups". Some placements are not confirmed: the doubtful ones are listed
+# on https://github.com/epics-containers/argocd-monitor/issues/92
+# Keep the flow style below: `DEV_GROUPS=1 just dev` reads this file with a
+# line-based parser.
+groups:
+  - name: Macromolecular Crystallography
+    namespaces: [i02-1-beamline, i02-2-beamline, i03-beamline, i04-beamline, i04-1-beamline, i23-beamline, i24-beamline]
+  - name: Crystallography
+    namespaces: [i11-beamline, i15-beamline, i15-1-beamline, i19-beamline]
+  - name: Imaging & Microscopy
+    namespaces: [i08-beamline, i12-beamline, i13-beamline, i13-1-beamline, i14-beamline, k11-beamline]
+  - name: Magnetic Materials
+    namespaces: [i06-beamline, i10-beamline, i16-beamline, i21-beamline]
+  - name: Soft Condensed Matter
+    namespaces: [b21-beamline, b22-beamline, b23-beamline, i22-beamline]
+  - name: Spectroscopy
+    namespaces: [b18-beamline, i18-beamline, i20-beamline, i20-1-beamline]
+  - name: Structures & Surfaces
+    namespaces: [i05-beamline, b07-beamline, b07-1-beamline, i07-beamline, i09-beamline]
+  - name: Biological Cryo-Imaging
+    namespaces: [b24-beamline]
+  - name: Test & Development
+    namespaces: [b01-1-beamline, b16-beamline, p21-beamline, p38-beamline, p45-beamline, p46-beamline, p47-beamline, p48-beamline, p49-beamline, p51-beamline, p99-beamline, t11-beamline]

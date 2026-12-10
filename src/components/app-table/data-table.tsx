@@ -27,30 +27,49 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import type { NamespaceGroup } from "@/api/groups-config";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   /** Column id to use for the namespace dropdown filter. */
   namespaceColumnId?: string;
+  /** Named sets of namespaces for the Group dropdown. Hidden when empty. */
+  groups?: NamespaceGroup[];
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   namespaceColumnId = "namespace",
+  groups = [],
 }: DataTableProps<TData, TValue>) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [sorting, setSorting] = useState<SortingState>([]);
   const globalFilter = searchParams.get("q") ?? "";
   const namespaceFilter = searchParams.get("ns") ?? "";
+  const groupFilter = searchParams.get("group") ?? "";
+
+  const namespaceOf = useMemo(() => {
+    const col = columns.find((c) => "id" in c && c.id === namespaceColumnId);
+    if (!col || !("accessorFn" in col) || !col.accessorFn) return null;
+    const accessorFn = col.accessorFn;
+    return (row: TData) => String(accessorFn(row, 0));
+  }, [columns, namespaceColumnId]);
 
   const namespaces = useMemo(() => {
-    const col = columns.find((c) => "id" in c && c.id === namespaceColumnId);
-    if (!col || !("accessorFn" in col) || !col.accessorFn) return [];
-    const values = new Set(data.map((row) => String(col.accessorFn(row, 0))));
-    return [...values].sort();
-  }, [data, columns, namespaceColumnId]);
+    if (!namespaceOf) return [];
+    return [...new Set(data.map(namespaceOf))].sort();
+  }, [data, namespaceOf]);
+
+  // An unknown ?group= (not in the config) is ignored rather than hiding
+  // every application behind a filter the dropdown cannot show.
+  const activeGroup = groups.find((g) => g.name === groupFilter);
+  const rows = useMemo(() => {
+    if (!activeGroup || !namespaceOf) return data;
+    const members = new Set(activeGroup.namespaces);
+    return data.filter((row) => members.has(namespaceOf(row)));
+  }, [data, activeGroup, namespaceOf]);
 
   const columnFilters = useMemo<ColumnFiltersState>(
     () =>
@@ -60,19 +79,20 @@ export function DataTable<TData, TValue>({
     [namespaceFilter, namespaceColumnId],
   );
 
-  function updateParams(updates: Record<string, string>) {
-    const next: Record<string, string> = {};
-    if (updates.q ?? globalFilter) next.q = updates.q ?? globalFilter;
-    if (updates.ns ?? namespaceFilter) next.ns = updates.ns ?? namespaceFilter;
-    for (const k of Object.keys(next)) {
-      if (!next[k]) delete next[k];
-    }
-    setSearchParams(next, { replace: true });
+  function updateParams(updates: { q?: string; ns?: string; group?: string }) {
+    const next = { q: globalFilter, ns: namespaceFilter, group: groupFilter, ...updates };
+    // The namespace and group filters are exclusive: choosing one resets the other.
+    if (updates.ns) next.group = "";
+    if (updates.group) next.ns = "";
+    setSearchParams(
+      Object.fromEntries(Object.entries(next).filter(([, v]) => v)),
+      { replace: true },
+    );
   }
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data,
+    data: rows,
     columns,
     state: {
       sorting,
@@ -98,12 +118,30 @@ export function DataTable<TData, TValue>({
             className="pl-9"
           />
         </div>
+        {groups.length > 0 && (
+          <Select
+            value={activeGroup ? groupFilter : ""}
+            onValueChange={(value) => updateParams({ group: value ?? "" })}
+          >
+            <SelectTrigger size="default" aria-label="Group">
+              <SelectValue placeholder="All groups" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All groups</SelectItem>
+              {groups.map((g) => (
+                <SelectItem key={g.name} value={g.name}>
+                  {g.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {namespaces.length > 1 && (
           <Select
             value={namespaceFilter}
             onValueChange={(value) => updateParams({ ns: value ?? "" })}
           >
-            <SelectTrigger size="default">
+            <SelectTrigger size="default" aria-label="Namespace">
               <SelectValue placeholder="All namespaces" />
             </SelectTrigger>
             <SelectContent>

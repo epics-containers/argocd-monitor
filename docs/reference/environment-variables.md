@@ -35,6 +35,7 @@ environment. They have no effect on a built image.
 | `ARGOCD_AUTH_TOKEN` | ArgoCD auth token. The dev proxy sends it to ArgoCD as the `argocd.token` cookie when the browser has none. |
 | `DEV_CLIENT_IP` | Pretend the browser has this IP address on `/api/client-ip` and `/api/beamline`. `just dev <ip>` sets it. See {doc}`/how-to/namespace-auto-filter`. |
 | `VITE_DEV_BEAMLINE` | Namespace returned by `/api/beamline` when `DEV_CLIENT_IP` is not set. Empty by default (no auto-filter). |
+| `DEV_GROUPS` | Set to `1` to serve the groups in `scripts/groups.yaml` on `/api/groups-config`. Unset, there are no groups and the Group menu is hidden. See {doc}`/how-to/namespace-groups`. |
 | `DEV_GRAFANA_URL_TEMPLATE` | Turns on Grafana links, with this `urlTemplate`. |
 | `DEV_GRAFANA_CLUSTER_PATTERN` | Grafana `clusterPattern`. |
 | `DEV_GRAFANA_NODE_INSTANCE_TEMPLATE` | Grafana `nodeInstanceTemplate`, for example `{node}:9100`. |

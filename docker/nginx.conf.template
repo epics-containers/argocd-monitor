@@ -52,6 +52,13 @@ server {
         return 200 '{"views":[]}';
     }
 
+    # Groups stub — the helm chart serves the configured namespace groups; this
+    # docker image reports none so the Group filter stays hidden.
+    location = /api/groups-config {
+        default_type application/json;
+        return 200 '{"groups":[]}';
+    }
+
     # Dedicated location for log streaming — must be above /api/ catch-all
     location ~ ^/api/v1/applications/[^/]+/logs {
         proxy_pass $argocd_url;

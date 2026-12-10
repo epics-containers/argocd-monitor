@@ -161,7 +161,8 @@ All ArgoCD API calls go through `argocdFetch<T>` (JSON) and
 `argocdFetchStream` (streaming) in `src/api/argocd-client.ts`. Both share
 the auth handling described above. Calls to the local nginx endpoints
 (`/api/auth-mode`, `/api/oauth2/userinfo`, `/api/client-ip`,
-`/api/beamline`, `/api/observability-config`) use plain `fetch`, because
+`/api/beamline`, `/api/groups-config`, `/api/observability-config`) use
+plain `fetch`, because
 they are not ArgoCD calls and need none of that handling.
 
 ### Query keys
@@ -179,6 +180,7 @@ each key names the kind of data:
 | `useAuth` | `["auth", "userinfo", authMode]` | The signed-in user |
 | `useBeamlineNamespace` | `["beamline-namespace"]` | The namespace for the auto-filter |
 | `useClientIp` | `["client-ip"]` | The client IP shown in the header |
+| `useGroupsConfig` | `["groups-config"]` | The namespace groups for the Group menu |
 | `useObservabilityConfig` | `["observability-config"]` | Grafana and Graylog link settings |
 
 React Query matches keys by prefix, so invalidating `["applications"]`
@@ -186,7 +188,7 @@ marks every project-filtered variant stale and refetches the ones in use,
 and invalidating `["application", name]` does the same for that
 Application in every namespace.
 
-The last three, and the pod manifests, never go stale (`staleTime:
+The last four, and the pod manifests, never go stale (`staleTime:
 Infinity`): they cannot change while the page is open, or (for pod
 manifests) are fixed for the life of the pod, whose UID is in the key.
 

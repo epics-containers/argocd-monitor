@@ -4,11 +4,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 helm upgrade --install test-argocd-monitor oci://ghcr.io/epics-containers/charts/argocd-monitor \
-    --version 1.5.0-beta.2 \
+    --version 1.6.0-beta.1 \
     --namespace argocd-monitor \
     -f "$SCRIPT_DIR/beamline-namespaces.yaml" \
     -f "$SCRIPT_DIR/observability.yaml" \
     -f "$SCRIPT_DIR/views/blueapi.yaml" \
+    -f "$SCRIPT_DIR/groups.yaml" \
     --set oauth2Proxy.enabled=true \
     --set oauth2Proxy.clientId=argocd-monitor-test \
     --set oauth2Proxy.issuerUrl=https://argocd.diamond.ac.uk/api/dex \

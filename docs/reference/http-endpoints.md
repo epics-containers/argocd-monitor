@@ -22,6 +22,7 @@ These are answered without contacting ArgoCD.
 | `GET /api/oauth2/userinfo` | With `oauth2Proxy.enabled`: user name and email from the oauth2-proxy headers. Otherwise proxied to ArgoCD | Proxied to ArgoCD | Proxied to ArgoCD |
 | `GET /api/client-ip` | `{"ip", "forwardedFor"}`: nginx's client address and the `X-Forwarded-For` header | Same | Same, from the dev server |
 | `GET /api/beamline` | `{"namespace"}` from `namespaceMap`; see {doc}`/how-to/namespace-auto-filter` | Always `""` | From `scripts/beamline-namespaces.yaml` with `just dev <ip>`, else `VITE_DEV_BEAMLINE` |
+| `GET /api/groups-config` | `{"groups"}` from the `groups` value; see {doc}`/how-to/namespace-groups` | No groups | From `scripts/groups.yaml` with `DEV_GROUPS=1`, else no groups |
 | `GET /api/observability-config` | Grafana and Graylog settings from the chart values; see {doc}`/how-to/observability-links` | Both disabled | From the `DEV_GRAFANA_*` and `DEV_GRAYLOG_*` variables |
 | `GET /api/views-config` | `{"views": [...]}` from the chart's `views` value; see {doc}`view-config` | `{"views": []}` | The JSON file named by `DEV_VIEWS_JSON`, else no views |
 | `GET /healthz` | `ok`; used by the liveness and readiness probes | `ok` | Not served |
