@@ -29,6 +29,7 @@ export interface NamespaceFilters {
 export function useNamespaceFilters(groups: NamespaceGroup[] = []): NamespaceFilters {
   const [searchParams, setSearchParams] = useSearchParams();
   const ns = searchParams.get("ns") ?? "";
+  // A string, not getAll()'s new array, so it is a stable memo key.
   const groupParams = searchParams.getAll("group").join("\n");
 
   const active = useMemo(() => {

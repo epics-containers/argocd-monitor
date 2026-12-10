@@ -10,10 +10,10 @@ import type { NamespaceFilters as Filters } from "@/hooks/use-namespace-filters"
 
 /** The Group and Namespace dropdowns for {@link useNamespaceFilters}. The
  *  Group dropdown ticks any number of groups and stays open while you tick;
- *  "All groups" clears the ticks. The Group dropdown is hidden when no groups are configured; the Namespace one
- *  when there is only one namespace to choose and none chosen. The filtered
- *  namespace stays in the menu even with no rows, so it can always be
- *  cleared. */
+ *  "All groups" clears the ticks. The Group dropdown is hidden when no
+ *  groups are configured; the Namespace one when there is only one namespace
+ *  to choose and none chosen. The filtered namespace stays in the menu even
+ *  with no rows, so it can always be cleared. */
 // Size each menu to its longest option rather than to the trigger, so long
 // group names show in full, but never wider than the screen.
 const CONTENT = "w-auto min-w-(--anchor-width) max-w-(--available-width)";
