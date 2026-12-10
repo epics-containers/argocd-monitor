@@ -1,19 +1,15 @@
 import { Fragment, useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { ChevronDown, ChevronRight, RefreshCw, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LoadingSpinner } from "@/components/shared/loading-spinner";
+import { NamespaceFilters } from "@/components/shared/namespace-filters";
 import { useApplications } from "@/hooks/use-applications";
 import { useBeamlineAutoFilter } from "@/hooks/use-beamline-auto-filter";
+import { useGroupsConfig } from "@/hooks/use-groups-config";
+import { useNamespaceFilters } from "@/hooks/use-namespace-filters";
 import { useViewsConfig } from "@/hooks/use-views-config";
 import { useViewPoller } from "@/hooks/use-view-poller";
 import type { PollResult } from "@/api/view-poll";
@@ -203,19 +199,15 @@ function TargetRows({
 export function ViewPage({ view }: { view: ViewConfig }) {
   const project = (import.meta.env.VITE_ARGOCD_PROJECT as string) || undefined;
   const { data: apps, isLoading, error } = useApplications(project);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const nsFilter = searchParams.get("ns") ?? "";
+  const { data: groups } = useGroupsConfig();
+  const filters = useNamespaceFilters(groups);
 
   const allTargets = useMemo(() => findTargets(view, apps ?? []), [view, apps]);
-  // The filtered namespace stays in the menu even with no rows, so the
-  // filter can always be cleared.
-  const namespaces = useMemo(
-    () => [...new Set([...allTargets.map((t) => t.destNamespace), ...(nsFilter ? [nsFilter] : [])])].sort(),
-    [allTargets, nsFilter],
-  );
+  const namespaces = useMemo(() => allTargets.map((t) => t.destNamespace), [allTargets]);
+  const { matches } = filters;
   const targets = useMemo(
-    () => (nsFilter ? allTargets.filter((t) => t.destNamespace === nsFilter) : allTargets),
-    [allTargets, nsFilter],
+    () => allTargets.filter((t) => matches(t.destNamespace)),
+    [allTargets, matches],
   );
   const { results, running, rowRef, refresh, refreshWait } = useViewPoller(view, targets);
 
@@ -237,29 +229,9 @@ export function ViewPage({ view }: { view: ViewConfig }) {
             Rows on screen refresh every {minutes} minute{minutes === 1 ? "" : "s"} while this tab is visible.
           </p>
         </div>
-        {(namespaces.length > 1 || nsFilter) && (
-          <Select
-            value={nsFilter}
-            onValueChange={(value) => {
-              const next = new URLSearchParams(searchParams);
-              if (value) next.set("ns", value);
-              else next.delete("ns");
-              setSearchParams(next, { replace: true });
-            }}
-          >
-            <SelectTrigger size="default">
-              <SelectValue placeholder="All namespaces" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">All namespaces</SelectItem>
-              {namespaces.map((ns) => (
-                <SelectItem key={ns} value={ns}>
-                  {ns}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <NamespaceFilters filters={filters} groups={groups} namespaces={namespaces} />
+        </div>
       </div>
       <div className="rounded-md border">
         <Table>

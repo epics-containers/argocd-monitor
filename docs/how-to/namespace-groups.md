@@ -1,9 +1,10 @@
 # Set up namespace groups
 
 argocd-monitor can show a **Group** menu beside the namespace menu on the
-applications list. Each group is a named set of namespaces, for example a
-science group made up of several beamlines. Choosing a group shows only the
-applications whose destination namespace is in that group.
+applications list and on each {doc}`view <views>` page. Each group is a named
+set of namespaces, for example a science group made up of several beamlines.
+Choosing a group shows only the applications (or, on a view, the workloads)
+whose destination namespace is in that group.
 
 The feature is off by default. It is available only with the Helm chart.
 
@@ -16,7 +17,8 @@ The feature is off by default. It is available only with the Helm chart.
   the two filters is in effect at a time.
 - The chosen group is kept in the address as `?group=<name>`, like the
   namespace filter's `?ns=`, so a link opens the list with that group
-  selected. The menus never put both in the address; a hand-made link that
+  selected. The applications list and the view pages share the same
+  `?ns=` and `?group=` parameters and behave the same. The menus never put both in the address; a hand-made link that
   has both shows only applications that match both.
 - A namespace may be in any number of groups. Namespaces in no group show
   only under **All groups**.

@@ -9,8 +9,13 @@ import p47 from "../src/test/fixtures/terminal-p47.json" with { type: "json" };
 
 const NS = "p47-beamline";
 
-async function mockArgocd(page: Page, views: unknown[]) {
-  await mockApi(page, appList.items);
+async function mockArgocd(
+  page: Page,
+  views: unknown[],
+  apps: unknown[] = appList.items,
+  groups: { name: string; namespaces: string[] }[] = [],
+) {
+  await mockApi(page, apps, groups);
   await page.route(
     (url) => url.pathname === "/api/views-config",
     (route) => route.fulfill({ json: { views } }),
@@ -117,4 +122,43 @@ test("no views: no header links, as before", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
+});
+
+test("the Group and namespace filters work on a view as on the applications list", async ({ page }) => {
+  // A second beamline's blueapi; only p47's pod data is mocked, which is
+  // enough here as rows come from the applications list.
+  const i22 = structuredClone(appList.items[0]);
+  i22.metadata = { name: "i22-blueapi", namespace: "i22-beamline" };
+  i22.spec.destination.namespace = "i22-beamline";
+  i22.status.resources = [{ kind: "StatefulSet", name: "i22-blueapi", namespace: "i22-beamline", version: "v1" }];
+  await mockArgocd(page, [BLUEAPI_VIEW], [...appList.items, i22], [
+    { name: "Soft Condensed Matter", namespaces: [NS] },
+    { name: "Macromolecular Crystallography", namespaces: ["i22-beamline"] },
+  ]);
+  await page.routeWebSocket(/\/terminal\?/, () => {});
+  const rows = page.getByTestId(/^view-row-/);
+  const count = page.getByText(/^\d+ workload\(s\)$/);
+  const search = () => new URL(page.url()).search;
+  const choose = async (dropdown: string, option: string) => {
+    await page.getByRole("combobox", { name: dropdown }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+
+  await page.goto("/blueapi?group=Soft+Condensed+Matter");
+  await expect(count).toHaveText("1 workload(s)");
+  await expect(rows).toHaveCount(1);
+  await expect(page.getByTestId("view-row-p47-blueapi")).toBeVisible();
+
+  // Choosing a namespace resets the group.
+  await choose("Namespace", "i22-beamline");
+  await expect(page.getByTestId("view-row-i22-blueapi")).toBeVisible();
+  await expect(rows).toHaveCount(1);
+  await expect.poll(search).toBe("?ns=i22-beamline");
+  await expect(page.getByRole("combobox", { name: "Group" })).toHaveText(/All groups/);
+
+  // Choosing a group resets the namespace.
+  await choose("Group", "Soft Condensed Matter");
+  await expect.poll(search).toBe("?group=Soft+Condensed+Matter");
+  await expect(page.getByTestId("view-row-p47-blueapi")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Namespace" })).toHaveText(/All namespaces/);
 });

@@ -23,8 +23,9 @@ errors instead of the table.
 Each workload of `target.kind` that an Application the user can see manages,
 and whose name matches `target.workload`, is a row. The row reads the
 workload's first pod (by name) in ArgoCD's resource tree. The page's
-namespace menu and `?ns=` filter by the Application's destination namespace,
-as on the applications list, including the beamline auto-filter.
+namespace and Group menus (`?ns=` and `?group=`) filter by the Application's
+destination namespace, as on the applications list, including the beamline
+auto-filter; see {doc}`/how-to/namespace-groups`.
 
 (view-sources)=
 ## Sources

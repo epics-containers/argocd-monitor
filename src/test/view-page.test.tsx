@@ -1,16 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@/hooks/use-applications", () => ({ useApplications: vi.fn() }));
 vi.mock("@/hooks/use-beamline-namespace", () => ({ useBeamlineNamespace: vi.fn() }));
 vi.mock("@/hooks/use-views-config", () => ({ useViewsConfig: vi.fn() }));
+vi.mock("@/hooks/use-groups-config", () => ({ useGroupsConfig: vi.fn() }));
 vi.mock("@/api/view-poll", () => ({ pollTarget: vi.fn() }));
 
 import { useApplications } from "@/hooks/use-applications";
 import { useBeamlineNamespace } from "@/hooks/use-beamline-namespace";
 import { useViewsConfig } from "@/hooks/use-views-config";
+import { useGroupsConfig } from "@/hooks/use-groups-config";
 import { pollTarget } from "@/api/view-poll";
 import { validateViews } from "@/api/views-config";
 import { ViewRoute } from "@/pages/view";
@@ -35,12 +37,33 @@ function mockViews(raw: unknown[]) {
   } as unknown as ReturnType<typeof useViewsConfig>);
 }
 
+function LocationProbe() {
+  return <div data-testid="search">{useLocation().search}</div>;
+}
+
+// Choose an option in one of the filter dropdowns.
+async function choose(dropdown: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: dropdown }));
+  const item = await screen.findByRole("option", { name: option });
+  // Base UI only selects the highlighted option, and highlights on hover.
+  fireEvent.mouseMove(item);
+  fireEvent.click(item);
+}
+
 function renderAt(path: string) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path=":viewPath" element={<ViewRoute />} />
+          <Route
+            path=":viewPath"
+            element={
+              <>
+                <ViewRoute />
+                <LocationProbe />
+              </>
+            }
+          />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -55,13 +78,16 @@ describe("view page", () => {
       error: null,
     } as unknown as ReturnType<typeof useApplications>);
     vi.mocked(useBeamlineNamespace).mockReturnValue({ data: "" } as ReturnType<typeof useBeamlineNamespace>);
+    vi.mocked(useGroupsConfig).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useGroupsConfig>);
     vi.mocked(pollTarget).mockReset();
+    vi.mocked(pollTarget).mockResolvedValue({ sources: {}, updatedAt: 0 });
   });
 
   it("renders nothing at a path no view uses, as before views", () => {
     mockViews([]);
-    const { container } = renderAt("/blueapi");
-    expect(container).toBeEmptyDOMElement();
+    renderAt("/blueapi");
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("shows an invalid view's errors in a banner", () => {
@@ -175,5 +201,51 @@ describe("view page", () => {
       vi.useRealTimers();
       vi.unstubAllGlobals();
     }
+  });
+
+  // The filter behaviour itself (unknown groups, hidden menus, reset rules)
+  // is shared with the applications list and tested in
+  // data-table-groups.test.tsx; these check the view page is wired to it.
+  describe("namespace and group filters", () => {
+    const shown = () =>
+      ["i15-1-blueapi", "p47-blueapi"].filter((w) => screen.queryByTestId(`view-row-${w}`));
+
+    beforeEach(() => {
+      mockViews([BLUEAPI_VIEW]);
+      vi.mocked(useGroupsConfig).mockReturnValue({
+        data: [
+          { name: "Macromolecular Crystallography", namespaces: ["i15-beamline"] },
+          { name: "Soft Condensed Matter", namespaces: ["p47-beamline"] },
+        ],
+      } as unknown as ReturnType<typeof useGroupsConfig>);
+    });
+
+    it("shows only workloads in the ?group= namespaces", () => {
+      renderAt("/blueapi?group=Soft+Condensed+Matter");
+      expect(shown()).toEqual(["p47-blueapi"]);
+      expect(screen.getByText("1 workload(s)")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Group" })).toHaveTextContent("Soft Condensed Matter");
+    });
+
+    it("choosing a namespace clears ?group=, and choosing a group clears ?ns=", async () => {
+      renderAt("/blueapi?group=Soft+Condensed+Matter");
+      await choose("Namespace", "i15-beamline");
+      await waitFor(() => expect(screen.getByTestId("search").textContent).toBe("?ns=i15-beamline"));
+      expect(shown()).toEqual(["i15-1-blueapi"]);
+      await choose("Group", "Soft Condensed Matter");
+      await waitFor(() =>
+        expect(screen.getByTestId("search").textContent).toBe("?group=Soft+Condensed+Matter"),
+      );
+      expect(shown()).toEqual(["p47-blueapi"]);
+    });
+
+    it("keeps a filtered namespace with no workloads in the menu, so it can be cleared", async () => {
+      renderAt("/blueapi?ns=x99-beamline");
+      expect(shown()).toEqual([]);
+      expect(screen.getByRole("combobox", { name: "Namespace" })).toHaveTextContent("x99-beamline");
+      await choose("Namespace", "All namespaces");
+      await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));
+      expect(shown()).toEqual(["i15-1-blueapi", "p47-blueapi"]);
+    });
   });
 });
