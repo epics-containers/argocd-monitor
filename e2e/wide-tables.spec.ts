@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { mockApi, wideApplications } from "./mock-api";
+import { expectPageScrollsNotTable, OVERFLOWS } from "./page-scroll";
 
 async function box(locator: Locator) {
   const b = await locator.boundingBox();
@@ -16,10 +17,6 @@ async function expectHeaderAlignedWithMain(page: Page) {
     Math.abs(header.x + header.width - (main.x + main.width)),
   ).toBeLessThanOrEqual(2);
 }
-
-/** Whether an element's content is wider than it (clipped or scrolling). */
-const OVERFLOWS = (el: { scrollWidth: number; clientWidth: number }) =>
-  el.scrollWidth > el.clientWidth;
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
@@ -55,7 +52,7 @@ test("descriptions show in full on a wide window", async ({ page }) => {
 });
 
 test("a narrow window scrolls the page, not the table", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 800 });
+  await page.setViewportSize({ width: 375, height: 800 });
   await mockApi(page);
   await page.goto("/");
   const description = page.getByText("Motion controller 0 for the sample stage");
@@ -63,19 +60,8 @@ test("a narrow window scrolls the page, not the table", async ({ page }) => {
 
   // Description gives up its width first, clipping with an ellipsis.
   expect(await description.evaluate(OVERFLOWS)).toBe(true);
-  // Then the document overflows, so the browser's own scrollbar is used...
-  expect(
-    await page.evaluate<boolean>(
-      "document.documentElement.scrollWidth > window.innerWidth",
-    ),
-  ).toBe(true);
-  // ...and the table has no scroll container of its own.
-  const container = page.locator('[data-slot="table-container"]');
-  expect(await container.evaluate(OVERFLOWS)).toBe(false);
-  // The table's border still goes round the whole table.
-  const border = await box(container.locator(".."));
-  const table = await box(page.locator('[data-slot="table"]'));
-  expect(border.x + border.width).toBeGreaterThanOrEqual(table.x + table.width);
+  // Then the page scrolls, not the table.
+  await expectPageScrollsNotTable(page);
 });
 
 test("page width does not change while applications load or are filtered out", async ({

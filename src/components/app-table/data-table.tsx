@@ -94,7 +94,7 @@ export function DataTable<TData, TValue>({
           namespaces={namespaces}
         />
       </div>
-      <div className="min-w-fit rounded-md border">
+      <div className="rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

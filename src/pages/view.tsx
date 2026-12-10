@@ -233,7 +233,7 @@ export function ViewPage({ view }: { view: ViewConfig }) {
           <NamespaceFilters filters={filters} groups={groups} namespaces={namespaces} />
         </div>
       </div>
-      <div className="min-w-fit rounded-md border">
+      <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>

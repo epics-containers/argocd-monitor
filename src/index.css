@@ -11,6 +11,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* 100cqw = the window's width less any scrollbar (the header's width). */
+    container-type: inline-size;
   }
   html {
     @apply font-sans;

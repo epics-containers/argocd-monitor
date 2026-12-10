@@ -237,7 +237,8 @@ export const columns: ColumnDef<Application>[] = [
         return <span className="text-muted-foreground">-</span>;
       }
       return (
-        <div className="flex flex-wrap gap-1">
+        // Capped so the tags wrap and Description gets the spare width.
+        <div className="flex max-w-80 flex-wrap gap-1">
           {entries.map(([key, value]) => (
             <span
               key={key}
