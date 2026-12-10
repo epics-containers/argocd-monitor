@@ -29,12 +29,14 @@ export function ApplicationsPage() {
   const autoNsApplied = useRef(false);
   useEffect(() => {
     if (autoNsApplied.current) return;
-    if (!beamlineNamespace) return;
-    if (searchParams.get("ns")) return;
+    // Checked before the beamline guard so a group seen while /api/beamline
+    // is still pending latches too.
     if (searchParams.get("group")) {
       autoNsApplied.current = true;
       return;
     }
+    if (!beamlineNamespace) return;
+    if (searchParams.get("ns")) return;
     autoNsApplied.current = true;
     const next = new URLSearchParams(searchParams);
     next.set("ns", beamlineNamespace);

@@ -46,7 +46,7 @@ function renderAt(initial: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[initial]}>
         <Routes>
@@ -62,8 +62,10 @@ function renderAt(initial: string) {
           />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const result = render(tree());
+  return { ...result, rerender: () => result.rerender(tree()) };
 }
 
 function mockApplications() {
@@ -127,6 +129,20 @@ describe("ApplicationsPage namespace auto-filter", () => {
     await waitFor(() =>
       expect(screen.getByTestId("location-search").textContent).toBe(""),
     );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("location-search").textContent).toBe("");
+  });
+
+  it("does not add ?ns= when the group is cleared before beamline resolves", async () => {
+    mockBeamline(undefined);
+    const { rerender } = renderAt("/?group=Magnetic+Materials");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(screen.getByRole("button", { name: "clear" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("location-search").textContent).toBe(""),
+    );
+    mockBeamline("i16-beamline");
+    rerender();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.getByTestId("location-search").textContent).toBe("");
   });

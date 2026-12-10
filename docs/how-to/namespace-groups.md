@@ -16,7 +16,8 @@ The feature is off by default. It is available only with the Helm chart.
   the two filters is in effect at a time.
 - The chosen group is kept in the address as `?group=<name>`, like the
   namespace filter's `?ns=`, so a link opens the list with that group
-  selected. The two never appear together.
+  selected. The menus never put both in the address; a hand-made link that
+  has both shows only applications that match both.
 - A namespace may be in any number of groups. Namespaces in no group show
   only under **All groups**.
 - The {doc}`namespace auto-filter <namespace-auto-filter>` sets `?ns=` only,
@@ -26,23 +27,18 @@ The feature is off by default. It is available only with the Helm chart.
 ## Configure the groups
 
 Put the groups in a values file of their own and pass it to Helm with
-`-f groups.yaml`, or list it in your deployment's value files:
+`-f groups.yaml`, or list it in your deployment's value files. The DLS
+deployment uses `scripts/groups.yaml`, which puts each of the cluster's
+beamline namespaces in one science group:
 
-```yaml
-groups:
-  - name: Magnetic Materials
-    namespaces: [i06-beamline, i10-beamline, i16-beamline, i21-beamline]
-  - name: Spectroscopy
-    namespaces: [b18-beamline, i18-beamline, i20-beamline]
+```{literalinclude} ../../scripts/groups.yaml
+:language: yaml
 ```
 
 Each entry needs a `name` and a list of `namespaces`. The namespaces must
 match the Applications' destination namespaces exactly, as shown in the
 **Namespace** column. The chart default is `groups: []`, which hides the
 menu and leaves the list unchanged.
-
-The DLS deployment uses `scripts/groups.yaml`, which puts each of the
-cluster's beamline namespaces in one science group.
 
 ## Check it
 
