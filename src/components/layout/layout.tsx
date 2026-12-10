@@ -7,6 +7,7 @@ export function Layout() {
     // sideways (keeping main's right padding); the header stays pinned.
     <div className="min-h-screen min-w-fit bg-background">
       <Header />
+      {/* pin-left in index.css assumes this px-4 padding. */}
       <main className="px-4 py-6">
         <Outlet />
       </main>

@@ -1,6 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { mockApi, wideApplications } from "./mock-api";
-import { expectPageScrollsNotTable, OVERFLOWS } from "./page-scroll";
+import { expectPageScrollsNotTable, overflows } from "./page-scroll";
 
 async function box(locator: Locator) {
   const b = await locator.boundingBox();
@@ -48,7 +48,7 @@ test("descriptions show in full on a wide window", async ({ page }) => {
   await page.goto("/");
   const description = page.getByText("Motion controller 0 for the sample stage");
   await expect(description).toBeVisible();
-  expect(await description.evaluate(OVERFLOWS)).toBe(false);
+  expect(await description.evaluate(overflows)).toBe(false);
 });
 
 test("a narrow window scrolls the page, not the table", async ({ page }) => {
@@ -59,7 +59,7 @@ test("a narrow window scrolls the page, not the table", async ({ page }) => {
   await expect(description).toBeVisible();
 
   // Description gives up its width first, clipping with an ellipsis.
-  expect(await description.evaluate(OVERFLOWS)).toBe(true);
+  expect(await description.evaluate(overflows)).toBe(true);
   // Then the page scrolls, not the table.
   await expectPageScrollsNotTable(
     page,

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Whether an element's content is wider than it (clipped or scrolling). */
-export const OVERFLOWS = (el: { scrollWidth: number; clientWidth: number }) =>
+export const overflows = (el: { scrollWidth: number; clientWidth: number }) =>
   el.scrollWidth > el.clientWidth;
 
 /** A table too wide for the window scrolls the page, not its own container,
@@ -16,7 +16,7 @@ export async function expectPageScrollsNotTable(page: Page, pinned: Locator) {
     ),
   ).toBe(true);
   const container = page.locator('[data-slot="table-container"]');
-  expect(await container.evaluate(OVERFLOWS)).toBe(false);
+  expect(await container.evaluate(overflows)).toBe(false);
   const border = await container.locator("..").boundingBox();
   const table = await page.locator('[data-slot="table"]').boundingBox();
   expect(border!.x + border!.width).toBeGreaterThanOrEqual(

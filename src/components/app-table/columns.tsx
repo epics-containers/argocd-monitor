@@ -242,7 +242,7 @@ export const columns: ColumnDef<Application>[] = [
           {entries.map(([key, value]) => (
             <span
               key={key}
-              className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+              className="max-w-full truncate rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
               title={`${key}=${value}`}
             >
               {formatLabelKey(key)}={value}
