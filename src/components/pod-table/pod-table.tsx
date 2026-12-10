@@ -122,7 +122,7 @@ export function PodTable({ appName, appNamespace, destination, nodes, onRestart 
       {groups.length === 0 ? (
         <p className="text-sm text-muted-foreground">No pods found.</p>
       ) : (
-        <div className="rounded-lg border">
+        <div className="min-w-fit rounded-lg border">
           <Table className="min-w-[52rem]">
             <TableHeader>
               <TableRow className="text-xs hover:bg-transparent [&_th]:text-muted-foreground">
