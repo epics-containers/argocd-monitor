@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API and Authentication &#8212; argocd-monitor 1.4.0-7-gcc8c1f1 documentation</title>
+    <title>API and Authentication &#8212; argocd-monitor 1.4.0-10-gd948cc9 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=b7b4ba9f"></script>
+    <script src="../_static/documentation_options.js?v=3ce77fad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -621,7 +621,8 @@ switched windows.</p>
 <code class="docutils literal notranslate"><span class="pre">argocdFetchStream</span></code> (streaming) in <code class="docutils literal notranslate"><span class="pre">src/api/argocd-client.ts</span></code>. Both share
 the auth handling described above. Calls to the local nginx endpoints
 (<code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/oauth2/userinfo</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code>,
-<code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code>) use plain <code class="docutils literal notranslate"><span class="pre">fetch</span></code>, because
+<code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/groups-config</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code>) use
+plain <code class="docutils literal notranslate"><span class="pre">fetch</span></code>, because
 they are not ArgoCD calls and need none of that handling.</p>
 <section id="query-keys">
 <h3><a class="toc-backref" href="#id13" role="doc-backlink">Query keys</a><a class="headerlink" href="#query-keys" title="Link to this heading">#</a></h3>
@@ -667,7 +668,11 @@ each key names the kind of data:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">[&quot;client-ip&quot;]</span></code></p></td>
 <td><p>The client IP shown in the header</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useObservabilityConfig</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useGroupsConfig</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[&quot;groups-config&quot;]</span></code></p></td>
+<td><p>The namespace groups for the Group menu</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useObservabilityConfig</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[&quot;observability-config&quot;]</span></code></p></td>
 <td><p>Grafana and Graylog link settings</p></td>
 </tr>
@@ -678,7 +683,7 @@ each key names the kind of data:</p>
 marks every project-filtered variant stale and refetches the ones in use,
 and invalidating <code class="docutils literal notranslate"><span class="pre">[&quot;application&quot;,</span> <span class="pre">name]</span></code> does the same for that
 Application in every namespace.</p>
-<p>The last three, and the pod manifests, never go stale (<code class="docutils literal notranslate"><span class="pre">staleTime:</span> <span class="pre">Infinity</span></code>): they cannot change while the page is open, or (for pod
+<p>The last four, and the pod manifests, never go stale (<code class="docutils literal notranslate"><span class="pre">staleTime:</span> <span class="pre">Infinity</span></code>): they cannot change while the page is open, or (for pod
 manifests) are fixed for the life of the pod, whose UID is in the key.</p>
 </section>
 <section id="polling">

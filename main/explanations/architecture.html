@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Architecture &#8212; argocd-monitor 1.4.0-7-gcc8c1f1 documentation</title>
+    <title>Architecture &#8212; argocd-monitor 1.4.0-10-gd948cc9 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=b7b4ba9f"></script>
+    <script src="../_static/documentation_options.js?v=3ce77fad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -890,7 +890,7 @@ each user can see and do.</p>
     OP --&gt; Nginx
     Browser --&gt; Nginx
     Nginx --&gt;|&quot;/ (static files)&quot;| SPA[&quot;React SPA&lt;br/&gt;index.html, assets&quot;]
-    Nginx --&gt;|&quot;local endpoints&lt;br/&gt;/api/auth-mode&lt;br/&gt;/api/oauth2/userinfo&lt;br/&gt;/api/client-ip&lt;br/&gt;/api/beamline&lt;br/&gt;/api/observability-config&lt;br/&gt;/healthz&quot;| Local[&quot;answered by nginx&quot;]
+    Nginx --&gt;|&quot;local endpoints&lt;br/&gt;/api/auth-mode&lt;br/&gt;/api/oauth2/userinfo&lt;br/&gt;/api/client-ip&lt;br/&gt;/api/beamline&lt;br/&gt;/api/groups-config&lt;br/&gt;/api/observability-config&lt;br/&gt;/healthz&quot;| Local[&quot;answered by nginx&quot;]
     Nginx --&gt;|&quot;/api/*&lt;br/&gt;/api/v1/applications/*/logs (streaming)&lt;br/&gt;/login, /auth/&quot;| ArgoCD[&quot;ArgoCD API server&quot;]
     Browser -.-&gt;|&quot;links opened by the user&quot;| Obs[&quot;Grafana / Graylog&quot;]
     </pre><ul class="simple">
@@ -900,7 +900,8 @@ is authenticated before it reaches nginx.</p></li>
 <li><p><strong>nginx</strong> answers a small set of local endpoints from its own
 configuration and never forwards them to ArgoCD. They tell the SPA which
 auth mode is active, who the oauth2-proxy user is, the client’s IP, the
-namespace to pre-filter on, and how to build Grafana and Graylog links.</p></li>
+namespace to pre-filter on, the namespace groups, and how to build
+Grafana and Graylog links.</p></li>
 <li><p><strong>Everything else under <code class="docutils literal notranslate"><span class="pre">/api/</span></code></strong>, plus <code class="docutils literal notranslate"><span class="pre">/login</span></code> and <code class="docutils literal notranslate"><span class="pre">/auth/</span></code>, is proxied
 to ArgoCD. Log streams get a dedicated location with buffering disabled.</p></li>
 <li><p><strong>Grafana and Graylog</strong> are never called by the app or by nginx. The app
@@ -989,8 +990,8 @@ decide which features work for them.</p>
 </tbody>
 </table>
 </div>
-<p>The namespace auto-filter, the client IP display and the Grafana and
-Graylog links use only the local nginx endpoints, not ArgoCD.
+<p>The namespace auto-filter, the Group menu, the client IP display and the
+Grafana and Graylog links use only the local nginx endpoints, not ArgoCD.
 <a class="reference internal" href="../how-to/stoppable-services.html"><span class="doc">Make a service stoppable</span></a> covers what a service needs for Stop and
 Start to work.</p>
 </section>
@@ -1003,8 +1004,8 @@ same.</p>
 <code class="docutils literal notranslate"><span class="pre">ARGOCD_URL</span></code> environment variable (default
 <code class="docutils literal notranslate"><span class="pre">https://argocd.diamond.ac.uk</span></code>). The template answers
 <code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code> for real but serves stubs for <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> (empty
-namespace, so no auto-filter) and <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code> (Grafana and
-Graylog disabled). It has no <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code> location, so that request is
+namespace, so no auto-filter), <code class="docutils literal notranslate"><span class="pre">/api/groups-config</span></code> (no groups) and
+<code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code> (Grafana and Graylog disabled). It has no <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code> location, so that request is
 proxied to ArgoCD, which does not know it; the app then falls back to
 manual mode. The bare image therefore supports manual token
 authentication only.</p>
@@ -1014,8 +1015,9 @@ entrypoint’s <code class="docutils literal notranslate"><span class="pre">envs
 The ArgoCD URL comes from the <code class="docutils literal notranslate"><span class="pre">argocd.url</span></code> value instead. The chart’s
 configuration adds a real <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code>, the <code class="docutils literal notranslate"><span class="pre">/api/oauth2/userinfo</span></code>
 endpoint when oauth2-proxy is enabled, a geo-based <code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> when
-<code class="docutils literal notranslate"><span class="pre">namespaceMap.enabled</span></code> is set, and an <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code> built
-from the <code class="docutils literal notranslate"><span class="pre">grafana</span></code> and <code class="docutils literal notranslate"><span class="pre">graylog</span></code> values. It can also add the oauth2-proxy
+<code class="docutils literal notranslate"><span class="pre">namespaceMap.enabled</span></code> is set, an <code class="docutils literal notranslate"><span class="pre">/api/groups-config</span></code> built from the
+<code class="docutils literal notranslate"><span class="pre">groups</span></code> value, and an <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code> built from the
+<code class="docutils literal notranslate"><span class="pre">grafana</span></code> and <code class="docutils literal notranslate"><span class="pre">graylog</span></code> values. It can also add the oauth2-proxy
 sidecar.</p>
 <p>See <a class="reference internal" href="../how-to/helm-deployment.html"><span class="doc">Deploy with Helm</span></a> to install the chart.</p>
 </section>

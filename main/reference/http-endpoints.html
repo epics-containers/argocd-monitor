@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>HTTP endpoints &#8212; argocd-monitor 1.4.0-7-gcc8c1f1 documentation</title>
+    <title>HTTP endpoints &#8212; argocd-monitor 1.4.0-10-gd948cc9 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=b7b4ba9f"></script>
+    <script src="../_static/documentation_options.js?v=3ce77fad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -481,17 +481,22 @@ chart values.</p></li>
 <td><p>Always <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
 <td><p>From <code class="docutils literal notranslate"><span class="pre">scripts/beamline-namespaces.yaml</span></code> with <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">dev</span> <span class="pre">&lt;ip&gt;</span></code>, else <code class="docutils literal notranslate"><span class="pre">VITE_DEV_BEAMLINE</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/observability-config</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/groups-config</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;groups&quot;}</span></code> from the <code class="docutils literal notranslate"><span class="pre">groups</span></code> value; see <a class="reference internal" href="../how-to/namespace-groups.html"><span class="doc">Set up namespace groups</span></a></p></td>
+<td><p>No groups</p></td>
+<td><p>From <code class="docutils literal notranslate"><span class="pre">scripts/groups.yaml</span></code> with <code class="docutils literal notranslate"><span class="pre">DEV_GROUPS=1</span></code>, else no groups</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/observability-config</span></code></p></td>
 <td><p>Grafana and Graylog settings from the chart values; see <a class="reference internal" href="../how-to/observability-links.html"><span class="doc">Observability Links</span></a></p></td>
 <td><p>Both disabled</p></td>
 <td><p>From the <code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_*</span></code> and <code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_*</span></code> variables</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/healthz</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/healthz</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code>; used by the liveness and readiness probes</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code></p></td>
 <td><p>Not served</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/oauth2/*</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/oauth2/*</span></code></p></td>
 <td><p>Served by the oauth2-proxy sidecar when <code class="docutils literal notranslate"><span class="pre">oauth2Proxy.enabled</span></code> (sign-in, callback, sign-out)</p></td>
 <td><p>Not available</p></td>
 <td><p>Not available</p></td>

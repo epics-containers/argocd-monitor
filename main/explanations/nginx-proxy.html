@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>The nginx Proxy &#8212; argocd-monitor 1.4.0-7-gcc8c1f1 documentation</title>
+    <title>The nginx Proxy &#8212; argocd-monitor 1.4.0-10-gd948cc9 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=b7b4ba9f"></script>
+    <script src="../_static/documentation_options.js?v=3ce77fad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -513,12 +513,17 @@ so the app can be developed without nginx.</p>
 <td><p>Always empty (no auto-filter)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">VITE_DEV_BEAMLINE</span></code>, or a CIDR match of <code class="docutils literal notranslate"><span class="pre">DEV_CLIENT_IP</span></code> against <code class="docutils literal notranslate"><span class="pre">scripts/beamline-namespaces.yaml</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/api/groups-config</span></code></p></td>
+<td><p>JSON rendered from the <code class="docutils literal notranslate"><span class="pre">groups</span></code> value</p></td>
+<td><p>No groups</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/groups.yaml</span></code> with <code class="docutils literal notranslate"><span class="pre">DEV_GROUPS=1</span></code>, else no groups</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code></p></td>
 <td><p>JSON rendered from the <code class="docutils literal notranslate"><span class="pre">grafana</span></code> and <code class="docutils literal notranslate"><span class="pre">graylog</span></code> values</p></td>
 <td><p>Both disabled</p></td>
 <td><p>Built from the <code class="docutils literal notranslate"><span class="pre">DEV_GRAFANA_*</span></code> and <code class="docutils literal notranslate"><span class="pre">DEV_GRAYLOG_*</span></code> variables</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/healthz</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/healthz</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">200</span> <span class="pre">ok</span></code>, used by the liveness and readiness probes</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">200</span> <span class="pre">ok</span></code></p></td>
 <td><p>Not present</p></td>
@@ -673,7 +678,7 @@ would be overwritten with the rendered built-in template, and with a
 bind mount that overwrites the file on your host.</p></li>
 </ul>
 <p>The template answers <code class="docutils literal notranslate"><span class="pre">/api/client-ip</span></code> and serves stubs for
-<code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code> and <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code>. It has no
+<code class="docutils literal notranslate"><span class="pre">/api/beamline</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/groups-config</span></code> and <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code>. It has no
 <code class="docutils literal notranslate"><span class="pre">/api/auth-mode</span></code>, so the bare image always runs in manual token mode.</p>
 </section>
 <section id="helm-chart-a-rendered-configmap">
@@ -698,6 +703,8 @@ mounted configuration. Any <code class="docutils literal notranslate"><span clas
 <code class="docutils literal notranslate"><span class="pre">alias</span></code> at <code class="docutils literal notranslate"><span class="pre">/api/observability-config</span></code>. Keeping it in a separate file
 means regex backslashes and quotes in the Grafana <code class="docutils literal notranslate"><span class="pre">clusterPattern</span></code> need
 no nginx escaping.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">groups-config.json</span></code>, mounted beside it and served the same way at
+<code class="docutils literal notranslate"><span class="pre">/api/groups-config</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">geo.conf</span></code>, only when <code class="docutils literal notranslate"><span class="pre">namespaceMap.enabled</span></code>, mounted beside
 <code class="docutils literal notranslate"><span class="pre">default.conf</span></code>. nginx’s main configuration includes every
 <code class="docutils literal notranslate"><span class="pre">conf.d/*.conf</span></code> file at <code class="docutils literal notranslate"><span class="pre">http</span></code> level, so the <code class="docutils literal notranslate"><span class="pre">geo</span></code> block defines
