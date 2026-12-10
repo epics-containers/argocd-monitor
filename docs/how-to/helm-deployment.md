@@ -82,6 +82,8 @@ default buffer is too small for the proxy's large cookie and auth headers.
 
 - {doc}`namespace-auto-filter`: open the list filtered to the user's
   namespace, by IP address.
+- {doc}`namespace-groups`: a Group menu that filters the list to a named
+  set of namespaces.
 - {doc}`observability-links`: Grafana and Graylog links on the application
   page.
 - {doc}`stoppable-services`: Stop and Start buttons for services.

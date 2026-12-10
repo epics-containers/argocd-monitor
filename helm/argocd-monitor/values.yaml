@@ -106,6 +106,14 @@ namespaceMap:
   # @schema type: array
   ranges: []
 
+# Named groups of namespaces for the Group filter on the applications list,
+# served at GET /api/groups-config. Groups appear in this order. A namespace may
+# be in any number of groups, and namespaces in no group show only under
+# "All groups". Usually passed as a separate values file (helm -f groups.yaml).
+# @schema description: Named groups of namespaces for the Group filter on the applications list. Each entry is {name, namespaces}. Empty hides the filter
+# @schema type: array
+groups: []
+
 # Grafana links on the Application detail page. Served with `graylog` at
 # GET /api/observability-config. The cluster key is spec.destination.name
 # (falling back to spec.destination.server).

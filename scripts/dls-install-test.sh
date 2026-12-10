@@ -8,6 +8,7 @@ helm upgrade --install test-argocd-monitor oci://ghcr.io/epics-containers/charts
     --namespace argocd-monitor \
     -f "$SCRIPT_DIR/beamline-namespaces.yaml" \
     -f "$SCRIPT_DIR/observability.yaml" \
+    -f "$SCRIPT_DIR/groups.yaml" \
     --set oauth2Proxy.enabled=true \
     --set oauth2Proxy.clientId=argocd-monitor-test \
     --set oauth2Proxy.issuerUrl=https://argocd.diamond.ac.uk/api/dex \

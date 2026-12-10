@@ -16,7 +16,7 @@ flowchart LR
     OP --> Nginx
     Browser --> Nginx
     Nginx -->|"/ (static files)"| SPA["React SPA<br/>index.html, assets"]
-    Nginx -->|"local endpoints<br/>/api/auth-mode<br/>/api/oauth2/userinfo<br/>/api/client-ip<br/>/api/beamline<br/>/api/observability-config<br/>/healthz"| Local["answered by nginx"]
+    Nginx -->|"local endpoints<br/>/api/auth-mode<br/>/api/oauth2/userinfo<br/>/api/client-ip<br/>/api/beamline<br/>/api/groups-config<br/>/api/observability-config<br/>/healthz"| Local["answered by nginx"]
     Nginx -->|"/api/*<br/>/api/v1/applications/*/logs (streaming)<br/>/login, /auth/"| ArgoCD["ArgoCD API server"]
     Browser -.->|"links opened by the user"| Obs["Grafana / Graylog"]
 ```
@@ -27,7 +27,8 @@ flowchart LR
 - **nginx** answers a small set of local endpoints from its own
   configuration and never forwards them to ArgoCD. They tell the SPA which
   auth mode is active, who the oauth2-proxy user is, the client's IP, the
-  namespace to pre-filter on, and how to build Grafana and Graylog links.
+  namespace to pre-filter on, the namespace groups, and how to build
+  Grafana and Graylog links.
 - **Everything else under `/api/`**, plus `/login` and `/auth/`, is proxied
   to ArgoCD. Log streams get a dedicated location with buffering disabled.
 - **Grafana and Graylog** are never called by the app or by nginx. The app
@@ -93,8 +94,8 @@ decide which features work for them.
 | Signed-in user | `GET /api/v1/session/userinfo` (manual and anonymous modes; oauth2-proxy mode uses the local `/api/oauth2/userinfo`) |
 | Token refresh | `POST /api/v1/session` with the stored refresh token |
 
-The namespace auto-filter, the client IP display and the Grafana and
-Graylog links use only the local nginx endpoints, not ArgoCD.
+The namespace auto-filter, the Group menu, the client IP display and the
+Grafana and Graylog links use only the local nginx endpoints, not ArgoCD.
 {doc}`/how-to/stoppable-services` covers what a service needs for Stop and
 Start to work.
 
@@ -108,8 +109,8 @@ same.
 `ARGOCD_URL` environment variable (default
 `https://argocd.diamond.ac.uk`). The template answers
 `/api/client-ip` for real but serves stubs for `/api/beamline` (empty
-namespace, so no auto-filter) and `/api/observability-config` (Grafana and
-Graylog disabled). It has no `/api/auth-mode` location, so that request is
+namespace, so no auto-filter), `/api/groups-config` (no groups) and
+`/api/observability-config` (Grafana and Graylog disabled). It has no `/api/auth-mode` location, so that request is
 proxied to ArgoCD, which does not know it; the app then falls back to
 manual mode. The bare image therefore supports manual token
 authentication only.
@@ -120,8 +121,9 @@ entrypoint's `envsubst` step fails harmlessly and `ARGOCD_URL` is ignored.
 The ArgoCD URL comes from the `argocd.url` value instead. The chart's
 configuration adds a real `/api/auth-mode`, the `/api/oauth2/userinfo`
 endpoint when oauth2-proxy is enabled, a geo-based `/api/beamline` when
-`namespaceMap.enabled` is set, and an `/api/observability-config` built
-from the `grafana` and `graylog` values. It can also add the oauth2-proxy
+`namespaceMap.enabled` is set, an `/api/groups-config` built from the
+`groups` value, and an `/api/observability-config` built from the
+`grafana` and `graylog` values. It can also add the oauth2-proxy
 sidecar.
 
 See {doc}`/how-to/helm-deployment` to install the chart.

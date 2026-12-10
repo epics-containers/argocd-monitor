@@ -20,6 +20,14 @@ data:
     {{- $graylog = dict "enabled" true "urlTemplate" ($l.urlTemplate | default "") "podField" ($l.podField | default "pod_name") "queryOverrides" ($l.queryOverrides | default list) }}
     {{- end }}
     {{- dict "grafana" $grafana "graylog" $graylog | toJson | nindent 4 }}
+  # Served verbatim at /api/groups-config for the Group filter on the
+  # applications list. Only name and namespaces are passed through.
+  groups-config.json: |
+    {{- $groups := list }}
+    {{- range .Values.groups }}
+    {{- $groups = append $groups (dict "name" .name "namespaces" (.namespaces | default list)) }}
+    {{- end }}
+    {{- dict "groups" $groups | toJson | nindent 4 }}
   {{- if .Values.namespaceMap.enabled }}
   # Loaded by nginx's `include /etc/nginx/conf.d/*.conf;` so the geo block sits
   # at http context (sibling of server{}). $beamline_namespace is then visible
@@ -97,6 +105,13 @@ data:
             default_type application/json;
             add_header Cache-Control "no-cache";
             alias /etc/nginx/argocd-monitor/observability-config.json;
+        }
+
+        # Named namespace groups for the Group filter on the applications list.
+        location = /api/groups-config {
+            default_type application/json;
+            add_header Cache-Control "no-cache";
+            alias /etc/nginx/argocd-monitor/groups-config.json;
         }
 
         # Dedicated location for log streaming — must be above /api/ catch-all
