@@ -3,7 +3,9 @@ on:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.63 cannot install its system deps on the ubuntu-26.04 image
+    # (fonts packages not found), so pin the release it supports.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
