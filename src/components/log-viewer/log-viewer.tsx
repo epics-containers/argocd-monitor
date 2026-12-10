@@ -119,7 +119,7 @@ export function LogViewer({ lines, follow, highlight, currentLine }: LogViewerPr
   return (
     <pre
       ref={containerRef}
-      className="relative h-[calc(100vh-320px)] min-h-[400px] overflow-auto rounded-lg bg-muted p-4 font-mono text-xs leading-5 text-foreground"
+      className="relative h-[calc(100vh-320px)] min-h-[400px] overflow-auto contain-inline-size rounded-lg bg-muted p-4 font-mono text-xs leading-5 text-foreground"
     >
       {lines.length === 0 ? (
         <span className="text-muted-foreground">Waiting for logs...</span>

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { BLUEAPI_VIEW } from "../src/test/fixtures/blueapi-view";
 import { mockApi } from "./mock-api";
+import { expectPageScrollsNotTable } from "./page-scroll";
 import p47 from "../src/test/fixtures/terminal-p47.json" with { type: "json" };
 
 // A /blueapi view against a mocked ArgoCD: the applications list, the
@@ -115,6 +116,15 @@ test("an invalid view shows its errors and the rest of the app still works", asy
   await expect(page.getByRole("alert")).toContainText('type must be http or exec, got "ssh"');
   await page.getByRole("button", { name: /ArgoCD Monitor/ }).click();
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+});
+
+test("a view too wide for the window scrolls the page, not the table", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await mockArgocd(page, [BLUEAPI_VIEW]);
+  await page.routeWebSocket(/\/terminal\?/, () => {});
+  await page.goto("/blueapi");
+  await expect(page.getByTestId("view-row-p47-blueapi")).toBeVisible();
+  await expectPageScrollsNotTable(page, page.getByRole("heading", { name: "blueapi" }));
 });
 
 test("no views: no header links, as before", async ({ page }) => {

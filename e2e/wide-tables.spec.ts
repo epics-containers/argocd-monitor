@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { mockApi, wideApplications } from "./mock-api";
+import { expectPageScrollsNotTable, overflows } from "./page-scroll";
 
 async function box(locator: Locator) {
   const b = await locator.boundingBox();
@@ -40,6 +41,30 @@ test("wide applications table spans the content width without its own scrollbar"
     Math.abs(container.width - (main.width - 2 * padding)),
   ).toBeLessThanOrEqual(2);
   await expectHeaderAlignedWithMain(page);
+});
+
+test("descriptions show in full on a wide window", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  const description = page.getByText("Motion controller 0 for the sample stage");
+  await expect(description).toBeVisible();
+  expect(await description.evaluate(overflows)).toBe(false);
+});
+
+test("a narrow window scrolls the page, not the table", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await mockApi(page);
+  await page.goto("/");
+  const description = page.getByText("Motion controller 0 for the sample stage");
+  await expect(description).toBeVisible();
+
+  // Description gives up its width first, clipping with an ellipsis.
+  expect(await description.evaluate(overflows)).toBe(true);
+  // Then the page scrolls, not the table.
+  await expectPageScrollsNotTable(
+    page,
+    page.getByRole("button", { name: "Refresh", exact: true }),
+  );
 });
 
 test("page width does not change while applications load or are filtered out", async ({

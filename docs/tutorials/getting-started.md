@@ -44,7 +44,7 @@ application.
 | Column | What it shows |
 |---|---|
 | Name | The application name. Click it to open the application. |
-| Description | A short description, if the application has one. Long text is cut off. Hover over it to read it all. To set one, see {doc}`/how-to/application-description`. |
+| Description | A short description, if the application has one. Long text is cut off when the window is too narrow for it. Hover over it to read it all. To set one, see {doc}`/how-to/application-description`. |
 | Health | ArgoCD's health status, as a coloured badge. A red **Stopped** badge sits beside it when the application has been stopped. |
 | Sync | Whether the cluster matches what is in git. |
 | Namespace | The Kubernetes namespace the application deploys into. |
