@@ -114,10 +114,10 @@ describe("ApplicationsPage namespace auto-filter", () => {
 
   it("leaves ?group= alone instead of adding ?ns=", async () => {
     mockBeamline("i16-beamline");
-    renderAt("/?group=Magnetic+Materials");
+    renderAt("/?group=Magnetic+Materials&group=Spectroscopy");
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.getByTestId("location-search").textContent).toBe(
-      "?group=Magnetic+Materials",
+      "?group=Magnetic+Materials&group=Spectroscopy",
     );
   });
 

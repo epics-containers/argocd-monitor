@@ -9,10 +9,11 @@ import type { NamespaceGroup } from "@/api/groups-config";
 import type { NamespaceFilters as Filters } from "@/hooks/use-namespace-filters";
 
 /** The Group and Namespace dropdowns for {@link useNamespaceFilters}. The
- *  Group dropdown is hidden when no groups are configured; the Namespace one
- *  when there is only one namespace to choose and none chosen. The filtered
- *  namespace stays in the menu even with no rows, so it can always be
- *  cleared. */
+ *  Group dropdown ticks any number of groups and stays open while you tick;
+ *  "All groups" clears the ticks. The Group dropdown is hidden when no
+ *  groups are configured; the Namespace one when there is only one namespace
+ *  to choose and none chosen. The filtered namespace stays in the menu even
+ *  with no rows, so it can always be cleared. */
 // Size each menu to its longest option rather than to the trigger, so long
 // group names show in full, but never wider than the screen.
 const CONTENT = "w-auto min-w-(--anchor-width) max-w-(--available-width)";
@@ -27,17 +28,34 @@ export function NamespaceFilters({
   /** The namespaces of the unfiltered rows. */
   namespaces: string[];
 }) {
-  const { ns, group, update } = filters;
+  const { ns, groups: ticked, update } = filters;
   const options = [...new Set([...namespaces, ...(ns ? [ns] : [])])].sort();
+  // "All groups" is the "" item, ticked exactly when no group is.
+  const value = ticked.length ? ticked : [""];
+  const label =
+    ticked.length === 0
+      ? "All groups"
+      : ticked.length === 1
+        ? ticked[0]
+        : `${String(ticked.length)} groups`;
   return (
     <>
       {groups.length > 0 && (
         <Select
-          value={group}
-          onValueChange={(value) => update({ group: value ?? "" })}
+          multiple
+          value={value}
+          onValueChange={(next: string[]) =>
+            // Choosing "All groups" while groups are ticked clears them.
+            update({ groups: next.includes("") && ticked.length ? [] : next.filter(Boolean) })
+          }
         >
-          <SelectTrigger size="default" aria-label="Group" className="max-w-full">
-            <SelectValue placeholder="All groups" />
+          <SelectTrigger
+            size="default"
+            aria-label="Group"
+            title={ticked.length > 1 ? ticked.join(", ") : undefined}
+            className="max-w-full"
+          >
+            <SelectValue>{() => label}</SelectValue>
           </SelectTrigger>
           <SelectContent className={CONTENT}>
             <SelectItem value="">All groups</SelectItem>
