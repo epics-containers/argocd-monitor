@@ -23,5 +23,6 @@ Notes:
 - `service.type` defaults to `LoadBalancer`. With an Ingress, set it to
   `ClusterIP`; see {doc}`/how-to/helm-deployment`.
 - `namespaceMap` is described in {doc}`/how-to/namespace-auto-filter`.
+- `groups` is described in {doc}`/how-to/namespace-groups`.
 - `oauth2Proxy` is described in {doc}`/how-to/keycloak-authentication`.
 - `grafana` and `graylog` are described in {doc}`/how-to/observability-links`.
