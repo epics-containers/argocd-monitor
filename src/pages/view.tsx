@@ -145,7 +145,7 @@ function TargetRows({
                   to={`/apps/${encodeURIComponent(target.appName)}?appNamespace=${encodeURIComponent(target.appNamespace)}`}
                   className="font-medium hover:underline"
                 >
-                  {formatCell(c.value, c.render)}
+                  {formatCell(c.value, c.render) || target.workload.name}
                 </Link>
               ) : (
                 <CellValue cell={c} />

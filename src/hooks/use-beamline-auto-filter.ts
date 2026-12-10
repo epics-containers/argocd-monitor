@@ -12,8 +12,12 @@ export function useBeamlineAutoFilter() {
   const applied = useRef(false);
   useEffect(() => {
     if (applied.current) return;
+    if (searchParams.get("ns")) {
+      // Opened with a namespace already: never override it in this mount.
+      applied.current = true;
+      return;
+    }
     if (!beamlineNamespace) return;
-    if (searchParams.get("ns")) return;
     applied.current = true;
     const next = new URLSearchParams(searchParams);
     next.set("ns", beamlineNamespace);

@@ -33,8 +33,8 @@ describe("wrapExecSources", () => {
   it("puts each source between its own markers, then DONE and exit", () => {
     expect(cmd).toBe(
       "unset HISTFILE; export GIT_OPTIONAL_LOCKS=0; " +
-        "printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do {x}; done ) 2>&1; printf '@@%s %s\\n' END repos; " +
-        "printf '@@%s %s\\n' BEGIN uptime; ( cat /proc/uptime ) 2>&1; printf '@@%s %s\\n' END uptime; " +
+        "printf '@@%s %s\\n' BEGIN repos; ( for r in /workspace/*/; do {x}; done ) 2>&1; printf '\\n@@%s %s\\n' END repos; " +
+        "printf '@@%s %s\\n' BEGIN uptime; ( cat /proc/uptime ) 2>&1; printf '\\n@@%s %s\\n' END uptime; " +
         "printf '@@%s\\n' DONE; exit\n",
     );
   });
@@ -76,6 +76,12 @@ describe("terminal output framing", () => {
     const out = splitExecOutputs(raw(p47), ["repos", "other"]);
     expect(Array.isArray(out.repos)).toBe(true);
     expect(out.other).toBeInstanceOf(Error);
+  });
+
+  it("finds the END marker after output with no trailing newline", () => {
+    // What the terminal shows for `printf '{"ok":true}'` under the wrapper.
+    const out = splitExecOutputs('@@BEGIN s\r\n{"ok":true}\r\n@@END s\r\n@@DONE\r\n', ["s"]);
+    expect(out.s).toEqual(['{"ok":true}']);
   });
 
   it("does not take the echoed command for output", () => {
@@ -201,6 +207,18 @@ describe("git-status parser edge cases", () => {
       "git config --global --add safe.directory /workspace/dodal",
     ]);
     expect(ok.state).toBe("clean");
+  });
+
+  it("a failed status read is an error even when log finds a commit", () => {
+    const [r] = reposOf(
+      session([
+        "@@REPO /workspace/broken/",
+        "fatal: index file smaller than expected",
+        "@@HEAD 61b610115568718bfdc15e6fff83c15a5f5c94e2 2026-12-01T00:00:00+00:00 a commit",
+      ]),
+    );
+    expect(r.commit).toBe("61b610115568718bfdc15e6fff83c15a5f5c94e2");
+    expect(r.state).toBe("error");
   });
 
   it("an upstream branch that was deleted, and an unmerged file", () => {

@@ -14,7 +14,7 @@ errors instead of the table.
 | `path` | Yes | The page's address, one segment such as `/blueapi`: lower-case letters, digits and `-`. It must not be another view's path, or one argocd-monitor uses: `/apps`, `/api`, `/auth`, `/login`, `/terminal`, `/healthz` or `/oauth2`. |
 | `title` | No | The page heading and header link text. Defaults to the path without `/`. |
 | `target.workload` | Yes | JavaScript regex that must match the whole workload name. Its named groups (`(?<beamline>...)`) become placeholders. |
-| `target.kind` | No | Workload kind, for example `StatefulSet` (the default) or `Deployment`. |
+| `target.kind` | No | Workload kind: `StatefulSet` (the default), `Deployment` or `DaemonSet`. |
 | `target.container` | No | JavaScript regex that must match the whole container name. The first matching container of the pod is used. Defaults to the first container. |
 | `poll.interval` | No | How often each row is read: `90s`, `5m`, `1h` or a number of seconds. Defaults to `5m`. Anything under 2 minutes counts as 2 minutes. |
 | `sources` | Yes | Where the data comes from; see [Sources](#view-sources). At least one. |
@@ -58,8 +58,8 @@ timeout for the whole session. argocd-monitor adds `unset HISTFILE`,
 
 Placeholder values must be plain: letters, digits, `_`, `.` and `-`, plus `/`
 for mount paths. If a placeholder of a source cannot be filled for a pod, or
-its value is anything else, that source shows `unresolved placeholder` for
-the row and nothing is run. A shell variable
+its value is anything else, nothing is run and that source's cells stay
+empty for the row. A shell variable
 written `${var}` looks like a placeholder; write `$var` instead.
 
 ### Parsers
@@ -107,7 +107,7 @@ Each column has a `title` and one of:
 
 | Renderer | Shows |
 |---|---|
-| `text` | The value as text (the default). Lists are joined with commas. |
+| `text` | The value as text (the default, except for the argocd `age` field, which defaults to `date`). Lists are joined with commas. |
 | `badge` | A coloured badge. `true`/`false` show as `yes`/`no`. |
 | `short-sha` | The first 7 characters. |
 | `count` | The length of a list. |

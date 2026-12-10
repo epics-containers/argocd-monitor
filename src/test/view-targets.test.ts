@@ -77,6 +77,12 @@ describe("findTargets", () => {
       values: { name: "p47-blueapi", beamline: "p47" },
     });
   });
+
+  it("keeps the built-in {name} when a capture group is also called name", () => {
+    const v = { ...view, target: { ...view.target, workload: /^(?<name>.+)-blueapi$/ } };
+    const [t] = findTargets(v, [apps[3]]);
+    expect(t.values.name).toBe("p47-blueapi");
+  });
 });
 
 describe("pickPod", () => {

@@ -27,8 +27,9 @@ the same for everyone.
   cookies or credentials. argocd-monitor does not proxy it.
 - So the endpoint must be readable without signing in, and must send CORS
   headers (`Access-Control-Allow-Origin`) that allow argocd-monitor's address.
-  If it does not, the row shows `blocked by CORS or unreachable`. The browser
-  does not say which of the two it was; its developer console does.
+  If it does not, the row's source cells stay empty (see Troubleshooting
+  below); the browser's developer console shows whether CORS or the network
+  was the cause.
 - The response is parsed with one of the built-in parsers, normally `json`.
 
 ### `exec` sources (fallback)
@@ -41,7 +42,8 @@ in the pod's container through ArgoCD's pod terminal, the same as the
   edits a command, and nothing a user types is sent to a pod.
 - It runs as the signed-in user, so it works only where that user's ArgoCD
   role allows `exec` and ArgoCD has the terminal turned on; see
-  {doc}`argocd-rbac`. Where it is not allowed, the row says why.
+  {doc}`argocd-rbac`. Where it is not allowed, the row's source cells stay
+  empty (see Troubleshooting below).
 - argocd-monitor wraps the command: it sets `GIT_OPTIONAL_LOCKS=0`, prints
   markers around each source's output and ends the session with `exit`.
   All of a view's exec sources for one pod run in one terminal session per

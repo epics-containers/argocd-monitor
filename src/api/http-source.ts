@@ -15,6 +15,7 @@ export async function fetchHttpSource(
   url: string,
   { timeoutMs = 15_000, signal }: { timeoutMs?: number; signal?: AbortSignal } = {},
 ): Promise<string> {
+  signal?.throwIfAborted();
   const ctrl = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {

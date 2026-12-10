@@ -32,8 +32,9 @@ export function findTargets(view: ViewConfig, apps: Application[]): ViewTarget[]
       const namespace = r.namespace ?? app.spec.destination?.namespace ?? "";
       const appNamespace = app.metadata.namespace;
       const key = `${appNamespace}/${app.metadata.name}/${r.kind}/${namespace}/${r.name}`;
-      const values: Record<string, string> = { name: r.name };
+      const values: Record<string, string> = {};
       for (const [k, v] of Object.entries(m.groups ?? {})) if (v !== undefined) values[k] = v;
+      values.name = r.name; // the built-in {name} wins over a capture group of that name
       targets.set(key, {
         key,
         appName: app.metadata.name,

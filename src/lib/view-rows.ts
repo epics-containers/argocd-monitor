@@ -47,7 +47,7 @@ export function buildSubRows(view: ViewConfig, target: ViewTarget, result?: Poll
     if ("value" in c) return i === 0 ? { value: fillFromMap(c.value, target.values), render: "text" } : null;
     if (c.from === "argocd") {
       return i === 0
-        ? { value: result?.argocd?.[c.field as keyof NonNullable<PollResult["argocd"]>], render: c.field === "age" ? "date" : c.render }
+        ? { value: result?.argocd?.[c.field as keyof NonNullable<PollResult["argocd"]>], render: c.render }
         : null;
     }
     if (rowSource && c.from === rowSource.name) return { value: rowRecords[i]?.[c.field], render: c.render };

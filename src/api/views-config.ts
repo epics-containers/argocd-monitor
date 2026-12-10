@@ -10,6 +10,9 @@ import { PLACEHOLDER, wholeNameRegex } from "@/lib/placeholders";
 export const POLL_DEFAULT_MS = 5 * 60_000;
 export const POLL_FLOOR_MS = 2 * 60_000;
 
+/** Workload kinds whose pods argocd-monitor can find. */
+const TARGET_KINDS = ["StatefulSet", "Deployment", "DaemonSet"];
+
 export const ARGOCD_FIELDS = ["status", "health", "restarts", "image", "image.tag", "node", "age"] as const;
 export type ArgocdField = (typeof ARGOCD_FIELDS)[number];
 
@@ -127,6 +130,7 @@ export function validateView(raw: unknown, index: number): ViewEntry {
     }
   }
   const kind = str(target.kind) ?? "StatefulSet";
+  if (!TARGET_KINDS.includes(kind)) errors.push(`target.kind must be one of ${TARGET_KINDS.join(", ")}`);
   const groups = workload ? groupNames(workload) : [];
   const basic = (k: string) => k === "name" || groups.includes(k) || k.startsWith("mount:");
 
@@ -194,7 +198,7 @@ export function validateView(raw: unknown, index: number): ViewEntry {
     }
     const from = str(c.from) ?? "";
     const field = str(c.field) ?? "";
-    const render = (str(c.render) ?? "text") as Renderer;
+    const render = (str(c.render) ?? (from === "argocd" && field === "age" ? "date" : "text")) as Renderer;
     if (from === "argocd") {
       if (!(ARGOCD_FIELDS as readonly string[]).includes(field)) {
         errors.push(`${where}: argocd field must be one of ${ARGOCD_FIELDS.join(", ")}`);

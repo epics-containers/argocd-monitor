@@ -68,9 +68,10 @@ A view's `exec` source runs a fixed command in a pod through ArgoCD's pod
 terminal (see {doc}`views`). ArgoCD allows that only when `exec.enabled` is
 `"true"` in `argocd-cm` and the user's role has `exec, create` on the
 Application, for example `p, role:x, exec, create, */*, allow`. Without it
-the view's rows say the source is unavailable and why; the rest of
-argocd-monitor is unaffected. `exec, create` lets the user open any shell in
-those pods through the ArgoCD UI too, so grant it only where that is wanted.
+the view's source cells stay empty (see the troubleshooting section of
+{doc}`views`); the rest of argocd-monitor is unaffected. `exec, create` lets
+the user open any shell in those pods through the ArgoCD UI too, so grant it
+only where that is wanted.
 Views with only `http` sources need no extra permission.
 
 ## Example policy

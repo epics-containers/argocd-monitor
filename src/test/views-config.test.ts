@@ -40,6 +40,24 @@ describe("validateView", () => {
     expect(e.view?.target.container.test("anything")).toBe(true);
   });
 
+  it("renders argocd age as a date unless render is set", () => {
+    const cols = validateView(
+      withChanges({
+        columns: [
+          { title: "Age", from: "argocd", field: "age" },
+          { title: "Started", from: "argocd", field: "age", render: "text" },
+        ],
+      }),
+      0,
+    ).view?.columns;
+    expect(cols?.map((c) => ("render" in c ? c.render : undefined))).toEqual(["date", "text"]);
+  });
+
+  it("rejects a target kind whose pods cannot be found", () => {
+    const e = validateView(withChanges({ target: { workload: "(?<beamline>.*)-blueapi", kind: "Job" } }), 0);
+    expect(e.errors).toContain("target.kind must be one of StatefulSet, Deployment, DaemonSet");
+  });
+
   it("raises a poll interval below the floor to 2 minutes", () => {
     expect(validateView(withChanges({ poll: { interval: "10s" } }), 0).view?.pollIntervalMs).toBe(POLL_FLOOR_MS);
   });

@@ -43,7 +43,7 @@ export function wrapExecSources(sources: ExecSpec[]): string {
     parts.push(
       `printf '@@%s %s\\n' BEGIN ${s.name}`,
       `( ${s.command} ) 2>&1`,
-      `printf '@@%s %s\\n' END ${s.name}`,
+      `printf '\\n@@%s %s\\n' END ${s.name}`,
     );
   }
   parts.push("printf '@@%s\\n' DONE", "exit");
@@ -232,7 +232,8 @@ export function parseGitStatus(lines: string[]): ViewRecord[] {
             ? "upstream gone"
             : "no upstream",
       dirty: r.changed.length > 0,
-      state: r.errors.length && !commit ? "error" : r.changed.length ? "dirty" : "clean",
+      // Every successful `git status --branch` prints branch.oid.
+      state: !r.oid ? "error" : r.changed.length ? "dirty" : "clean",
       changed: r.changed,
       untracked: r.untracked,
       remote: r.remote,
