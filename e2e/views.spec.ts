@@ -161,4 +161,10 @@ test("the Group and namespace filters work on a view as on the applications list
   await expect.poll(search).toBe("?group=Soft+Condensed+Matter");
   await expect(page.getByTestId("view-row-p47-blueapi")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Namespace" })).toHaveText(/All namespaces/);
+
+  // The menu stays open, so a second group can be ticked: rows are the union.
+  await page.getByRole("option", { name: "Macromolecular Crystallography" }).click();
+  await expect.poll(search).toBe("?group=Soft+Condensed+Matter&group=Macromolecular+Crystallography");
+  await expect(rows).toHaveCount(2);
+  await expect(page.getByRole("combobox", { name: "Group" })).toHaveText(/2 groups/);
 });

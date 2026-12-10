@@ -63,13 +63,20 @@ const shown = () =>
 
 const search = () => screen.getByTestId("search").textContent;
 
-async function choose(dropdown: string, option: string) {
-  fireEvent.click(screen.getByRole("combobox", { name: dropdown }));
+async function tick(option: string) {
   const item = await screen.findByRole("option", { name: option });
   // Base UI only selects the highlighted option, and highlights on hover.
   fireEvent.mouseMove(item);
   fireEvent.click(item);
 }
+
+async function choose(dropdown: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: dropdown }));
+  await tick(option);
+}
+
+const MM = "group=Magnetic+Materials";
+const MX = "group=Macromolecular+Crystallography";
 
 describe("DataTable group filter", () => {
   it("hides the Group dropdown when no groups are configured", () => {
@@ -132,5 +139,58 @@ describe("DataTable group filter", () => {
     await choose("Group", "All groups");
     await waitFor(() => expect(search()).toBe(""));
     expect(shown()).toHaveLength(4);
+  });
+
+  it("shows the union of repeated ?group= params", () => {
+    renderAt(`/?${MM}&${MX}`);
+    expect(shown()).toEqual(["app-i06", "app-i10", "app-i03"]);
+    const trigger = screen.getByRole("combobox", { name: "Group" });
+    expect(trigger).toHaveTextContent("2 groups");
+    expect(trigger).toHaveAttribute(
+      "title",
+      "Magnetic Materials, Macromolecular Crystallography",
+    );
+  });
+
+  it("shows a namespace in two ticked groups once", () => {
+    const shared: NamespaceGroup[] = [
+      { name: "One", namespaces: ["i06-beamline", "i10-beamline"] },
+      { name: "Two", namespaces: ["i10-beamline", "i03-beamline"] },
+    ];
+    // shown() throws if a name appears twice.
+    renderAt("/?group=One&group=Two", shared);
+    expect(shown()).toEqual(["app-i06", "app-i10", "app-i03"]);
+  });
+
+  it("ignores unknown names among several ?group= params", () => {
+    renderAt(`/?group=Nope&${MM}`);
+    expect(shown()).toEqual(["app-i06", "app-i10"]);
+    expect(screen.getByRole("combobox", { name: "Group" })).toHaveTextContent(
+      "Magnetic Materials",
+    );
+  });
+
+  it("ticks and unticks several groups with the menu open", async () => {
+    renderAt("/?ns=p99-beamline");
+    await choose("Group", "Magnetic Materials");
+    await waitFor(() => expect(search()).toBe(`?${MM}`));
+    await tick("Macromolecular Crystallography");
+    await waitFor(() => expect(search()).toBe(`?${MM}&${MX}`));
+    expect(shown()).toEqual(["app-i06", "app-i10", "app-i03"]);
+    await tick("Magnetic Materials");
+    await waitFor(() => expect(search()).toBe(`?${MX}`));
+    expect(shown()).toEqual(["app-i03"]);
+  });
+
+  it("All groups clears every tick, and a namespace clears them too", async () => {
+    renderAt(`/?${MM}&${MX}`);
+    await choose("Group", "All groups");
+    await waitFor(() => expect(search()).toBe(""));
+    expect(shown()).toHaveLength(4);
+    cleanup();
+    renderAt(`/?${MM}&${MX}`);
+    await choose("Namespace", "p99-beamline");
+    await waitFor(() => expect(search()).toBe("?ns=p99-beamline"));
+    expect(shown()).toEqual(["app-p99"]);
   });
 });

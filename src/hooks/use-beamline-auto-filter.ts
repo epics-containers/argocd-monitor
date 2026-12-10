@@ -5,7 +5,7 @@ import { useBeamlineNamespace } from "@/hooks/use-beamline-namespace";
 /** Set `?ns=` to the beamline namespace for the client's IP once per mount,
  *  when the page is opened without one. Re-mounts (new tab/window) re-fire;
  *  clearing the filter in the same mount sticks because the guard latches on
- *  first run. A `?group=` filter (exclusive with `?ns=`) also latches it, so
+ *  first run. Any ticked `?group=` (exclusive with `?ns=`) also latches it, so
  *  clearing the group doesn't bring `?ns=` back. */
 export function useBeamlineAutoFilter() {
   const [searchParams, setSearchParams] = useSearchParams();

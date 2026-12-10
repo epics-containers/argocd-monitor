@@ -20,7 +20,7 @@ The feature is off by default. It is available only with the Helm chart.
    **All namespaces**, the filter stays off until the list is loaded again
    without `?ns=`, for example in a new tab.
    A link with a `?group=` (see {doc}`namespace-groups`) is also left alone,
-   and clearing that group does not bring the auto-filter back.
+   and clearing the groups does not bring the auto-filter back.
 
 The namespace is the Application's destination namespace, the one shown in
 the **Namespace** column and the namespace menu.
