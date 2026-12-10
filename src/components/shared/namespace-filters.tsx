@@ -13,6 +13,10 @@ import type { NamespaceFilters as Filters } from "@/hooks/use-namespace-filters"
  *  when there is only one namespace to choose and none chosen. The filtered
  *  namespace stays in the menu even with no rows, so it can always be
  *  cleared. */
+// Size each menu to its longest option rather than to the trigger, so long
+// group names show in full, but never wider than the screen.
+const CONTENT = "w-auto min-w-(--anchor-width) max-w-(--available-width)";
+
 export function NamespaceFilters({
   filters,
   groups = [],
@@ -32,10 +36,10 @@ export function NamespaceFilters({
           value={group}
           onValueChange={(value) => update({ group: value ?? "" })}
         >
-          <SelectTrigger size="default" aria-label="Group">
+          <SelectTrigger size="default" aria-label="Group" className="max-w-full">
             <SelectValue placeholder="All groups" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={CONTENT}>
             <SelectItem value="">All groups</SelectItem>
             {groups.map((g) => (
               <SelectItem key={g.name} value={g.name}>
@@ -47,10 +51,10 @@ export function NamespaceFilters({
       )}
       {(options.length > 1 || ns) && (
         <Select value={ns} onValueChange={(value) => update({ ns: value ?? "" })}>
-          <SelectTrigger size="default" aria-label="Namespace">
+          <SelectTrigger size="default" aria-label="Namespace" className="max-w-full">
             <SelectValue placeholder="All namespaces" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={CONTENT}>
             <SelectItem value="">All namespaces</SelectItem>
             {options.map((n) => (
               <SelectItem key={n} value={n}>
