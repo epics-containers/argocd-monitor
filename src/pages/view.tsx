@@ -222,7 +222,7 @@ export function ViewPage({ view }: { view: ViewConfig }) {
   const minutes = Math.round(view.pollIntervalMs / 60_000);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="pin-left flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">{view.title}</h2>
           <p className="text-sm text-muted-foreground">
@@ -271,7 +271,7 @@ export function ViewPage({ view }: { view: ViewConfig }) {
           </TableBody>
         </Table>
       </div>
-      <div className="text-sm text-muted-foreground">{targets.length} workload(s)</div>
+      <div className="pin-left text-sm text-muted-foreground">{targets.length} workload(s)</div>
     </div>
   );
 }

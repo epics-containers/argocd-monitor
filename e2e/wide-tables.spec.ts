@@ -61,7 +61,10 @@ test("a narrow window scrolls the page, not the table", async ({ page }) => {
   // Description gives up its width first, clipping with an ellipsis.
   expect(await description.evaluate(OVERFLOWS)).toBe(true);
   // Then the page scrolls, not the table.
-  await expectPageScrollsNotTable(page);
+  await expectPageScrollsNotTable(
+    page,
+    page.getByRole("button", { name: "Refresh", exact: true }),
+  );
 });
 
 test("page width does not change while applications load or are filtered out", async ({

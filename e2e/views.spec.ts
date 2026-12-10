@@ -124,7 +124,7 @@ test("a view too wide for the window scrolls the page, not the table", async ({ 
   await page.routeWebSocket(/\/terminal\?/, () => {});
   await page.goto("/blueapi");
   await expect(page.getByTestId("view-row-p47-blueapi")).toBeVisible();
-  await expectPageScrollsNotTable(page);
+  await expectPageScrollsNotTable(page, page.getByRole("heading", { name: "blueapi" }));
 });
 
 test("no views: no header links, as before", async ({ page }) => {

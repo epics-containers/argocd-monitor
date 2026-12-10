@@ -86,7 +86,7 @@ export function PodTable({ appName, appNamespace, destination, nodes, onRestart 
 
   return (
     <section aria-labelledby="pods-heading" aria-busy={obs.loading}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="pin-left mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
           <h3 id="pods-heading" className="text-lg font-medium">
             Pods
@@ -120,7 +120,7 @@ export function PodTable({ appName, appNamespace, destination, nodes, onRestart 
       </div>
 
       {groups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No pods found.</p>
+        <p className="pin-left text-sm text-muted-foreground">No pods found.</p>
       ) : (
         <div className="rounded-lg border">
           <Table className="min-w-[52rem]">

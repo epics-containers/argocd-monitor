@@ -39,7 +39,7 @@ export function ApplicationsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="pin-left flex items-center justify-between">
         <h2 className="text-2xl font-semibold tracking-tight">Applications</h2>
         <div className="flex items-center gap-3">
           {dataUpdatedAt > 0 && (
