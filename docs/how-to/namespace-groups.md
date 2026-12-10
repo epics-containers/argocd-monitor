@@ -18,8 +18,9 @@ The feature is off by default. It is available only with the Helm chart.
 - The chosen group is kept in the address as `?group=<name>`, like the
   namespace filter's `?ns=`, so a link opens the list with that group
   selected. The applications list and the view pages share the same
-  `?ns=` and `?group=` parameters and behave the same. The menus never put both in the address; a hand-made link that
-  has both shows only applications that match both.
+  `?ns=` and `?group=` parameters and behave the same. The menus never put
+  both in the address; a hand-made link that has both shows only rows that
+  match both.
 - A namespace may be in any number of groups. Namespaces in no group show
   only under **All groups**.
 - The {doc}`namespace auto-filter <namespace-auto-filter>` sets `?ns=` only,

@@ -25,7 +25,8 @@ data:
   views-config.json: |
     {{- dict "views" (.Values.views | default list) | toJson | nindent 4 }}
   # Served verbatim at /api/groups-config for the Group filter on the
-  # applications list. Only name and namespaces are passed through.
+  # applications list and the views pages. Only name and namespaces are
+  # passed through.
   groups-config.json: |
     {{- $groups := list }}
     {{- range .Values.groups }}
@@ -147,7 +148,8 @@ data:
             alias /etc/nginx/argocd-monitor/views-config.json;
         }
 
-        # Named namespace groups for the Group filter on the applications list.
+        # Named namespace groups for the Group filter on the applications list
+        # and the views pages.
         location = /api/groups-config {
             default_type application/json;
             add_header Cache-Control "no-cache";
