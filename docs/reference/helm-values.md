@@ -26,3 +26,4 @@ Notes:
 - `groups` is described in {doc}`/how-to/namespace-groups`.
 - `oauth2Proxy` is described in {doc}`/how-to/keycloak-authentication`.
 - `grafana` and `graylog` are described in {doc}`/how-to/observability-links`.
+- `views` is described in {doc}`/how-to/views` and {doc}`view-config`.

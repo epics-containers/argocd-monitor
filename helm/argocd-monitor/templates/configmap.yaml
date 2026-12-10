@@ -20,8 +20,13 @@ data:
     {{- $graylog = dict "enabled" true "urlTemplate" ($l.urlTemplate | default "") "podField" ($l.podField | default "pod_name") "queryOverrides" ($l.queryOverrides | default list) }}
     {{- end }}
     {{- dict "grafana" $grafana "graylog" $graylog | toJson | nindent 4 }}
+  # Served verbatim at /api/views-config: the views (config-driven pages) for
+  # the frontend, which validates them.
+  views-config.json: |
+    {{- dict "views" (.Values.views | default list) | toJson | nindent 4 }}
   # Served verbatim at /api/groups-config for the Group filter on the
-  # applications list. Only name and namespaces are passed through.
+  # applications list and the views pages. Only name and namespaces are
+  # passed through.
   groups-config.json: |
     {{- $groups := list }}
     {{- range .Values.groups }}
@@ -40,7 +45,36 @@ data:
         {{- end }}
     }
   {{- end }}
+  {{- /* Views with exec sources need the /terminal proxy; without them it is left out. */}}
+  {{- $execViews := false }}
+  {{- range .Values.views }}
+  {{- range (get (. | default dict) "sources" | default list) }}
+  {{- if eq (toString (get (. | default dict) "type")) "exec" }}
+  {{- $execViews = true }}
+  {{- end }}
+  {{- end }}
+  {{- end }}
   default.conf: |
+    {{- if $execViews }}
+    # ArgoCD's pod terminal (/terminal) accepts the token only as the argocd.token
+    # cookie. Behind an auth proxy that sends "Authorization: Bearer <token>", build
+    # that cookie from the header. Without the header, pass the browser's own
+    # cookies through (the manual-token mode sets argocd.token itself).
+    map $http_authorization $argocd_terminal_cookie {
+        "~*^Bearer\s+(\S+)$" "argocd.token=$1";
+        default $http_cookie;
+    }
+
+    # Reject cross-origin WebSocket upgrades to /terminal (cross-site WebSocket
+    # hijacking): every *.diamond.ac.uk page is same-site, so the session cookie
+    # would ride a WebSocket opened by another site's page. The Origin's host:port
+    # must equal the Host the browser asked for.
+    map "$http_origin|$http_host" $terminal_origin_ok {
+        "~^https?://([^/|]+)\|\1$" 1;
+        default 0;
+    }
+    {{- end }}
+
     server {
         listen 8080;
         root /usr/share/nginx/html;
@@ -107,7 +141,15 @@ data:
             alias /etc/nginx/argocd-monitor/observability-config.json;
         }
 
-        # Named namespace groups for the Group filter on the applications list.
+        # Views config (config-driven pages), see the views value.
+        location = /api/views-config {
+            default_type application/json;
+            add_header Cache-Control "no-cache";
+            alias /etc/nginx/argocd-monitor/views-config.json;
+        }
+
+        # Named namespace groups for the Group filter on the applications list
+        # and the views pages.
         location = /api/groups-config {
             default_type application/json;
             add_header Cache-Control "no-cache";
@@ -152,6 +194,26 @@ data:
             proxy_buffering off;
             proxy_cache off;
         }
+
+        {{- if $execViews }}
+        # ArgoCD pod terminal (exec) WebSocket, used by views that read state
+        # from a pod. The Cookie comes from $argocd_terminal_cookie above.
+        location = /terminal {
+            if ($terminal_origin_ok = 0) {
+                return 403;
+            }
+            proxy_pass {{ .Values.argocd.url }};
+            proxy_ssl_verify off;
+            proxy_ssl_server_name on;
+            proxy_set_header Host {{ .Values.argocd.url | trimPrefix "https://" | trimPrefix "http://" }};
+            proxy_set_header Cookie $argocd_terminal_cookie;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+        }
+        {{- end }}
 
         location /login {
             proxy_pass {{ .Values.argocd.url }}/login;

@@ -92,7 +92,7 @@
             "additionalProperties": false
         },
         "groups": {
-            "description": "Named groups of namespaces for the Group filter on the applications list. Each entry is {name, namespaces}. Empty hides the filter",
+            "description": "Named groups of namespaces for the Group filter on the applications list and views pages. Each entry is {name, namespaces}. Empty hides the filter",
             "type": "array"
         },
         "image": {
@@ -318,6 +318,10 @@
         },
         "tolerations": {
             "description": "Tolerations for pod scheduling",
+            "type": "array"
+        },
+        "views": {
+            "description": "Config-driven pages (views). Each entry has path, title, target, poll, sources and columns. Empty adds no pages",
             "type": "array"
         }
     },

@@ -25,10 +25,13 @@ const HIDDEN_LABELS = new Set(["argocd.argoproj.io/instance", "STOPPED"]);
 export const DESCRIPTION_ANNOTATION = "epics-containers.github.io/description";
 
 /**
- * Max width of the Description cell before it clips with an ellipsis
- * (CSS `truncate`, not a character count - tune this one class to adjust).
+ * Narrowest the Description cell gets before the page scrolls sideways.
+ * Above this the column shows the full text when there is room, and clips it
+ * with an ellipsis when the table must shrink: the grid's zero-minimum track
+ * lets the table squeeze it, where the other columns (bar the wrapping
+ * Properties) cannot shrink below their content.
  */
-const DESCRIPTION_MAX_WIDTH_CLASS = "max-w-48";
+const DESCRIPTION_MIN_WIDTH_CLASS = "min-w-48";
 
 function formatLabelKey(key: string): string {
   for (const prefix of STRIP_PREFIXES) {
@@ -89,11 +92,11 @@ export const columns: ColumnDef<Application>[] = [
             render={
               <span
                 tabIndex={0}
-                className={`block ${DESCRIPTION_MAX_WIDTH_CLASS} truncate text-left text-muted-foreground`}
+                className={`grid ${DESCRIPTION_MIN_WIDTH_CLASS} grid-cols-[minmax(0,1fr)] text-left text-muted-foreground`}
               />
             }
           >
-            {description}
+            <span className="truncate">{description}</span>
           </TooltipTrigger>
           <TooltipContent className="max-w-sm text-wrap">
             {description}
@@ -234,11 +237,12 @@ export const columns: ColumnDef<Application>[] = [
         return <span className="text-muted-foreground">-</span>;
       }
       return (
-        <div className="flex flex-wrap gap-1">
+        // Capped so the tags wrap and Description gets the spare width.
+        <div className="flex max-w-80 flex-wrap gap-1">
           {entries.map(([key, value]) => (
             <span
               key={key}
-              className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+              className="max-w-full truncate rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
               title={`${key}=${value}`}
             >
               {formatLabelKey(key)}={value}

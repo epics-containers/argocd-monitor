@@ -45,6 +45,14 @@ jobs:
           docker stop test_container
           docker rm test_container
 
+      - name: Test /terminal passes the token to ArgoCD as a cookie
+        run: |
+          docker run -d --name terminal_test --network host \
+            -e ARGOCD_URL=http://127.0.0.1:9000 tag_for_testing
+          sleep 2
+          docker/test-terminal-proxy.sh http://localhost:8080 || { docker logs terminal_test; exit 1; }
+          docker rm -f terminal_test
+
       - name: Create tags for publishing image
         id: meta
         uses: docker/metadata-action@v5

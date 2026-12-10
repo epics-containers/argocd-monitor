@@ -41,7 +41,7 @@ export function wideApplications(count = 60) {
  *  `groups` is served at /api/groups-config (none by default). */
 export async function mockApi(
   page: Page,
-  apps = wideApplications(),
+  apps: unknown[] = wideApplications(),
   groups: { name: string; namespaces: string[] }[] = [],
 ) {
   const api = (path: string) => (url: URL) => url.pathname === path;

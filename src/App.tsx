@@ -6,6 +6,7 @@ import { Layout } from "@/components/layout/layout";
 import { ApplicationsPage } from "@/pages/applications";
 import { ApplicationDetailPage } from "@/pages/application-detail";
 import { LogsPage } from "@/pages/logs";
+import { ViewRoute } from "@/pages/view";
 import { TokenDialog } from "@/components/shared/token-dialog";
 import { ErrorBoundary } from "@/components/shared/error-boundary";
 import {
@@ -62,6 +63,7 @@ export default function App() {
                   path="apps/:name/logs/:podName"
                   element={<LogsPage />}
                 />
+                <Route path=":viewPath" element={<ViewRoute />} />
               </Route>
             </Routes>
             </ErrorBoundary>

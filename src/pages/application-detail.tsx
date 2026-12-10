@@ -128,7 +128,7 @@ export function ApplicationDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
+      <div className="pin-left space-y-3">
         <nav aria-label="Breadcrumb">
           <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <li>
@@ -210,7 +210,7 @@ export function ApplicationDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="pin-left grid gap-4 md:grid-cols-2">
         <DetailCard title="Source">
           {app.spec.source?.repoURL && (
             <Detail label="Repository">
@@ -266,19 +266,19 @@ export function ApplicationDetailPage() {
       </div>
 
       {restartError && (
-        <p className="text-sm text-destructive">
+        <p className="pin-left text-sm text-destructive">
           Restart failed: {restartError}
         </p>
       )}
 
       {setEnabledError && (
-        <p className="text-sm text-destructive">
+        <p className="pin-left text-sm text-destructive">
           Stop/Start failed: {setEnabledError}
         </p>
       )}
 
       {stoppableError && (
-        <p className="text-sm text-destructive">
+        <p className="pin-left text-sm text-destructive">
           Could not determine Start/Stop availability: {stoppableError.message}
         </p>
       )}

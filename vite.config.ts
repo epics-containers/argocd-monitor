@@ -64,7 +64,7 @@ export default defineConfig(({ mode }) => {
       changeOrigin: true,
       secure: false,
       configure: (proxy: any) => {
-        proxy.on('proxyReq', (proxyReq: any, req: any) => {
+        const setHeaders = (proxyReq: any, req: any) => {
           proxyReq.setHeader('Host', 'argocd.diamond.ac.uk');
           // Forward browser cookies, with env token as fallback
           const browserCookies = req.headers.cookie || '';
@@ -74,6 +74,24 @@ export default defineConfig(({ mode }) => {
           if (cookieHeader) {
             proxyReq.setHeader('Cookie', cookieHeader);
           }
+        }
+        proxy.on('proxyReq', setHeaders);
+        // The pod terminal (/terminal) is a WebSocket. Refuse upgrades from
+        // pages on other origins (cross-site WebSocket hijacking).
+        proxy.on('proxyReqWs', (proxyReq: any, req: any, socket: any) => {
+          let originHost = ''
+          try {
+            originHost = new URL(String(req.headers.origin ?? '')).host
+          } catch {
+            // no or malformed Origin
+          }
+          if (!originHost || originHost !== req.headers.host) {
+            // Drop both sides, so nothing reaches ArgoCD.
+            proxyReq.destroy()
+            socket.destroy()
+            return
+          }
+          setHeaders(proxyReq, req)
         });
         proxy.on('error', (err: any) => {
           console.error('[proxy error]', err.message);
@@ -188,6 +206,20 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  // Dev-only middleware mirroring the chart's /api/views-config endpoint.
+  // DEV_VIEWS_JSON names a JSON file holding {"views": [...]}, e.g. the
+  // blueapi view converted from scripts/views/blueapi.yaml. Unset = no views.
+  const devViewsConfigPlugin = {
+    name: 'dev-views-config',
+    configureServer(server: any) {
+      server.middlewares.use('/api/views-config', (_req: any, res: any) => {
+        const file = env.DEV_VIEWS_JSON
+        res.setHeader('Content-Type', 'application/json')
+        res.end(file ? fs.readFileSync(path.resolve(__dirname, file), 'utf8') : '{"views":[]}')
+      })
+    },
+  }
+
   // Dev-only middleware mirroring the chart's /api/groups-config endpoint.
   // No groups (Group filter hidden) unless DEV_GROUPS=1, which serves the DLS
   // groups from scripts/groups.yaml, e.g. `DEV_GROUPS=1 just dev`.
@@ -203,7 +235,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), devSpoofIpPlugin, devClientIpPlugin, devCidrBeamlinePlugin, devBeamlinePlugin, devObservabilityConfigPlugin, devGroupsConfigPlugin],
+    plugins: [react(), tailwindcss(), devSpoofIpPlugin, devClientIpPlugin, devCidrBeamlinePlugin, devBeamlinePlugin, devObservabilityConfigPlugin, devViewsConfigPlugin, devGroupsConfigPlugin],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
@@ -213,6 +245,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': createProxyConfig(),
         '/auth': createProxyConfig(),
+        '/terminal': { ...createProxyConfig(), ws: true },
       },
     },
   }

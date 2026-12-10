@@ -52,6 +52,10 @@ spec:
               subPath: observability-config.json
               readOnly: true
             - name: nginx-config
+              mountPath: /etc/nginx/argocd-monitor/views-config.json
+              subPath: views-config.json
+              readOnly: true
+            - name: nginx-config
               mountPath: /etc/nginx/argocd-monitor/groups-config.json
               subPath: groups-config.json
               readOnly: true

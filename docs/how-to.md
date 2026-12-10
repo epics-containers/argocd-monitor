@@ -12,4 +12,5 @@ how-to/namespace-groups
 how-to/observability-links
 how-to/stoppable-services
 how-to/application-description
+how-to/views
 ```
