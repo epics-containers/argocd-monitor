@@ -16,6 +16,10 @@
     "url": "https://epics-containers.github.io/argocd-monitor/1.5.0-beta.1/"
   },
   {
+    "version": "1.5.0",
+    "url": "https://epics-containers.github.io/argocd-monitor/1.5.0/"
+  },
+  {
     "version": "1.4.0-beta.2",
     "url": "https://epics-containers.github.io/argocd-monitor/1.4.0-beta.2/"
   },
