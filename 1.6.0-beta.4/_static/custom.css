@@ -1,0 +1,10 @@
+/* Pages that drop the right-hand sidebar (the tutorials) use the freed width,
+   so screenshots are shown closer to full size. */
+.bd-content > .bd-article-container:only-child {
+  max-width: 80em;
+}
+
+/* Breathing room between a screenshot and the text that follows it. */
+.bd-article img {
+  margin-bottom: 1.5rem;
+}
