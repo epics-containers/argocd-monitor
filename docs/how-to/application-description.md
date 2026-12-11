@@ -24,8 +24,9 @@ If an app-of-apps chart or ApplicationSet creates your Applications, add the
 annotation to its Application template, so that each child gets its own
 description.
 
-The text can be any length. The list cuts long text to fit the column, and
-shows all of it when you hover over it. Search in the list also matches the
+The text can be any length. The list shows all of it when the window is wide
+enough. In a narrower window it cuts long text to fit the column, and shows
+all of it when you hover over it. Search in the list also matches the
 description.
 
 ## Check it
