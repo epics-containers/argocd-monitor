@@ -16,12 +16,11 @@ The feature is off by default. It is available only with the Helm chart.
    string when no range matches or the feature is off.
 3. When a user opens the applications list without a `?ns=` in the address,
    or with an empty one, the frontend sets `?ns=` to that namespace. A link
-   whose `?ns=` already names a namespace is left alone. If the user picks **All namespaces**, the filter stays off
-   until the list is loaded again without `?ns=`, for example in a new tab.
-   One exception: after landing on a link that already had `?ns=`, the first
-   pick of **All namespaces** applies the mapped namespace instead.
+   whose `?ns=` already names a namespace is left alone. If the user picks
+   **All namespaces**, the filter stays off until the list is loaded again
+   without `?ns=`, for example in a new tab.
    A link with a `?group=` (see {doc}`namespace-groups`) is also left alone,
-   and clearing that group does not bring the auto-filter back.
+   and clearing the groups does not bring the auto-filter back.
 
 The namespace is the Application's destination namespace, the one shown in
 the **Namespace** column and the namespace menu.

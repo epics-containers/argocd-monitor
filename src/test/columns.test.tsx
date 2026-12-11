@@ -152,14 +152,13 @@ describe("description column", () => {
     render(<TestTable data={[app]} />);
 
     // jsdom does no layout, so we can't assert visual clipping - assert the
-    // classes that produce it are applied instead: a block element with a
-    // fixed max width plus Tailwind's truncate (overflow-hidden,
-    // text-ellipsis, whitespace-nowrap).
-    const trigger = screen.getByText(longDescription);
-    expect(trigger).toBeInTheDocument();
-    expect(trigger.className).toContain("truncate");
-    expect(trigger.className).toContain("max-w-48");
-    expect(trigger.className).toContain("block");
+    // classes that produce it are applied instead: Tailwind's truncate
+    // (overflow-hidden, text-ellipsis, whitespace-nowrap) inside a
+    // zero-minimum grid track. e2e/wide-tables.spec.ts checks the layout.
+    const text = screen.getByText(longDescription);
+    expect(text.className).toContain("truncate");
+    const trigger = text.parentElement!;
+    expect(trigger.className).toContain("grid-cols-[minmax(0,1fr)]");
 
     // The full text is reachable through the tooltip on hover/focus.
     trigger.focus();

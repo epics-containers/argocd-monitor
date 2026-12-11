@@ -26,8 +26,8 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-14 items-center justify-between gap-4 px-4">
+    <header className="sticky top-0 left-0 z-50 w-[100cqw] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex h-14 items-center gap-4 px-4">
         <button
           type="button"
           onClick={() => {
@@ -37,21 +37,21 @@ export function Header() {
           className="flex items-center gap-2 hover:opacity-80"
         >
           <Activity className="h-5 w-5 text-primary" />
-          <h1 className="text-lg font-semibold">
+          <h1 className="whitespace-nowrap text-lg font-semibold">
             ArgoCD Monitor{" "}
-            <span className="text-sm font-normal text-muted-foreground">
+            <span className="hidden text-sm font-normal text-muted-foreground sm:inline">
               {(import.meta.env.VITE_APP_VERSION as string) || "dev"}
             </span>
           </h1>
         </button>
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3">
           {(user?.email || user?.username) && (
-            <span className="text-sm text-muted-foreground">
+            <span className="hidden text-sm text-muted-foreground lg:inline">
               {user.email ? (user.username ? `${user.email} (${user.username})` : user.email) : user.username}
             </span>
           )}
           {ip && (
-            <span className="text-sm text-muted-foreground" title="Client IP">
+            <span className="hidden text-sm text-muted-foreground sm:inline" title="Client IP">
               {ip}
             </span>
           )}
