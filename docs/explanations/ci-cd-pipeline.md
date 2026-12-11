@@ -13,15 +13,16 @@ covers the day-to-day commands.
 
 ## Pipeline overview
 
-The pipeline is defined in `.github/workflows/ci.yml`, which calls five
-reusable workflows (`_check.yml`, `_container.yml`, `_helm.yml`,
-`_docs.yml` and `_release.yml`):
+The pipeline is defined in `.github/workflows/ci.yml`, which calls six
+reusable workflows (`_check.yml`, `_e2e.yml`, `_container.yml`,
+`_helm.yml`, `_docs.yml` and `_release.yml`):
 
 ```{mermaid}
 flowchart LR
     check --> container
     check --> helm
     check --> release
+    e2e --> release
     container --> release
     helm --> release
     docs
@@ -33,9 +34,11 @@ It runs on every push to `main`, every pull request, and every tag.
   they build even when `check` fails. That way a pull request shows image
   and chart problems alongside lint or test failures. They receive
   `publish: true` only when `check` succeeded.
-- `release` runs only for tags, and only when `check`, `container` and
-  `helm` all succeeded.
-- `docs` runs independently of the other jobs.
+- `release` runs only for tags, and only when `check`, `e2e`, `container`
+  and `helm` all succeeded.
+- `e2e` and `docs` run independently of the other jobs. `container` and
+  `helm` do not wait for `e2e`, so a tag whose end-to-end tests fail
+  still publishes its image and chart, but gets no GitHub Release.
 
 ## Check
 
@@ -51,8 +54,29 @@ order. A failure stops the job:
    suite.
 
 `just check` runs the same lint, type check and tests locally, plus the
-docs build, but not `npm audit signatures`. The Playwright end-to-end
-tests (`just e2e`) do not run in CI.
+docs build, but not `npm audit signatures`.
+
+## End-to-end tests
+
+`_e2e.yml` runs the Playwright tests in `e2e/` against the Vite dev
+server. No cluster is involved: the specs mock the API responses they
+need. It installs Node 22 and runs `npm ci`, then:
+
+1. Restores `~/.cache/ms-playwright` from the Actions cache, keyed on the
+   installed `@playwright/test` version, so Chromium is downloaded only
+   when Playwright is upgraded.
+2. Installs Chromium with its system libraries
+   (`npx playwright install --with-deps chromium`) on a cache miss, or
+   just the system libraries (`npx playwright install-deps chromium`) on a
+   hit, since those are not cached.
+3. Runs `npx playwright test`. With `CI` set, Playwright always starts its
+   own dev server on port 5173 rather than reusing one, and a stray
+   `test.only` fails the run.
+4. On failure, uploads the HTML report and the traces of failed tests as
+   the `playwright-report` artifact. Open a trace with
+   `npx playwright show-trace <trace.zip>`.
+
+Locally, `just e2e` runs the same suite.
 
 ## Container image
 
@@ -135,8 +159,9 @@ To release, a maintainer pushes a tag:
 git tag 1.2.3 && git push origin 1.2.3
 ```
 
-The tag runs the whole pipeline. If `check`, `container` and `helm` all
-succeed:
+The tag runs the whole pipeline. If `check`, `container` and `helm`
+succeed, the image and chart are published; the GitHub Release also
+needs `e2e`:
 
 - the image is pushed to GHCR as `1.2.3` and `latest`;
 - the chart is pushed as version `1.2.3`;

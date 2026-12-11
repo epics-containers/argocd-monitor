@@ -38,9 +38,13 @@ dev ip="":
 build:
     npm run build
 
-# Run Playwright E2E smoke tests (requires dev server or starts one)
+# Run Playwright E2E smoke tests (skips the browser install if PLAYWRIGHT_BROWSERS_PATH is set)
 e2e:
-    npx playwright install --with-deps chromium
+    #!/bin/bash
+    set -euo pipefail
+    if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
+        npx playwright install --with-deps chromium
+    fi
     npm run test:e2e
 
 # generic development tasks ####################################################

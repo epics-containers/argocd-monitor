@@ -12,6 +12,9 @@ jobs:
   check:
     uses: ./.github/workflows/_check.yml
 
+  e2e:
+    uses: ./.github/workflows/_e2e.yml
+
   container:
     needs: check
     if: always()
@@ -38,7 +41,7 @@ jobs:
       contents: write
 
   release:
-    needs: [check, container, helm]
+    needs: [check, e2e, container, helm]
     if: github.ref_type == 'tag'
     uses: ./.github/workflows/_release.yml
     permissions:
